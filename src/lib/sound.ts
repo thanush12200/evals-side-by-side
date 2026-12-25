@@ -79,7 +79,7 @@ const stem = (word: string) => word.replace(/[aeiouy]+$/, "");
  * How well a typed word stands for a known one, both plain, with or without an ending: from 0 to 1, and 0 when it is too far off.
  * Short words are too close to each other for slips. Only their last vowel may be another or missing: "upp", "benni".
  */
-export function alike(typed: string, word: string): number {
+function alike(typed: string, word: string): number {
   const score = (form: string) => {
     if (form === word) return 1;
     if (Math.min(form.length, word.length) > 4) return likeness(form, word, true);
@@ -87,4 +87,12 @@ export function alike(typed: string, word: string): number {
   };
   const best = Math.max(score(typed), score(typed.replace(ENDING, "")) - 0.04);
   return best > ENOUGH ? best : 0;
+}
+
+/** The entries that sound most like a typed word. `sounds` are the words of an entry in their plain spelling. */
+export function closest<Entry extends { sounds: string[] }>(typed: string, entries: Entry[]): Entry[] {
+  const sound = plain(typed);
+  const scores = entries.map((e) => Math.max(...e.sounds.map((s) => alike(sound, s))));
+  const best = Math.max(...scores);
+  return best > 0 ? entries.filter((_, i) => scores[i] === best) : [];
 }

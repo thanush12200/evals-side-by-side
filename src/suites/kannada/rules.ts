@@ -1,4 +1,4 @@
-import { alike, plain } from "@/lib/sound";
+import { closest, plain } from "@/lib/sound";
 import type { Line } from "@/suites/types";
 import { CATALOGUE } from "./shop";
 
@@ -9,7 +9,7 @@ export interface Outcome { basket?: Line[]; reply: string }
 const ALSO: Record<string, string> = {
   curd: "dahi yogurt kard", butter: "makhan batar", eggs: "egg anda tatti", onion: "ulligaddi neerulli pyaz aaniyan", potato: "aloo batate urulagadde", tomato: "tamate tamoto hannu", garlic: "bellolli lasun garlik",
   ginger: "hasi adrak jinjar", chilli: "mirchi", "ಮೆಣಸಿನ": "khara kharad achakhara menasinakayipudi", coriander: "kothmiri dhania", coriander_leaves_1bunch: "cilantro", leaves: "leaf ele", curry: "kadipatta", banana: "bale hannu",
-  lemon: "nimbe limbe hannu limbekayi nimbu lime", tamarind: "hunchi imli hunasehuli", rice: "rais", poha: "beaten rice", atta: "flour hittu chapati", ragi: "finger millet", maida: "flour hittu myda purpose", rava: "semolina",
+  lemon: "nimbe limbe hannu limbehannu limbekayi nimbu lime", tamarind: "hunchi imli hunasehuli", rice: "rais", poha: "beaten rice", atta: "flour hittu chapati", ragi: "finger millet", maida: "flour hittu myda purpose", rava: "semolina",
   dal: "byali dahl bale", toor: "arhar tuvar", urad: "uddu udad blackgram", chana: "kadli bengalgram", "ಕಾಳು": "greengram", groundnut: "peanut shenga kadale kayi beeja nelagadale", salt: "namak", sugar: "sakri cheeni", jaggery: "jagari",
   turmeric: "haldi", cumin: "jeera", seeds: "kaalu", mustard: "sasvi sasivekaalu", sunflower: "kanti sun flower flavar sanflavar", coconut: "kobbari tenginakayi", oil: "aayil yanni", coconut_oil_500ml: "kobbarienne",
   groundnut_oil_1l: "shengaenne peanutoil", tea: "chai cha chaya tee", coffee: "kaapi", powder: "paudar podi", biscuits: "bisket", glucose: "parle parleg glukos", marie: "mari marigold", rusk: "toast tost",
@@ -25,33 +25,34 @@ const WORDS: Record<string, string> = {
   "400": "naanooru", "500": "ainooru", "600": "aarnooru", "700": "elunooru", "750": "elnooraivattu", "800": "entnooru", "1000": "thousand saavira", "1000 g": "kg kilo kilogram keji l lt lit ltr litre liter", "1 g": "g gm gram ml mili",
   "1 pcs": "piece pc nos", "12 pcs": "dozen dajan darjan", "1 bunch": "bunch kattu bundle", "1 packet": "packet paket pkt pack pyak box baks bottle bag bar loaf loaves tin cover kavar pouch chila batali batli",
   big: "big bigger biggest large larger largest dodda doddadu", small: "small smaller smallest sanna sannadu chikka chikkadu", add: "add want need give get send bring buy put take include deliver parcel",
-  "add last": "beku byaku bekagide bekittu bekagittu kodi kottubidi kodtira koduvira haki hakkodi kalsi kalisi kaluhisi serisi tanni tagondu banni tagotini",
-  drop: "remove rimoov delete cancel kyansal drop clear empty skip forget leaveout scrap", "drop last": "beda byada tegi tagi tege tegdu tegedu raddu khali bekagilla bekilla", set: "make set keep leave update",
-  "set last": "madi irali bidi", only: "only just bari", "only last": "matra saaku ashte", swap: "replace change chenj swap switch exchange", "swap last": "badalisi", ask: "price prais rate ret cost available",
-  "ask last": "eshtu eshtagutte aagutte dara ide ideya ideyenri unta sigutta siguttade aiti aitenri heli", not: "not no", "not last": "alla", old: "insteadof except", "old last": "badalu badli badalagi bittu",
-  no: "sorry kshamisi wait actually illa instead", more: "more extra increase innu jasti hecchu hecchisi", "more 1": "another innondu mattondu", less: "less fewer reduce decrease kammi kadime", to: "to", "to last": "ke ge",
-  with: "with by for", ",": "and but plus mattu matte haagu nantara aamele", each: "each tala", all: "all everything ella yella ellanu basket cart order ardar list butti rest ulida ulididdella baaki", or: "or athava", also: "also too kooda saha",
-  it: "it that this adu adannu idu", lacking: "chicken mutton fish meenu neeru water pasta chikoo pudina menasu porake tissue radish dalda maggi noodles cheese shampoo mango apple coconut tengina tenginakayi kobbari",
+  "add last": "beku byaku bekagide bekittu bekagittu kodi kottubidi kodtira koduvira haki hakkodi kalsi kalisi kaluhisi serisi tanni tagondu banni tagotini", drop: "remove rimoov delete cancel kyansal drop clear empty skip forget scrap",
+  "drop last": "beda byada tegi tagi tege tegdu tegedu raddu khali bekagilla bekilla", set: "make set keep leave update", "set last": "madi irali bidi", only: "only just bari", "only last": "matra saaku ashte",
+  swap: "replace change chenj swap switch exchange", "swap last": "badalisi", ask: "price prais rate ret cost available", "ask last": "eshtu eshtagutte aagutte dara ide ideya ideyenri unta sigutta siguttade aiti aitenri heli",
+  not: "not no", "not last": "alla", old: "insteadof except", "old last": "badalu badli badalagi bittu", no: "sorry kshamisi wait actually illa instead", more: "more extra increase innu jasti hecchu hecchisi",
+  "more 1": "another innondu mattondu", less: "less fewer reduce decrease kammi kadime", to: "to", "to last": "ke ge", with: "with by for", ",": "and but plus mattu matte haagu nantara aamele", each: "each tala",
+  all: "all everything ella yella ellanu basket cart order ardar list butti rest ulida ulididdella baaki", or: "or athava", also: "also too kooda saha", it: "it that this adu adannu idu",
+  lacking: "chicken mutton fish meenu neeru water pasta chikoo pudina menasu porake tissue radish dalda maggi noodles cheese shampoo mango apple coconut tengina tenginakayi kobbari",
   other: "ketchup sauce chips juice cake jam pickle chocolate jenu soya badam almond sweet brown spring",
-  skip: "please pls plees kindly hi hello hey sir madam anna akka bhai bro ri thank you ok the of some my me i we us would like could can is are in on from at namage nange swalpa dayavittu dhanyavadagalu sari namaskara ya hale illi alli elli any try tata idre andre have has there oh so what which yen",
+  skip: "please pls plees kindly hi hello hey sir madam anna akka bhai bro ri thank you ok the of some my me i we us would like could can is are if in on from at namage nange swalpa dayavittu dhanyavadagalu sari namaskara ya hale illi alli elli any try tata idre andre have has there oh so what which yen",
   "skip too": "today now evening morning last later ivattu ninna beligge madhyana ratri tingalu home hana cash upi udari rupayi rs number quantity full whole fresh red cooking good better adige adgi makkalu letter tell fast mean meant must than every du bit",
 };
 
 /** Set right before the text is cut into words: phrases that mean one thing, and words that a plain spelling would mix up. */
 const FIRST: Array<[RegExp, string]> = [
   // The price ಬೆಲೆ sounds like the dal ಬೇಳೆ, the leaves ಸೊಪ್ಪು like the soap ಸೋಪು, a quarter ಕಾಲು like the seeds ಕಾಳು, a piece like fish, and sorry like "sari" (fine).
-  [/ಬೆಲೆ[\p{L}\p{M}]*|\bbele\s+(?=y?esh?t|hel)/gu, " price "], [/ಸೊಪ್ಪು|soppu\b/g, " leaves "], [/(?<![\p{L}\p{M}])ಕಾಲು|\bkaa?lu?(?=\s*(?:k[gie]|l))/gu, " quarter "], [/ಪೀಸ್/g, " piece "], [/ಸಾರಿ/g, " sorry "],
-  [/\u0cbc/g, ""], [/ಕೆ\. ?ಜಿ\.?|\bk\. ?g\b\.?/g, " kg "], [/[x×*]\s*(?=\d)|(?<=\d\s*)x\b/g, " "], [/['’](?:s|d|ll|m|re|ve)\b/g, ""], [/\bthen\b/g, ", "], [/\bany ?more\b|\b(?:up|shop)\b/g, " "],
+  [/ಬೆಲೆ[\p{L}\p{M}]*|\bbele\s+(?=y?esh?t|hel)/gu, " price "], [/ಸೊಪ್ಪು|soppu\b/g, " leaves "], [/(?<![\p{L}\p{M}])ಕಾಲು|\bkaa?lu?(?=\s*(?:k[gie]|l))/gu, " quarter "], [/ಪೀಸ್/g, " piece "], [/ಸಾರಿ/g, " sorry "], [/\u0cbc/g, ""],
+  [/ಕೆ\. ?ಜಿ\.?|\bk\. ?g\b\.?/g, " kg "], [/[x×*]\s*(?=\d)|(?<=\d\s*)x\b/g, " "], [/['’](?:s|d|ll|m|re|ve)\b/g, ""], [/\b(?:then|if not)\b/g, ", "], [/\bany ?more\b|\b(?:up|shop)\b/g, " "],
   [/\b(?:(?:do|does|did|is|are|ca|would)n['’]?t|won['’]?t|(?:do|will) not)\b/g, " not "], [/\b(?:(?<=everything |all )but|apart from|other than)\b/g, " except "], [/\band (?:a )?half\b/g, " andhalf "], [/\bhundred and\b/g, "hundred"],
   [/\bnot\s+(?:needed|required)\b/g, " beda "], [/\bis enough\b/g, " saaku "], [/\b(?:too (?:much|many)|jaa?sti(?= aa?[gy]))\b(?: aa?[gy]\w*)?|ಜಾಸ್ತಿ ಆ[\p{L}\p{M}]*/gu, ", "],
-  [/\b(?=(?:black|bengal|green) gram|peanut butter|butter milk)(\w+) (\w+)/g, "$1$2"], [/\b(?:instead|in place) of\b|\brather than\b/g, " insteadof "],
-  [/(\w[^.,;:!?\n]*) insteadof ([^.,;:!?\n]+)/g, " insteadof $2 add $1 "], [/\b(?:replace|change|swap|switch|exchange) ([^.,;!?\n]+?) (?:with|for|to|by)\b/g, " insteadof $1 add "],
-  [/\btake (.*?)\b(?:out|off|away)\b/g, " remove $1 "], [/\bhow (?:much|many)\b/g, " price "], [/\b(?:do you|have you|you) (?:have|got|sell|keep)\b|\bis there\b|\bin stock\b/g, " available "],
+  [/\b(?=(?:black|bengal|green) gram|peanut butter|butter milk)(\w+) (\w+)/g, "$1$2"], [/\b(?:instead|in place) of\b|\brather than\b/g, " insteadof "], [/(\w[^.,;:!?\n]*) insteadof ([^.,;:!?\n]+)/g, " insteadof $2 add $1 "],
+  [/\b(?:replace|change|swap|switch|exchange) ([^.,;!?\n]+?) (?:with|for|to|by)\b/g, " insteadof $1 add "], [/\b(?:take|leave) ([^.,;!?\n]*?)\b(?:out|off|away)\b/g, " remove $1 "], [/\bshould be\b/g, " make "],
+  [/\bno (?=(?:make|add|give|send|put|keep)\b)/g, "no, "], [/\bhow (?:much|many)\b/g, " price "], [/\b(?:do you|have you|you) (?:have|got|sell|keep)\b|\bis there\b|\bin stock\b/g, " available "],
 ];
-const prepare = (text: string) =>
+const wordsOf = (text: string): string[] =>
   FIRST.reduce((t, [from, to]) => t.replace(from, to), text.replace(/[¼½¾]/g, " $&").normalize("NFKC").toLowerCase())
     .replace(/[೦-೯]/g, (d) => String(d.charCodeAt(0) - 0x0ce6))
-    .replace(/(?:(\d+)\s+)?(\d+)\s*[/\u2044]\s*([1-9]\d*)/g, (_, whole = 0, top, bottom) => ` ${Number(whole) + top / bottom} `);
+    .replace(/(?:(\d+)\s+)?(\d+)\s*[/\u2044]\s*([1-9]\d*)/g, (_, whole = 0, top, bottom) => ` ${Number(whole) + top / bottom} `)
+    .match(/\d+(?:\.\d+)?|[\p{L}\p{M}\u200c\u200d]+|[,;.!?\n&+]/gu) ?? [];
 
 /** The items with what one packet holds, in grams, pieces or bunches. A millilitre counts as a gram. */
 const PACKETS = CATALOGUE.map((item) => {
@@ -60,11 +61,11 @@ const PACKETS = CATALOGUE.map((item) => {
 });
 type Packet = (typeof PACKETS)[number];
 
-/** Every word with its meaning, and every word an item goes by, also with its whole name as one word ("togaribele"). */
+/** Every word with its meaning, and every word an item goes by: those of its names, except the "whole" of "clear the whole basket", and each name as one word. */
 const KNOWN: Array<{ does?: string; item?: Packet; sounds: string[] }> = [
   ...Object.entries(WORDS).map(([does, words]) => ({ does, sounds: words.split(" ").map(plain) })),
   ...PACKETS.map((item) => {
-    const names = [item.name, item.kn].map((n) => prepare(n).split(/[^\p{L}\p{M}\u200c\u200d]+/u).filter((w) => w && w !== "whole"));
+    const names = [item.name, item.kn].map((n) => wordsOf(n).filter((w) => w !== "whole"));
     const words = [item.id, ...names.flat()].flatMap((w) => [w, ...(ALSO[w]?.split(" ") ?? [])]);
     return { item, sounds: [...words, ...names.map((n) => n.join(""))].map(plain) };
   }),
@@ -77,14 +78,12 @@ const given = ({ count, of, pick }: Amount) => (count ?? of ?? pick) !== undefin
 interface Word { said: string; does: string; items: Packet[]; amount?: Amount; lacking?: boolean }
 
 function look(said: string): Word {
-  const sound = plain(said);
-  const near = KNOWN.map((k) => ({ ...k, score: Math.max(...k.sounds.map((s) => alike(sound, s))) })).filter((k) => k.score > 0);
-  const best = Math.max(...near.map((k) => k.score));
-  const items = near.flatMap((k) => (k.item && k.score === best ? [k.item] : []));
-  const does = near.find((k) => k.does && k.score === best)?.does ?? (sound ? "" : /\d/.test(said) ? said : ",");
+  const found = closest(said, KNOWN);
+  const does = found.find((k) => k.does)?.does ?? (plain(said) ? "" : /\d/.test(said) ? said : ",");
   const [, number, unit] = /([\d.]+) ?([a-z]*)$/.exec(does) ?? [];
   const holds = unit === "packet" ? { packed: true } : unit ? { of: Number(number), unit } : { count: Number(number) };
-  return { said, does: does.replace("more 1", "more"), items, amount: number ? holds : /big|small/.test(does) ? { pick: does } : undefined, lacking: /lacking|other/.test(does) };
+  const amount = number ? holds : /big|small/.test(does) ? { pick: does } : undefined;
+  return { said, does: does.replace("more 1", "more"), items: found.flatMap((k) => k.item ?? []), amount, lacking: /lacking|other/.test(does) };
 }
 
 /** Verbs from weak to strong. Of two side by side, as in "want to remove" or "tegedu haaki", the stronger one counts. */
@@ -127,7 +126,7 @@ function joins(last: Word, word: Word): boolean {
 
 function read(message: string): Word[] {
   const words: Word[] = [];
-  for (const said of prepare(message).match(/\d+(?:\.\d+)?|[\p{L}\p{M}\u200c\u200d]+|[,;.!?\n&+]/gu) ?? []) {
+  for (const said of wordsOf(message)) {
     const [word, last] = [look(said), words.at(-1)];
     if ((!/^skip/.test(word.does) || word.items.length) && !(last && joins(last, word))) words.push(word);
   }
@@ -153,9 +152,8 @@ function divide(words: Word[]): Part[] {
     const [{ does, said }, verb, start, end] = [word, verbOf(word), isCut(words[i - 1]), isCut(words[i + 1])];
     // After a break "alla", "beda" and "no" take back what was said: "alla mosaru kodi", "no 3 milk". Only "no milk" is about the milk.
     const denies = /^(no|ala|by?e?a?da)\b/.test(plain(said)) && (words[i + 1]?.amount || (parts.length > 0 && !/^no/.test(said)));
-    const turns = start && (end ? verb === "not" : denies);
     if (does === ",") next({ gap: /[.!?\n]/.test(said) ? 3 : /[\p{L}&+]/u.test(said) ? 1 : 2 });
-    else if (does === "no" || turns) next({ gap: 2, no: true });
+    else if (does === "no" || (start && (end ? verb === "not" : denies))) next({ gap: 2, no: true });
     else if (verb && !end && (start || !behind)) next({ verb });
     else if (verb) next({}, verb);
     else now.words.push(word);
