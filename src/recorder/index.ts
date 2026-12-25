@@ -88,6 +88,7 @@ function toAnswer(cell: Cell, at: Date, source: string | undefined): Answer {
     answeredBy: cell.answeredBy,
     pass: Boolean(cell.score?.pass),
     detail: cell.score?.detail ?? "",
+    unasked: cell.score?.unasked,
     output: cell.output,
     // What a service adds to a call is for its own use on the next turn, and is no part of the answer.
     toolCalls: cell.toolCalls.map(({ extra: _extra, ...call }) => call),

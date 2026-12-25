@@ -71,7 +71,27 @@ export interface AgentCase {
   note?: string;
 }
 
-export type Case = TextCase | ToolCase | AgentCase;
+/** An item of a basket and how many of it. */
+export interface Line {
+  item_id: string;
+  quantity: number;
+}
+
+/** A message from a customer: does the basket end up as it should? The model sets it with the tool `set_basket`. */
+export interface OrderCase {
+  kind: "order";
+  id: string;
+  /** What the customer wrote. */
+  input: string;
+  /** What is in the basket before. Left out means it is empty. */
+  basket?: Line[];
+  /** The whole basket afterwards. `final` checks what the customer is told as well. */
+  expect: { basket: Line[]; final?: Check };
+  sample: string;
+  note?: string;
+}
+
+export type Case = TextCase | ToolCase | AgentCase | OrderCase;
 
 export interface Suite {
   id: string;

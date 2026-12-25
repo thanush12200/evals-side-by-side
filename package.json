@@ -15,7 +15,8 @@
     "e2e": "playwright test",
     "e2e:build": "esbuild e2e/make-runs.ts --bundle --platform=node --format=esm --target=node22 --outfile=.record/make-runs.mjs --log-level=warning && node .record/make-runs.mjs && RUNS_DIR=.record/runs SITE_DIR=.record/site next build && mkdir -p .record/site/runs && cp -R .record/runs/. .record/site/runs/",
     "record:build": "esbuild scripts/record.ts --bundle --platform=node --format=esm --target=node22 --outfile=.record/record.mjs --log-level=warning",
-    "record": "npm run record:build && node .record/record.mjs"
+    "record": "npm run record:build && node .record/record.mjs",
+    "orders": "esbuild scripts/orders.ts --bundle --platform=node --format=esm --target=node22 --outfile=.record/orders.mjs --log-level=warning && node .record/orders.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

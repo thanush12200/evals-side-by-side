@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import type { Cell, RunResult } from "@/runner";
-import { describeCall, describeExpectation } from "@/suites/describe";
+import { describeCall, describeExpectation, describeStart } from "@/suites/describe";
 import type { Suite } from "@/suites/types";
 import { cn } from "@/lib/utils";
 import { ms, usd } from "./format";
@@ -113,6 +113,7 @@ export function Arena({ suite, models, result, rounds, controls }: Props) {
                     </button>
                     {expanded && (
                       <div className="mt-2 grid gap-1 text-xs text-muted-foreground">
+                        <span className="font-mono wrap-anywhere">{describeStart(c)}</span>
                         <span className="font-mono wrap-anywhere">Expected: {describeExpectation(c)}</span>
                         {c.note && <span>{c.note}</span>}
                       </div>

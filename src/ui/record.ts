@@ -1,7 +1,8 @@
 import { sha256 } from "@/core/hash";
 import type { Settings } from "@/core/types";
-import type { Cell, RunResult, Target } from "@/runner";
+import { turnsFor, type Cell, type RunResult, type Target } from "@/runner";
 import type { TargetSummary } from "@/runner/summary";
+import { askedOf } from "@/suites/orders";
 import type { Suite } from "@/suites/types";
 
 /** What the result views need to know about a model. A saved run has this and no key. */
@@ -81,19 +82,20 @@ function csvCell(v: unknown): string {
 }
 
 export function toCsv(suite: Suite, models: ModelView[], result: RunResult): string {
-  const rows = [["case", "input", "model", "effort", "status", "pass", "cut_off", "reason", "tool_calls", "answer", "turns", "first_word_ms", "total_ms", "input_tokens", "output_tokens", "cost_usd"]];
+  const rows = [["case", "input", "model", "effort", "status", "pass", "cut_off", "unasked", "reason", "tool_calls", "answer", "turns", "first_word_ms", "total_ms", "input_tokens", "output_tokens", "cost_usd"]];
   for (const c of suite.cases) {
     for (const m of models) {
       const cell = result[m.id]?.[c.id];
       if (!cell) continue;
       rows.push([
         c.id,
-        c.input,
+        askedOf(c),
         m.label,
         m.settings.effort ?? "",
         cell.status,
         cell.score ? String(cell.score.pass) : "",
         cell.cutOff ? "true" : "",
+        cell.score?.unasked ? "true" : "",
         cell.score?.detail ?? cell.error ?? "",
         cell.toolCalls.map((t) => `${t.name}(${JSON.stringify(t.args ?? {})})`).join(" | "),
         cell.output,
@@ -119,9 +121,9 @@ export function download(name: string, text: string, type: string): void {
 }
 
 /** A rough lower bound on what a run will cost, for the check before spending. */
-export function estimateCost(suite: Suite, targets: Target[]): { calls: number; usd: number | undefined; unknownPrice: string[] } {
+export function estimateCost(suite: Suite, targets: Target[]): { calls: number; atLeast: boolean; usd: number | undefined; unknownPrice: string[] } {
   const paid = targets.filter((t) => t.provider.needsKey);
-  const inputTokens = suite.cases.reduce((n, c) => n + Math.ceil(((suite.system?.length ?? 0) + c.input.length) / 4) + 8, 0);
+  const inputTokens = suite.cases.reduce((n, c) => n + Math.ceil(((suite.system?.length ?? 0) + askedOf(c).length) / 4) + 8, 0);
   // Short answers are assumed. Models that reason before answering use many more output tokens.
   const outputTokens = suite.cases.length * 40;
   let usd = 0;
@@ -130,5 +132,7 @@ export function estimateCost(suite: Suite, targets: Target[]): { calls: number; 
     if (!t.price) unknownPrice.push(t.label);
     else usd += (inputTokens * t.price.input + outputTokens * t.price.output) / 1_000_000;
   }
-  return { calls: paid.length * suite.cases.length, usd: paid.length === unknownPrice.length ? undefined : usd, unknownPrice };
+  // A case with several turns takes a call for each.
+  const atLeast = suite.cases.some((c) => turnsFor(c) > 1);
+  return { calls: paid.length * suite.cases.length, atLeast, usd: paid.length === unknownPrice.length ? undefined : usd, unknownPrice };
 }

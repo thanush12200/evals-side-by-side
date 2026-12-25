@@ -77,6 +77,27 @@ Two options keep a strict set fair:
   Looking up more than was needed is then forgiven, and an extra call that changes something
   still fails.
 
+### Orders
+
+An `order` case checks a basket. The model sees the basket and a message from a customer, and
+sets the whole basket with the tool `set_basket`, which the test set does not have to define.
+The case passes when the basket ends up exactly right.
+
+```json
+{
+  "system": "You take orders for a shop. It sells milk_500ml (₹27) and bread_400g (₹43).",
+  "cases": [
+    { "kind": "order", "input": "Take out the bread",
+      "basket": [{ "item_id": "milk_500ml", "quantity": 2 }, { "item_id": "bread_400g", "quantity": 1 }],
+      "expect": { "basket": [{ "item_id": "milk_500ml", "quantity": 2 }] } }
+  ]
+}
+```
+
+The downloaded results also say, under `unasked`, when an item changed that should have stayed as
+it was. With `"final"` in `expect` the reply is checked as well. Most models set a basket without a
+word, so they then get the result of the call and one more turn.
+
 ## Recorded results
 
 `.github/workflows/record.yml` runs once a day. It asks the models listed in
@@ -111,7 +132,7 @@ by hand or wait for the next day. A service without a key is skipped.
 | `src/runner` | Runs cases across models, summarises the result and compares the models |
 | `src/recorder` | Asks real models within their free allowances and keeps the answers |
 | `src/ui` | The page |
-| `scripts` | The command behind `npm run record` |
+| `scripts` | The commands behind `npm run record` and `npm run orders` |
 | `public/runs` | The recorded answers |
 
 ## Status
@@ -121,8 +142,11 @@ comparing many models, cost and speed, retries on rate limits, a check before sp
 run history in the browser, retry of failed cases, export. Tool-call and several-step agent
 cases with mocked tool results. Recorded runs of real models on the front page.
 
-Planned: a Kannada ordering test set, in Kannada script and in English letters, and a judge
-model checked against human labels.
+In progress: a Kannada ordering test. The shop and the twenty orders are in `src/suites/kannada`,
+and the test sets appear once a person has written each order in Kannada script, in English
+letters, and mixed. `npm run orders -- orders.txt` takes them from the sheet they are written on.
+
+Planned: a judge model checked against human labels.
 
 ### Providers
 

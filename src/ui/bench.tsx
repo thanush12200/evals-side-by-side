@@ -11,7 +11,7 @@ import { summarise } from "@/runner/summary";
 import { basics } from "@/suites/builtin";
 import type { Suite } from "@/suites/types";
 import { Arena } from "./arena";
-import { usd } from "./format";
+import { count, usd } from "./format";
 import { Leaderboard } from "./leaderboard";
 import { download, estimateCost, loadHistory, resultOf, saveToHistory, toCsv, toRecord, viewOf, type ModelView, type RunRecord } from "./record";
 import { Recorded } from "./recorded";
@@ -148,7 +148,7 @@ export function Bench({ recorded }: { recorded: RecordedView[] }) {
               </Button>
             ) : (
               <Button type="button" onClick={start} disabled={targets.length === 0 || confirming}>
-                Run {suite.cases.length} cases on {targets.length} {targets.length === 1 ? "model" : "models"}
+                Run {count(suite.cases.length, "case")} on {count(targets.length, "model")}
               </Button>
             )}
             {running && (
@@ -196,7 +196,8 @@ export function Bench({ recorded }: { recorded: RecordedView[] }) {
           {confirming && (
             <div role="alertdialog" aria-labelledby="confirm-title" className="grid gap-3 rounded-lg border border-amber-500/50 bg-amber-500/5 p-4">
               <h3 id="confirm-title" className="font-semibold">
-                This will make {estimate.calls} paid calls with your key
+                This will make {estimate.atLeast && "at least "}
+                {estimate.calls} paid calls with your key
               </h3>
               <p className="text-sm text-muted-foreground">
                 {estimate.usd !== undefined

@@ -13,3 +13,8 @@ export function usd(x: number | undefined): string {
   if (x < 0.01) return `$${x.toFixed(4)}`;
   return `$${x.toFixed(2)}`;
 }
+
+/** "1 case", "40 cases". */
+export function count(n: number, thing: string): string {
+  return `${n} ${thing}${n === 1 ? "" : "s"}`;
+}

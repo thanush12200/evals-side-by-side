@@ -1,3 +1,4 @@
+import { isLines, listBasket, SET_BASKET } from "./orders";
 import type { Case, Check, ExpectedCall } from "./types";
 
 export function describeCheck(check: Check): string {
@@ -16,6 +17,7 @@ export function describeCheck(check: Check): string {
 }
 
 export function describeCall(call: ExpectedCall): string {
+  if (call.name === SET_BASKET.name && isLines(call.args?.items)) return `${call.name}(${listBasket(call.args.items)})`;
   const args = [
     ...Object.entries(call.args ?? {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`),
     ...Object.entries(call.check ?? {}).map(([k, check]) => `${k}: ${describeCheck(check)}`),
@@ -41,9 +43,18 @@ function predicate(check: Check): string {
   return check.type === "json" ? `is JSON with ${describeCheck(check)}` : describeCheck(check);
 }
 
+/** What a model is shown besides the message: the basket it starts from, if there is anything in it. */
+export function describeStart(c: Case): string | undefined {
+  return c.kind === "order" && c.basket?.length ? `Basket now: ${listBasket(c.basket)}` : undefined;
+}
+
 /** What a case expects, in one line a person can read. */
 export function describeExpectation(c: Case): string {
   if (c.kind === "text") return describeCheck(c.check);
+  if (c.kind === "order") {
+    const basket = c.expect.basket.length ? `a basket of ${listBasket(c.expect.basket)}` : "an empty basket";
+    return c.expect.final ? `${basket}, and an answer that ${predicate(c.expect.final)}` : basket;
+  }
   const calls = c.expect.calls.length ? c.expect.calls.map(describeCall).join(c.expect.order === "strict" ? ", then " : " and ") : "no tool call";
   if (c.expect.final) {
     const answer = `an answer that ${predicate(c.expect.final)}`;

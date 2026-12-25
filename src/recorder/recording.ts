@@ -1,8 +1,9 @@
 import { sha256 } from "@/core/hash";
 import type { Settings } from "@/core/types";
-import { scoreCell, type Cell, type Target } from "@/runner";
+import { scoreCell, turnsFor, type Cell, type Target } from "@/runner";
 import type { TargetSummary } from "@/runner/summary";
 import { median, wilson } from "@/stats";
+import { askedOf } from "@/suites/orders";
 import type { Case, Suite } from "@/suites/types";
 
 /** One kept answer, with all that is needed to score it again. */
@@ -12,6 +13,8 @@ export interface Answer extends Pick<Cell, "answeredBy" | "output" | "toolCalls"
   source?: string;
   pass: boolean;
   detail: string;
+  /** For an order: an item changed that should have stayed as it was. */
+  unasked?: boolean;
 }
 
 export interface RecordedModel {
@@ -39,10 +42,10 @@ export interface Recording {
 
 function fingerprint(suite: Suite, c: Case, settings: Settings): Promise<string> {
   // The check is left out on purpose: changing it needs a new score, not a new answer.
-  const turns = c.kind === "agent" ? { mocks: c.mocks, maxSteps: c.maxSteps } : {};
+  const turns = c.kind === "agent" ? { mocks: c.mocks, maxSteps: c.maxSteps } : c.kind === "order" ? { maxSteps: turnsFor(c) } : {};
   // So is `readOnly`, which only the check looks at.
   const tools = suite.tools?.map(({ readOnly: _readOnly, ...shown }) => shown);
-  return sha256({ kind: c.kind, system: suite.system, tools, input: c.input, ...turns, settings });
+  return sha256({ kind: c.kind, system: suite.system, tools, input: askedOf(c), ...turns, settings });
 }
 
 export function left(recording: Recording, model: RecordedModel): Array<{ round: number; case: Case }> {
@@ -73,7 +76,7 @@ export async function startRecording({ suite, settings, rounds, targets, previou
       const out: Record<string, Answer> = {};
       for (const c of suite.cases) {
         const answer = model?.rounds[r]?.[c.id];
-        if (answer && previous?.asked[c.id] === asked[c.id]) out[c.id] = { ...answer, ...scoreCell(suite, c, answer) };
+        if (answer && previous?.asked[c.id] === asked[c.id]) out[c.id] = { ...answer, unasked: undefined, ...scoreCell(suite, c, answer) };
       }
       return out;
     });

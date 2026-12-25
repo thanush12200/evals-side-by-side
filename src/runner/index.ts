@@ -1,8 +1,10 @@
 import { costOf, DEFAULT_SETTINGS, type Msg, type Price, type Provider, type Settings, type StopReason, type ToolCall, type Usage } from "@/core/types";
 import { ProviderError } from "@/providers/sse";
 import { matchesPartial, scoreText, type Score } from "@/scorers";
+import { scoreBasket } from "@/scorers/basket";
 import { brokenCall, scoreCalls } from "@/scorers/tools";
-import type { AgentCase, Case, Suite } from "@/suites/types";
+import { askedOf, BASKET_SET, SET_BASKET } from "@/suites/orders";
+import type { AgentCase, Case, OrderCase, Suite } from "@/suites/types";
 
 /** One model being tested. */
 export interface Target {
@@ -37,7 +39,7 @@ export interface Cell {
   cutOff?: boolean;
   /** How many times the call was made, counting retries. */
   attempts?: number;
-  /** How many turns the model took. More than one only for agent cases. */
+  /** How many turns the model took. */
   steps?: number;
   /** Why the last turn ended. */
   stop?: StopReason;
@@ -98,9 +100,19 @@ function isAbort(err: unknown): boolean {
 
 const DEFAULT_MAX_STEPS = 8;
 
+/**
+ * The most turns a model gets for a case. Most models set a basket without a word, so one whose words count
+ * as well is given the result of its call and can still say something.
+ */
+export function turnsFor(c: Case): number {
+  if (c.kind === "agent") return c.maxSteps ?? DEFAULT_MAX_STEPS;
+  return c.kind === "order" && c.expect.final ? 2 : 1;
+}
+
 /** The canned result for a tool call, or a message telling the model there is none. */
-function mockResult(c: AgentCase, name: string, args: unknown): string {
-  const hit = c.mocks.find((m) => m.name === name && matchesPartial(args, m.args ?? {}));
+function resultOf(c: AgentCase | OrderCase, call: ToolCall): string {
+  if (c.kind === "order" && call.name === SET_BASKET.name) return BASKET_SET;
+  const hit = c.kind === "agent" ? c.mocks.find((m) => m.name === call.name && matchesPartial(call.args, m.args ?? {})) : undefined;
   return hit ? hit.result : JSON.stringify({ error: "No result is available for this tool with these arguments." });
 }
 
@@ -111,14 +123,14 @@ export function scoreCell(suite: Suite, c: Case, cell: Pick<Cell, "output" | "to
   let score: Score;
   if (c.kind === "text") {
     score = scoreText(cell.output, c.check);
-  } else if (c.kind === "tool") {
-    score = scoreCalls(cell.toolCalls, c.expect, tools);
+  } else if (c.kind === "tool" || c.kind === "order") {
+    score = c.kind === "order" ? scoreBasket(cell.toolCalls, c, tools) : scoreCalls(cell.toolCalls, c.expect, tools);
     if (score.pass && c.expect.final) {
       const final = scoreText(cell.output, c.expect.final);
       score = final.pass ? { pass: true, detail: `${score.detail}, and the answer passes` } : { pass: false, detail: `${score.detail}, but the answer was not right: ${final.detail}` };
     }
   } else if (cell.outOfTurns) {
-    return { pass: false, detail: `Did not finish within ${c.maxSteps ?? DEFAULT_MAX_STEPS} turns` };
+    return { pass: false, detail: `Did not finish within ${turnsFor(c)} turns` };
   } else {
     const path = scoreCalls(cell.toolCalls, c.expect, tools);
     if (!path.pass || !c.expect.final) {
@@ -131,7 +143,7 @@ export function scoreCell(suite: Suite, c: Case, cell: Pick<Cell, "output" | "to
     }
   }
   // A cut-off answer is kept as a fail, but with its real cause, so it is not mistaken for a wrong answer.
-  return !score.pass && cell.cutOff ? { pass: false, detail: "Cut off at the token limit before a passing answer" } : score;
+  return !score.pass && cell.cutOff ? { ...score, detail: "Cut off at the token limit before a passing answer" } : score;
 }
 
 async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, cell: Cell): Promise<void> {
@@ -141,8 +153,8 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
   const settings = target.settings ?? DEFAULT_SETTINGS;
   const messages: Msg[] = [];
   if (suite.system) messages.push({ role: "system", content: suite.system });
-  messages.push({ role: "user", content: c.input });
-  const maxSteps = c.kind === "agent" ? (c.maxSteps ?? DEFAULT_MAX_STEPS) : 1;
+  messages.push({ role: "user", content: askedOf(c) });
+  const maxSteps = turnsFor(c);
 
   cell.status = "running";
   opts.onCell?.({ ...cell });
@@ -205,16 +217,18 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
 
       cell.toolCalls.push(...turnCalls);
       if (cell.stop === "length") cell.cutOff = true;
-      const more = c.kind === "agent" && turnCalls.length > 0 && !turnCalls.some(brokenCall) && cell.stop !== "refusal" && cell.stop !== "length";
+      // Whoever ordered reads every turn, so no words of an earlier one are lost.
+      if (c.kind === "order" && before) cell.output = [before, cell.output].filter(Boolean).join("\n\n");
+      const more = (c.kind === "agent" || c.kind === "order") && turnCalls.length > 0 && !turnCalls.some(brokenCall) && cell.stop !== "refusal" && cell.stop !== "length";
       if (!more) break;
       if (step === maxSteps) {
-        cell.outOfTurns = true;
+        if (c.kind === "agent") cell.outOfTurns = true;
         break;
       }
       // Hand the model its own calls and the mocked results, then let it continue.
       messages.push({ role: "assistant", content: cell.output, toolCalls: turnCalls });
       for (const call of turnCalls) {
-        messages.push({ role: "tool", content: mockResult(c, call.name, call.args), toolCallId: call.id });
+        messages.push({ role: "tool", content: resultOf(c, call), toolCallId: call.id });
       }
       opts.onCell?.({ ...cell });
     }

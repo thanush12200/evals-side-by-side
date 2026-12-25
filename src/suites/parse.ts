@@ -1,5 +1,6 @@
 import type { ToolDef } from "@/core/types";
-import type { CallExpectation, Case, Check, Suite, ToolMock } from "./types";
+import { SET_BASKET } from "./orders";
+import type { CallExpectation, Case, Check, Line, Suite, ToolMock } from "./types";
 
 export class SuiteError extends Error {}
 
@@ -93,6 +94,17 @@ function asMocks(raw: unknown, where: string, tools: ToolDef[]): ToolMock[] {
   });
 }
 
+function asLines(raw: unknown, where: string, field: string): Line[] {
+  if (!Array.isArray(raw)) throw new SuiteError(`${where}: "${field}" must be a list. Use an empty list for an empty basket.`);
+  return raw.map((r) => {
+    const { item_id, quantity } = (r ?? {}) as Record<string, unknown>;
+    if (typeof item_id !== "string" || !item_id || !Number.isInteger(quantity) || (quantity as number) < 1) {
+      throw new SuiteError(`${where}: each item in "${field}" needs an "item_id" and a whole "quantity" above 0.`);
+    }
+    return { item_id, quantity: quantity as number };
+  });
+}
+
 /** Read a test set from JSON text. Throws SuiteError with a message that names the broken case. */
 export function parseSuiteJson(text: string): Suite {
   let raw: unknown;
@@ -104,9 +116,14 @@ export function parseSuiteJson(text: string): Suite {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new SuiteError("The test set must be a JSON object.");
   const o = raw as Record<string, unknown>;
   if (!Array.isArray(o.cases) || o.cases.length === 0) throw new SuiteError('The test set needs a non-empty "cases" list.');
-  const usesTools = o.cases.some((c) => c && typeof c === "object" && ((c as { kind?: string }).kind === "tool" || (c as { kind?: string }).kind === "agent"));
-  if (usesTools && o.tools === undefined) throw new SuiteError('A test set with tool or agent cases needs a "tools" list.');
-  const tools = o.tools === undefined ? undefined : asTools(o.tools);
+  const kinds = new Set(o.cases.map((c) => (c as { kind?: string } | null)?.kind));
+  if ((kinds.has("tool") || kinds.has("agent")) && o.tools === undefined) throw new SuiteError('A test set with tool or agent cases needs a "tools" list.');
+  let tools = o.tools === undefined ? undefined : asTools(o.tools);
+  if (kinds.has("order")) {
+    const others = (tools ?? []).filter((t) => JSON.stringify(t) !== JSON.stringify(SET_BASKET));
+    if (others.some((t) => t.name === SET_BASKET.name)) throw new SuiteError('The tool "set_basket" comes with order cases. Leave it out of "tools".');
+    tools = [...others, SET_BASKET];
+  }
   const seen = new Set<string>();
   const cases: Case[] = o.cases.map((rc, i) => {
     const where = `Case ${i + 1}`;
@@ -125,7 +142,17 @@ export function parseSuiteJson(text: string): Suite {
       const maxSteps = typeof c.maxSteps === "number" && c.maxSteps >= 1 ? Math.min(20, Math.floor(c.maxSteps)) : undefined;
       return { kind: "agent", ...common, mocks, expect: asExpectation(c.expect, where, tools ?? []), maxSteps };
     }
-    throw new SuiteError(`${where}: "kind" must be text, tool or agent.`);
+    if (kind === "order") {
+      if (!c.expect || typeof c.expect !== "object") throw new SuiteError(`${where}: "expect" is missing.`);
+      const e = c.expect as Record<string, unknown>;
+      return {
+        kind: "order",
+        ...common,
+        basket: c.basket === undefined ? undefined : asLines(c.basket, where, "basket"),
+        expect: { basket: asLines(e.basket, where, "expect.basket"), final: e.final === undefined ? undefined : asCheck(e.final, `${where} (final)`) },
+      };
+    }
+    throw new SuiteError(`${where}: "kind" must be text, tool, agent or order.`);
   });
   return {
     id: typeof o.id === "string" && o.id ? o.id : "custom",
