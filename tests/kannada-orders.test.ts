@@ -300,6 +300,20 @@ describe("the sheet", () => {
     expect(problems(fill("milk-packets", { ...one, ...wrong }))).toEqual([`1. Two packets of milk: ${problem}`]);
   });
 
+  it.each([
+    ["under the English line", "English:       2 packets of milk please\n", "English:       2 packets of milk please\neradu haalu kodi\n", "1. Two packets of milk"],
+    ["further down, after an empty line", "2 packets of milk please\n\n", "2 packets of milk please\n\neradu haalu kodi\n\n", "1. Two packets of milk"],
+    ["at the top of the sheet", 'say so after "Remark".\n', 'say so after "Remark".\neradu haalu kodi\n', "At the top"],
+  ])("does not lose a line that was typed %s", (_where, printed, typed, place) => {
+    const text = fill("milk-packets", one);
+    expect(problems(text.replace(printed, () => typed))).toEqual([`${place}: this line is not after a label, so it is not read: "eradu haalu kodi"`]);
+  });
+
+  it("does not take its own lines for typed ones, whatever an editor did to the spaces", () => {
+    const text = fill("milk-packets", one);
+    expect(problems(text.replaceAll("Basket now:    ", "Basket now: ").replaceAll("\n\n", "\n \n\n").replaceAll("1. Two packets", "Two packets"))).toEqual([]);
+  });
+
   it("does not take a weight or a price for a phone number", () => {
     expect(problems(fill("milk-packets", { ...one, letters: "500 ml 2 packet, 250 g 1, 25 kg 1, 1000 rupai" }))).toEqual([]);
   });
