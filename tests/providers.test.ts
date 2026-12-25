@@ -84,6 +84,32 @@ describe("openAICompat", () => {
     ]);
   });
 
+  /** The calls that come out when these pieces go in, one piece at a time. */
+  async function callsFrom(pieces: object[]) {
+    vi.stubGlobal("fetch", vi.fn(async () => sse([...pieces.map((piece) => line({ choices: [{ delta: { tool_calls: [piece] } }] })), "data: [DONE]\n\n"])));
+    const events = await collect(p.chat({ model: "m", messages: [] }, "k", new AbortController().signal));
+    return events.flatMap((e) => (e.type === "tool_call" ? [e.call] : []));
+  }
+
+  describe("one tool call", () => {
+    const start = { index: 0, id: "a", function: { name: "get_weather", arguments: "" } };
+    it.each<[string, object[]]>([
+      // Recorded from OpenRouter in front of Novita.
+      ["the id and the name on every piece", [start, { index: 0, id: "a", function: { name: "get_weather", arguments: '{"city":' } }, { index: 0, id: "a", function: { name: "get_weather", arguments: '"Hubballi"}' } }]],
+      // Reported for Nemotron.
+      ["the name again before the arguments", [start, { index: 0, function: { name: "get_weather", arguments: '{"city":' } }, { index: 0, function: { arguments: '"Hubballi"}' } }]],
+      ["the name again among the arguments", [start, { index: 0, id: null, function: { name: "get_weather", arguments: '{"city":' } }, { index: 0, id: null, function: { name: "get_weather", arguments: '"Hubballi"}' } }]],
+      ["the name again after the arguments", [start, { index: 0, function: { arguments: '{"city":"Hubballi"}' } }, { index: 0, function: { name: "get_weather", arguments: "" } }]],
+      ["the name again with another id", [start, { index: 0, id: "b", function: { name: "get_weather", arguments: '{"city":"Hubballi"}' } }]],
+      ["another id and the name on every piece", [start, { index: 0, id: "b", function: { name: "get_weather", arguments: '{"city":' } }, { index: 0, id: "c", function: { name: "get_weather", arguments: '"Hubballi"}' } }]],
+      ["the name after the id", [{ index: 0, id: "a", function: { arguments: "" } }, { index: 0, id: "a", function: { name: "get_weather", arguments: "{" } }, { index: 0, function: { arguments: '"city":"Hubballi"}' } }]],
+      ["the name in two parts", [{ index: 0, id: "a", function: { name: "get_" } }, { index: 0, function: { name: "weather" } }, { index: 0, function: { arguments: '{"city":"Hubballi"}' } }]],
+      ["a number that is null", [{ ...start, index: null }, { index: null, function: { arguments: '{"city":"Hubballi"}' } }]],
+    ])("stays one call when it comes with %s", async (_how, pieces) => {
+      expect((await callsFrom(pieces)).map((c) => [c.name, c.args])).toEqual([["get_weather", { city: "Hubballi" }]]);
+    });
+  });
+
   describe("two tool calls in one answer", () => {
     const start = { name: "get_weather", arguments: "" };
     const one = { arguments: '{"city":"Hubballi"}' };
@@ -96,15 +122,21 @@ describe("openAICompat", () => {
       ["whole, with ids but no numbers", [{ id: "a", function: whole(one) }, { id: "b", function: whole(two) }]],
       ["whole, both with the number 0", [{ index: 0, id: "a", function: whole(one) }, { index: 0, id: "b", function: whole(two) }]],
       ["whole, with nothing to tell them apart", [{ function: whole(one) }, { function: whole(two) }]],
+      ["numbered, with the name on every piece", [{ index: 0, id: "a", function: start }, { index: 0, function: whole(one) }, { index: 1, id: "b", function: start }, { index: 1, function: whole(two) }]],
+      ["both with the number 0, and with the name on every piece", [{ index: 0, id: "a", function: start }, { index: 0, id: "a", function: whole(one) }, { index: 0, id: "b", function: start }, { index: 0, id: "b", function: whole(two) }]],
+      ["with the first number left out", [{ id: "a", function: start }, { function: one }, { index: 1, id: "b", function: start }, { index: 1, function: two }]],
     ])("are kept apart when they come %s", async (_how, pieces) => {
-      vi.stubGlobal("fetch", vi.fn(async () => sse([...pieces.map((piece) => line({ choices: [{ delta: { tool_calls: [piece] } }] })), "data: [DONE]\n\n"])));
-      const events = await collect(p.chat({ model: "m", messages: [] }, "k", new AbortController().signal));
-      const calls = events.flatMap((e) => (e.type === "tool_call" ? [e.call] : []));
+      const calls = await callsFrom(pieces);
       expect(calls.map((c) => [c.name, c.args])).toEqual([
         ["get_weather", { city: "Hubballi" }],
         ["get_weather", { city: "Mangaluru" }],
       ]);
       expect(new Set(calls.map((c) => c.id)).size).toBe(2);
+    });
+
+    it("are kept apart by their numbers when the service gives both the same id", async () => {
+      const calls = await callsFrom([{ index: 0, id: "x", function: whole(one) }, { index: 1, id: "x", function: whole(two) }]);
+      expect(calls.map((c) => c.args)).toEqual([{ city: "Hubballi" }, { city: "Mangaluru" }]);
     });
   });
 

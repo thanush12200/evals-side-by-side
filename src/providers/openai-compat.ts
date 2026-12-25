@@ -59,7 +59,7 @@ function unreadableCall(error: unknown): ToolCall | undefined {
   const failed = e.failed_generation;
   if (!failed) return undefined;
   const f = (typeof failed === "object" ? failed : {}) as { reason?: string; tool_call_id?: string; attempted_arguments?: string };
-  const raw = typeof failed === "string" ? failed : (f.attempted_arguments ?? JSON.stringify(failed));
+  const raw = typeof failed === "string" ? failed : (f.attempted_arguments ?? "");
   return { id: f.tool_call_id ?? "call_0", name: "", args: { __invalid_json: raw }, unreadable: f.reason ?? e.message ?? "it was malformed" };
 }
 
@@ -72,15 +72,38 @@ interface PartialCall {
   extra: Record<string, unknown>;
 }
 
+interface Piece {
+  index?: number;
+  id?: string;
+  name?: string;
+}
+
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * The call a piece belongs to. By the format `index` tells, but Google has left it out, or sent 0 for every call.
- * So a name that comes with a new id, or after arguments have begun, starts another call.
+ * Whether a piece starts another call instead of going on with the open one. By the format `index` tells, but Google has
+ * left it out, or sent 0 for every call, and other services repeat the name on every piece.
  */
-function callFor(calls: PartialCall[], piece: { index?: number; id?: string; name?: string }): PartialCall {
-  const sameId = piece.id ? calls.findLast((c) => c.id === piece.id) : undefined;
+function startsAnother(open: PartialCall, piece: Piece): boolean {
+  if (!piece.name) return false;
+  const sameTool = piece.name === open.name;
+  if (piece.id && (piece.index === undefined || !sameTool)) return true;
+  return isJson(open.args) || (open.args !== "" && !sameTool);
+}
+
+function callFor(calls: PartialCall[], piece: Piece): PartialCall {
+  const numbersAgree = (c: PartialCall) => piece.index === undefined || c.index === undefined || c.index === piece.index;
+  const sameId = piece.id ? calls.findLast((c) => c.id === piece.id && numbersAgree(c)) : undefined;
   if (sameId) return sameId;
   const open = calls.findLast((c) => piece.index === undefined || c.index === piece.index);
-  if (open && !(piece.name && (piece.id || open.args))) return open;
+  if (open && !startsAnother(open, piece)) return open;
   const call: PartialCall = { index: piece.index, id: "", name: "", args: "", extra: {} };
   calls.push(call);
   return call;
@@ -198,9 +221,9 @@ export function openAICompat(opts: Options): Provider {
         for (const tc of choice?.delta?.tool_calls ?? []) {
           const { index, id, type: _type, function: fn, ...extra } = tc;
           if (partial.length === 0) yield { type: "tool_start" };
-          const cur = callFor(partial, { index, id, name: fn?.name });
+          const cur = callFor(partial, { index: index ?? undefined, id, name: fn?.name });
           if (id) cur.id = id;
-          if (fn?.name) cur.name += fn.name;
+          if (fn?.name && fn.name !== cur.name) cur.name += fn.name;
           if (fn?.arguments) cur.args += fn.arguments;
           Object.assign(cur.extra, extra);
         }
@@ -216,12 +239,14 @@ export function openAICompat(opts: Options): Provider {
       if (!finished || stop === "error") throw new ProviderError(`${opts.label} stopped before the answer was finished.`, 502);
 
       if (usage) yield { type: "usage", usage };
-      for (const [i, c] of partial.entries()) {
+      // A name sent once more after its call was complete looks like another call, for which nothing else ever came.
+      const calls = partial.filter((c, i) => i === 0 || c.id || c.args || c.index === undefined || c.index !== partial[i - 1].index || c.name !== partial[i - 1].name);
+      for (const [i, c] of calls.entries()) {
         const call: ToolCall = { id: c.id || `call_${i}`, name: c.name, args: parseArgs(c.args), ...(Object.keys(c.extra).length ? { extra: c.extra } : {}) };
         yield { type: "tool_call", call };
       }
       // A call cut off at the token limit is not a finished one, so that reason is kept.
-      yield { type: "done", stop: partial.length && stop !== "length" ? "tool_use" : stop, model };
+      yield { type: "done", stop: calls.length && stop !== "length" ? "tool_use" : stop, model };
     },
   };
 }
