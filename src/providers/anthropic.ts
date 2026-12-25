@@ -121,6 +121,8 @@ export const anthropic: Provider = {
       for await (const event of stream) {
         if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
           yield { type: "text", text: event.delta.text };
+        } else if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
+          yield { type: "tool_start" };
         }
       }
       const final = await stream.finalMessage();

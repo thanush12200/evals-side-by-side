@@ -161,6 +161,7 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
       for (let attempt = 1; ; attempt++) {
         cell.attempts = (cell.attempts ?? 0) + 1;
         const started = now();
+        const firstBefore = cell.firstTokenMs;
         try {
           const request = {
             model: target.model,
@@ -171,12 +172,11 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
             effort: settings.effort,
           };
           for await (const ev of target.provider.chat(request, target.key, signal)) {
+            if (ev.type === "text" || ev.type === "tool_start" || ev.type === "tool_call") cell.firstTokenMs ??= now() - started;
             if (ev.type === "text") {
-              if (cell.firstTokenMs === undefined) cell.firstTokenMs = now() - started;
               cell.output += ev.text;
               opts.onCell?.({ ...cell });
             } else if (ev.type === "tool_call") {
-              if (cell.firstTokenMs === undefined) cell.firstTokenMs = now() - started;
               turnCalls.push(ev.call);
             } else if (ev.type === "usage") {
               usage.inputTokens += ev.usage.inputTokens;
@@ -193,6 +193,7 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
           const clean = cell.output === "" && turnCalls.length === 0;
           if (attempt < MAX_ATTEMPTS && clean && retryable(err) && !signal.aborted) {
             const asked = err instanceof ProviderError ? err.retryAfterMs : undefined;
+            cell.firstTokenMs = firstBefore;
             await sleep(asked ?? Math.min(8000, 1000 * 2 ** (attempt - 1)), signal);
             continue;
           }

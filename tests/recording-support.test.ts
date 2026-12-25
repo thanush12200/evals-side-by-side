@@ -188,7 +188,7 @@ describe("fields a service adds to a tool call", () => {
         ]),
       ),
     );
-    const [event] = await ask({ tools: weather.tools });
+    const [, event] = await ask({ tools: weather.tools });
     expect(event).toEqual({ type: "tool_call", call: { id: "c1", name: "get_weather", args: { city: "Hospet" }, extra } });
 
     const fetchMock = vi.fn(async () => sse(["data: [DONE]\n\n"]));

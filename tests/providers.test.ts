@@ -78,9 +78,58 @@ describe("openAICompat", () => {
       ),
     );
     expect(events).toEqual([
+      { type: "tool_start" },
       { type: "tool_call", call: { id: "c1", name: "get_weather", args: { city: "Hospet" } } },
       { type: "done", stop: "tool_use" },
     ]);
+  });
+
+  describe("two tool calls in one answer", () => {
+    const start = { name: "get_weather", arguments: "" };
+    const one = { arguments: '{"city":"Hubballi"}' };
+    const two = { arguments: '{"city":"Mangaluru"}' };
+    const whole = (f: { arguments: string }) => ({ ...start, ...f });
+    it.each<[string, object[]]>([
+      ["numbered and in pieces, as the format says", [{ index: 0, id: "a", function: start }, { index: 0, function: one }, { index: 1, id: "b", function: start }, { index: 1, function: two }]],
+      ["in pieces that each have a new id", [{ index: 0, id: "a", function: start }, { index: 0, id: "b", function: one }, { index: 1, id: "c", function: start }, { index: 1, id: "d", function: two }]],
+      ["in pieces with no numbers", [{ id: "a", function: start }, { function: one }, { id: "b", function: start }, { function: two }]],
+      ["whole, with ids but no numbers", [{ id: "a", function: whole(one) }, { id: "b", function: whole(two) }]],
+      ["whole, both with the number 0", [{ index: 0, id: "a", function: whole(one) }, { index: 0, id: "b", function: whole(two) }]],
+      ["whole, with nothing to tell them apart", [{ function: whole(one) }, { function: whole(two) }]],
+    ])("are kept apart when they come %s", async (_how, pieces) => {
+      vi.stubGlobal("fetch", vi.fn(async () => sse([...pieces.map((piece) => line({ choices: [{ delta: { tool_calls: [piece] } }] })), "data: [DONE]\n\n"])));
+      const events = await collect(p.chat({ model: "m", messages: [] }, "k", new AbortController().signal));
+      const calls = events.flatMap((e) => (e.type === "tool_call" ? [e.call] : []));
+      expect(calls.map((c) => [c.name, c.args])).toEqual([
+        ["get_weather", { city: "Hubballi" }],
+        ["get_weather", { city: "Mangaluru" }],
+      ]);
+      expect(new Set(calls.map((c) => c.id)).size).toBe(2);
+    });
+  });
+
+  it("says so when a tool call was cut off at the token limit", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => sse([line({ choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "f", arguments: '{"ci' } }] }, finish_reason: "length" }] }), "data: [DONE]\n\n"])),
+    );
+    const events = await collect(p.chat({ model: "m", messages: [] }, "k", new AbortController().signal));
+    expect(events.at(-1)).toEqual({ type: "done", stop: "length" });
+  });
+
+  it("counts tokens once when every piece repeats the total so far", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        sse([
+          line({ choices: [{ delta: { content: "Hel" } }], usage: { prompt_tokens: 7, completion_tokens: 1 } }),
+          line({ choices: [{ delta: { content: "lo" }, finish_reason: "stop" }], usage: { prompt_tokens: 7, completion_tokens: 2 } }),
+          "data: [DONE]\n\n",
+        ]),
+      ),
+    );
+    const events = await collect(p.chat({ model: "m", messages: [] }, "k", new AbortController().signal));
+    expect(events.filter((e) => e.type === "usage")).toEqual([{ type: "usage", usage: { inputTokens: 7, outputTokens: 2 } }]);
   });
 
   it("keeps arguments that are not valid JSON so they can be reported", async () => {
@@ -89,7 +138,7 @@ describe("openAICompat", () => {
       vi.fn(async () => sse([line({ choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "f", arguments: "{oops" } }] } }] }), "data: [DONE]\n\n"])),
     );
     const events = await collect(p.chat({ model: "m", messages: [] }, "k", new AbortController().signal));
-    expect(events[0]).toEqual({ type: "tool_call", call: { id: "c1", name: "f", args: { __invalid_json: "{oops" } } });
+    expect(events).toContainEqual({ type: "tool_call", call: { id: "c1", name: "f", args: { __invalid_json: "{oops" } } });
   });
 
   it("sends earlier tool calls and their results back in the wire format", async () => {

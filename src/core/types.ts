@@ -39,6 +39,8 @@ export type StopReason = "end" | "tool_use" | "length" | "refusal" | "error";
 
 export type StreamEvent =
   | { type: "text"; text: string }
+  /** The first piece of a tool call arrived. The call itself follows when it is complete. */
+  | { type: "tool_start" }
   | { type: "tool_call"; call: ToolCall }
   | { type: "usage"; usage: Usage }
   /** `model` is the name the service gave for the model that answered, which can differ from the one asked for. */

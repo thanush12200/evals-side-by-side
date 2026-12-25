@@ -1,4 +1,4 @@
-import type { ChatRequest, ModelInfo, Msg, Provider, StopReason, StreamEvent, ToolCall } from "@/core/types";
+import type { ChatRequest, ModelInfo, Msg, Provider, StopReason, StreamEvent, ToolCall, Usage } from "@/core/types";
 import { DEFAULT_SETTINGS } from "@/core/types";
 import { httpError, isDailyLimit, ProviderError, sseData } from "./sse";
 
@@ -61,6 +61,29 @@ function unreadableCall(error: unknown): ToolCall | undefined {
   const f = (typeof failed === "object" ? failed : {}) as { reason?: string; tool_call_id?: string; attempted_arguments?: string };
   const raw = typeof failed === "string" ? failed : (f.attempted_arguments ?? JSON.stringify(failed));
   return { id: f.tool_call_id ?? "call_0", name: "", args: { __invalid_json: raw }, unreadable: f.reason ?? e.message ?? "it was malformed" };
+}
+
+/** A tool call that is still arriving. */
+interface PartialCall {
+  index?: number;
+  id: string;
+  name: string;
+  args: string;
+  extra: Record<string, unknown>;
+}
+
+/**
+ * The call a piece belongs to. By the format `index` tells, but Google has left it out, or sent 0 for every call.
+ * So a name that comes with a new id, or after arguments have begun, starts another call.
+ */
+function callFor(calls: PartialCall[], piece: { index?: number; id?: string; name?: string }): PartialCall {
+  const sameId = piece.id ? calls.findLast((c) => c.id === piece.id) : undefined;
+  if (sameId) return sameId;
+  const open = calls.findLast((c) => piece.index === undefined || c.index === piece.index);
+  if (open && !(piece.name && (piece.id || open.args))) return open;
+  const call: PartialCall = { index: piece.index, id: "", name: "", args: "", extra: {} };
+  calls.push(call);
+  return call;
 }
 
 /** Any service that speaks the OpenAI chat-completions format. */
@@ -128,10 +151,10 @@ export function openAICompat(opts: Options): Provider {
         return;
       }
 
-      // Tool calls arrive in pieces, keyed by index.
-      const partial = new Map<number, { id: string; name: string; args: string; extra: Record<string, unknown> }>();
+      const partial: PartialCall[] = [];
       let stop: StopReason = "end";
       let model: string | undefined;
+      let usage: Usage | undefined;
       let finished = false;
 
       for await (const data of sseData(res)) {
@@ -174,42 +197,31 @@ export function openAICompat(opts: Options): Provider {
         if (choice?.delta?.content) yield { type: "text", text: choice.delta.content };
         for (const tc of choice?.delta?.tool_calls ?? []) {
           const { index, id, type: _type, function: fn, ...extra } = tc;
-          const i = index ?? 0;
-          const cur = partial.get(i) ?? { id: "", name: "", args: "", extra: {} };
+          if (partial.length === 0) yield { type: "tool_start" };
+          const cur = callFor(partial, { index, id, name: fn?.name });
           if (id) cur.id = id;
           if (fn?.name) cur.name += fn.name;
           if (fn?.arguments) cur.args += fn.arguments;
           Object.assign(cur.extra, extra);
-          partial.set(i, cur);
         }
         if (choice?.finish_reason) {
           stop = mapStop(choice.finish_reason);
           finished = true;
         }
-        if (chunk.usage) {
-          yield {
-            type: "usage",
-            usage: {
-              inputTokens: chunk.usage.prompt_tokens ?? 0,
-              outputTokens: chunk.usage.completion_tokens ?? 0,
-            },
-          };
-        }
+        // Some services send the total so far with every piece, so only the last one counts.
+        if (chunk.usage) usage = { inputTokens: chunk.usage.prompt_tokens ?? 0, outputTokens: chunk.usage.completion_tokens ?? 0 };
       }
 
       // Half an answer must not be scored as a wrong one.
       if (!finished || stop === "error") throw new ProviderError(`${opts.label} stopped before the answer was finished.`, 502);
 
-      const calls: ToolCall[] = [...partial.entries()]
-        .sort(([a], [b]) => a - b)
-        .map(([i, c]) => ({
-          id: c.id || `call_${i}`,
-          name: c.name,
-          args: parseArgs(c.args),
-          ...(Object.keys(c.extra).length ? { extra: c.extra } : {}),
-        }));
-      for (const call of calls) yield { type: "tool_call", call };
-      yield { type: "done", stop: calls.length ? "tool_use" : stop, model };
+      if (usage) yield { type: "usage", usage };
+      for (const [i, c] of partial.entries()) {
+        const call: ToolCall = { id: c.id || `call_${i}`, name: c.name, args: parseArgs(c.args), ...(Object.keys(c.extra).length ? { extra: c.extra } : {}) };
+        yield { type: "tool_call", call };
+      }
+      // A call cut off at the token limit is not a finished one, so that reason is kept.
+      yield { type: "done", stop: partial.length && stop !== "length" ? "tool_use" : stop, model };
     },
   };
 }

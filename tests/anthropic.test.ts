@@ -70,6 +70,7 @@ describe("anthropic.chat", () => {
     for await (const e of anthropic.chat({ model: "claude-test", messages: [{ role: "user", content: "hi" }] }, "not-a-real-key", new AbortController().signal)) out.push(e);
     expect(out).toEqual([
       { type: "text", text: "Let me look." },
+      { type: "tool_start" },
       { type: "tool_call", call: { id: "tu1", name: "get_weather", args: { city: "Hospet" } } },
       { type: "usage", usage: { inputTokens: 12, outputTokens: 20 } },
       { type: "done", stop: "tool_use", model: "claude-test-1" },
