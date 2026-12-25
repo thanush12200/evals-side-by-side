@@ -226,7 +226,7 @@ describe("built-in tool-use set", () => {
   it("is listed and every expected call fits its tool's schema", () => {
     expect(BUILTIN_SUITES).toContain(toolUse);
     for (const c of toolUse.cases) {
-      if (c.kind === "text") continue;
+      if (c.kind === "text" || c.kind === "order") continue;
       for (const e of c.expect.calls) {
         const tool = toolUse.tools?.find((t: ToolDef) => t.name === e.name);
         expect(tool, `${c.id}: ${e.name}`).toBeDefined();

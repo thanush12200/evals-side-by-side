@@ -52,8 +52,8 @@ export function roundOf(recording: Recording, round: number): RunResult {
         m.id,
         Object.fromEntries(
           recording.suite.cases.map((c) => {
-            const { pass, detail, at: _at, source: _source, ...answer } = m.rounds[round - 1][c.id];
-            return [c.id, { ...answer, targetId: m.id, caseId: c.id, status: "done" as const, score: { pass, detail } }];
+            const { pass, detail, unasked, at: _at, source: _source, ...answer } = m.rounds[round - 1][c.id];
+            return [c.id, { ...answer, targetId: m.id, caseId: c.id, status: "done" as const, score: { pass, detail, unasked } }];
           }),
         ),
       ]),

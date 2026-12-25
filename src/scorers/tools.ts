@@ -97,21 +97,28 @@ export function brokenCall(c: ToolCall): string | undefined {
   return undefined;
 }
 
+/** The first call that cannot be used, as a sentence: broken, to a tool that does not exist, or with arguments that do not fit. */
+export function misuse(calls: ToolCall[], tools: ToolDef[]): string | undefined {
+  const broken = calls.map(brokenCall).find((b) => b !== undefined);
+  if (broken) return broken;
+  for (const c of calls) {
+    const tool = tools.find((t) => t.name === c.name);
+    if (!tool) return `Called a tool that does not exist: ${c.name}`;
+    const problems = validateArgs(tool.parameters, c.args ?? {});
+    if (problems.length) return `Arguments for ${c.name} do not fit the tool: ${problems.join("; ")}`;
+  }
+  return undefined;
+}
+
 /** Decide whether the tool calls a model made are the ones a case expects. */
 export function scoreCalls(actual: ToolCall[], expect: CallExpectation, tools: ToolDef[]): Score {
-  const broken = actual.map(brokenCall).find((b) => b !== undefined);
-  if (broken) return { pass: false, detail: broken };
-  if (expect.calls.length === 0) {
+  if (expect.calls.length === 0 && !actual.some(brokenCall)) {
     return actual.length === 0
       ? { pass: true, detail: "Answered without a tool, as expected" }
       : { pass: false, detail: `Called ${actual[0].name} when no tool was needed` };
   }
-  for (const c of actual) {
-    const tool = tools.find((t) => t.name === c.name);
-    if (!tool) return { pass: false, detail: `Called a tool that does not exist: ${c.name}` };
-    const problems = validateArgs(tool.parameters, c.args ?? {});
-    if (problems.length) return { pass: false, detail: `Arguments for ${c.name} do not fit the tool: ${problems.join("; ")}` };
-  }
+  const unusable = misuse(actual, tools);
+  if (unusable) return { pass: false, detail: unusable };
 
   // Pair each expected call with one actual call. Each actual call can be used once.
   const used = new Set<number>();

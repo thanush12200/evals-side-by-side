@@ -1,6 +1,7 @@
 import type { ChatRequest, ModelInfo, Provider, StreamEvent } from "@/core/types";
 import { BUILTIN_SUITES } from "@/suites/builtin";
 import { exampleCall } from "@/suites/describe";
+import { askedOf, listBasket, SET_BASKET } from "@/suites/orders";
 import type { Case } from "@/suites/types";
 
 // Scripted stand-ins so the page can be tried with no key. They are not models:
@@ -24,14 +25,19 @@ const scripts = new Map<string, Script>();
 
 function scriptFor(c: Case): Script {
   if (c.kind === "text") return { calls: [], stepwise: false, final: c.sample };
+  if (c.kind === "order") {
+    const { basket } = c.expect;
+    const changes = listBasket(basket) !== listBasket(c.basket ?? []);
+    return { calls: changes ? [{ name: SET_BASKET.name, args: { items: basket } }] : [], stepwise: false, final: c.sample };
+  }
   return { calls: c.expect.calls.map(exampleCall), stepwise: c.kind === "agent", final: c.sample };
 }
 
-for (const suite of BUILTIN_SUITES) for (const c of suite.cases) scripts.set(c.input, scriptFor(c));
+for (const suite of BUILTIN_SUITES) teachDemo(suite.cases);
 
 /** Let a pasted test set work with the demo models too. */
 export function teachDemo(cases: Case[]): void {
-  for (const c of cases) scripts.set(c.input, scriptFor(c));
+  for (const c of cases) scripts.set(askedOf(c), scriptFor(c));
 }
 
 function hash(s: string): number {

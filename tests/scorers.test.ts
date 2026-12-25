@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { extractJson, matchesPartial, normalise, scoreText } from "@/scorers";
 import { BUILTIN_SUITES } from "@/suites/builtin";
+import { listBasket } from "@/suites/orders";
 
 describe("normalise", () => {
   it("trims, collapses spaces and drops wrapping quotes and a final full stop", () => {
@@ -111,7 +112,8 @@ describe("built-in test sets", () => {
     it(`${suite.name}: an unrelated answer fails every case that has nothing but the answer to go by`, () => {
       for (const c of suite.cases) {
         if (c.kind === "text") expect(scoreText("I am not sure.", c.check).pass, `${suite.id}/${c.id}`).toBe(false);
-        if (c.kind !== "text" && c.expect.final && c.expect.calls.length === 0) expect(scoreText("I am not sure.", c.expect.final).pass, `${suite.id}/${c.id}`).toBe(false);
+        const nothingToDo = c.kind === "order" ? listBasket(c.expect.basket) === listBasket(c.basket ?? []) : c.kind !== "text" && c.expect.calls.length === 0;
+        if (c.kind !== "text" && c.expect.final && nothingToDo) expect(scoreText("I am not sure.", c.expect.final).pass, `${suite.id}/${c.id}`).toBe(false);
       }
     });
     it(`${suite.name}: case ids are unique`, () => {

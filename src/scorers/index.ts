@@ -4,6 +4,8 @@ export interface Score {
   pass: boolean;
   /** Short reason a person can read in the drill-down. */
   detail: string;
+  /** For an order: the basket changed in a way the customer did not ask for. */
+  unasked?: boolean;
 }
 
 /** Some models put spaces and hyphens that do not break inside dates, prices and ids. They count as ordinary ones. */
