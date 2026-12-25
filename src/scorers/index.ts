@@ -56,11 +56,13 @@ export function matchesPartial(got: unknown, want: unknown): boolean {
   return Object.entries(want as Record<string, unknown>).every(([k, v]) => matchesPartial(g[k], v));
 }
 
-/** Drop what a model wraps around its answer: reasoning blocks and markdown emphasis. */
+/** Drop what a model wraps around its answer: reasoning blocks, markdown emphasis and special spaces. */
 export function cleanAnswer(raw: string): string {
   let t = raw.replace(/<(think|thinking)>[\s\S]*?<\/\1>/gi, "");
   // A reasoning block that never closed means the answer never started.
   t = t.replace(/<(think|thinking)>[\s\S]*$/i, "");
+  // Some models put spaces that do not break inside dates and prices.
+  t = t.replace(/[^\S\t\r\n]/g, " ");
   t = t.replace(/\*\*([\s\S]+?)\*\*/g, "$1").replace(/__([\s\S]+?)__/g, "$1").replace(/`([^`\n]+)`/g, "$1");
   return t.trim();
 }

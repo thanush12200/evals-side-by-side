@@ -30,6 +30,13 @@ describe("scoreText", () => {
     const decomposed = composed.normalize("NFD");
     expect(scoreText(decomposed, { type: "contains", value: composed }).pass).toBe(true);
   });
+  it("treats every kind of space in an answer as an ordinary one, and keeps line breaks", () => {
+    for (const space of ["\u00a0", "\u202f", "\u2009", "\u3000"]) {
+      expect(scoreText(`It arrives on 6${space}January.`, { type: "regex", pattern: "6 january" }).pass).toBe(true);
+      expect(scoreText(`It arrives on 6${space}January.`, { type: "contains", value: "6 January" }).pass).toBe(true);
+    }
+    expect(scoreText("one\ntwo", { type: "regex", pattern: "one two" }).pass).toBe(false);
+  });
   it("regex reports a broken pattern as a failed check, not a crash", () => {
     const r = scoreText("x", { type: "regex", pattern: "(" });
     expect(r.pass).toBe(false);

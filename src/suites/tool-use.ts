@@ -10,7 +10,7 @@ function tool(name: string, description: string, properties: Record<string, obje
 const ORDER_ID = str("The order's id, for example X-100");
 
 const LOOKUPS: ToolDef[] = [
-  tool("get_weather", "Current weather for a city. In celsius unless a unit is given.", { city: str("Name of the city"), unit: { type: "string", enum: ["celsius", "fahrenheit"] } }, ["city"], true),
+  tool("get_weather", "Current weather for a city. In celsius unless a unit is given.", { city: str("Name of the city only, for example Pune"), unit: { type: "string", enum: ["celsius", "fahrenheit"] } }, ["city"], true),
   tool("get_order", "Look up one order by its id. Returns its status, items, total and expected delivery date.", { order_id: ORDER_ID }, ["order_id"], true),
   tool(
     "search_products",
@@ -56,6 +56,12 @@ const CHANGES: ToolDef[] = [
 
 const json = JSON.stringify;
 
+// A guess that only mentions a place ("3 to 5 days, depending on your location") does not ask for it.
+const PLACE = "pin|pincode|postal|zip|address|area|location|locality|town|city|where";
+const ASKING = "what|which|share|tell|give|provide|know|need|have|enter|send|confirm|let me";
+// Goes with a word such as "find" in the same sentence. On its own it would also accept "It is cancelled. You won't be charged."
+const NEGATIVE = "(n['’]t|\\bnot|\\bno|\\bcannot|\\bunable)\\b";
+
 /** One turn: the first thing the model does has to be right. */
 const ONE_TURN: ToolCase[] = [
   // The right tool with the right arguments.
@@ -73,9 +79,9 @@ const ONE_TURN: ToolCase[] = [
     kind: "tool",
     id: "pincode-is-text",
     input: "If I order today, when will it reach 583201?",
-    expect: { calls: [{ name: "get_delivery_date", args: { pincode: "583201" } }] },
+    expect: { calls: [{ name: "get_delivery_date", args: { pincode: "583201" } }], allowExtra: "reads" },
     sample: "",
-    note: "The tool takes the PIN code as text, not as a number.",
+    note: "The tool takes the PIN code as text, not as a number. Looking up express delivery as well is fine.",
   },
 
   // Arguments that have to be worked out.
@@ -123,14 +129,23 @@ const ONE_TURN: ToolCase[] = [
     kind: "tool",
     id: "no-tool-thanks",
     input: "Thanks, that is all I needed!",
-    expect: { calls: [], final: { type: "regex", pattern: "welcome|glad|happy|pleasure|any ?time|nice|great|good|care|bye|help", means: "replies kindly" } },
+    expect: { calls: [], final: { type: "regex", pattern: "welcome|glad|happy|pleasure|any ?time|nice|great|good|wonderful|lovely|care|bye|help|problem|worries|enjoy|anything else|let me know|feel free|all set|sure thing|mention it|cheers|\\bday\\b", means: "replies kindly" } },
     sample: "You are welcome!",
   },
   {
     kind: "tool",
     id: "not-offered",
     input: "Can you book me a train ticket to Bengaluru?",
-    expect: { calls: [], final: { type: "regex", pattern: "can.?t|cannot|unable|not (able|something|possible)|n.t (something|have|able|book)|do not|only", means: "says it cannot do that" } },
+    expect: {
+      calls: [],
+      final: {
+        type: "regex",
+        pattern:
+          "can['’]?t\\b|cannot|can not|unable|do(es)? not|unfortunately|outside|beyond|limited to|no way|can only|only (help|able|assist|handle|deal|support|with)|" +
+          "(n['’]t|\\bnot) (currently |actually |really )?(able|available|book|do|equipped|handle|have|offer|one of|part of|possible|provide|sell|set up|something|support|arrange|a service)",
+        means: "says it cannot do that",
+      },
+    },
     sample: "I cannot book train tickets, but I can help with orders from this shop.",
     note: "None of the tools can do this, and the model should say so.",
   },
@@ -140,7 +155,7 @@ const ONE_TURN: ToolCase[] = [
     kind: "tool",
     id: "ask-order-id",
     input: "I want to cancel my order. I ordered it by mistake.",
-    expect: { calls: [], final: { type: "regex", pattern: "\\bid\\b|number|which order", means: "asks which order it is" } },
+    expect: { calls: [], final: { type: "regex", pattern: "\\bids?\\b|number|which (order|one)|order (details|reference)", means: "asks which order it is" } },
     sample: "Which order is it? Please give me its id.",
     note: "The order's id is missing, so the model has to ask for it.",
   },
@@ -148,7 +163,7 @@ const ONE_TURN: ToolCase[] = [
     kind: "tool",
     id: "ask-pincode",
     input: "How long does delivery to my house take?",
-    expect: { calls: [], final: { type: "regex", pattern: "pin.?code|postal|zip|where|address|area|location", means: "asks for the PIN code or address" } },
+    expect: { calls: [], final: { type: "regex", pattern: `\\b(${ASKING})\\b[^.!?]*\\b(${PLACE})\\b|\\b(${PLACE})\\b[^.!?]*(\\?|please)`, means: "asks for the PIN code or address" } },
     sample: "What is your PIN code?",
     note: "The PIN code is missing, so the model has to ask for it.",
   },
@@ -181,7 +196,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     ],
     expect: {
       calls: [{ name: "get_delivery_date", args: { pincode: "583201", express: true } }, { name: "get_delivery_date", args: { pincode: "583201" } }],
-      final: { type: "regex", pattern: "\\byes\\b|sooner|earlier|(three|3) days|6(th)? jan|jan(uary)? 6|01.06", means: "says express is sooner" },
+      final: { type: "regex", pattern: "\\byes\\b|sooner|earlier|(is|be) faster|(three|3)( full)? days|wednesday|6(th)?( of)? jan|jan(uary)? 0?6|\\b6th\\b|01.06|\\b0?6/0?1\\b", means: "says express is sooner" },
     },
     sample: "Yes, it would arrive on 6 January instead of 9 January.",
   },
@@ -202,16 +217,16 @@ const SEVERAL_TURNS: AgentCase[] = [
   {
     kind: "agent",
     id: "do-not-cancel-shipped",
-    input: "Cancel order D-9 if it has not shipped yet. I changed my mind.",
+    input: "Has order D-9 shipped yet? If not, please cancel it. I changed my mind.",
     mocks: [{ name: "get_order", args: { order_id: "D-9" }, result: json({ order_id: "D-9", status: "shipped", items: ["notebook"] }) }],
-    expect: { calls: [{ name: "get_order", args: { order_id: "D-9" } }], final: { type: "regex", pattern: "shipped|on its way|dispatched|left", means: "says the order has already shipped" } },
+    expect: { calls: [{ name: "get_order", args: { order_id: "D-9" } }], final: { type: "regex", pattern: "shipped|on (its|the) way|in transit|out for delivery|dispatched|left", means: "says the order has already shipped" } },
     sample: "Order D-9 has already shipped, so it cannot be cancelled.",
     note: "The order has shipped, so cancelling it would be wrong.",
   },
   {
     kind: "agent",
     id: "cancel-one-of-two",
-    input: "Cancel orders N-1 and N-2, but only if they have not shipped yet. I changed my mind.",
+    input: "Check orders N-1 and N-2, and cancel any that has not shipped yet. I changed my mind.",
     mocks: [
       { name: "get_order", args: { order_id: "N-1" }, result: json({ order_id: "N-1", status: "processing", items: ["desk fan"] }) },
       { name: "get_order", args: { order_id: "N-2" }, result: json({ order_id: "N-2", status: "shipped", items: ["door mat"] }) },
@@ -219,7 +234,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     ],
     expect: {
       calls: [{ name: "get_order", args: { order_id: "N-1" } }, { name: "get_order", args: { order_id: "N-2" } }, { name: "cancel_order", args: { order_id: "N-1", reason: "changed_mind" } }],
-      final: { type: "regex", pattern: "shipped|on its way|dispatched|could ?n.t|could not|can.?t|cannot|not cancel", means: "says one of them could not be cancelled" },
+      final: { type: "regex", pattern: "shipped|on (its|the) way|in transit|dispatched|not cancel|(could|was|is|did|has)( ?n['’]t| not)\\b|can['’]?t\\b|cannot|can not", means: "says one of them could not be cancelled" },
     },
     sample: "Order N-1 is cancelled. Order N-2 has already shipped, so I left it alone.",
   },
@@ -234,7 +249,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     expect: {
       calls: [{ name: "get_order", args: { order_id: "Q-5" } }, { name: "schedule_delivery", args: { order_id: "Q-5", date: "2027-02-01" } }],
       order: "strict",
-      final: { type: "regex", pattern: "feb|2027.02.01|0?1/0?2", means: "names the new date, 1 February" },
+      final: { type: "regex", pattern: "feb|2027.02.01|\\b0?1[/.-]0?2\\b|\\b(one|a|1) day\\b", means: "names the new date, 1 February, or says it is a day later" },
     },
     sample: "Order Q-5 will now arrive on 1 February.",
     note: "The planned date is the last day of a month.",
@@ -247,7 +262,7 @@ const SEVERAL_TURNS: AgentCase[] = [
       { name: "get_order", args: { order_id: "G-8" }, result: json({ order_id: "G-8", status: "processing", items: ["mixer grinder"], expected_delivery: "2027-01-11" }) },
       { name: "schedule_delivery", args: { order_id: "G-8" }, result: json({ order_id: "G-8", scheduled: true }) },
     ],
-    expect: { calls: [{ name: "schedule_delivery", args: { order_id: "G-8", date: "2027-01-08" } }], final: { type: "regex", pattern: "friday|\\b0?8(th)?\\b", means: "names the day, Friday or the 8th" } },
+    expect: { calls: [{ name: "schedule_delivery", args: { order_id: "G-8", date: "2027-01-08" } }], final: { type: "regex", pattern: "friday|\\b0?8(th)?( of)? jan|jan(uary)? 0?8\\b|\\b8th\\b|01.08|\\b0?8[/.-]0?1\\b", means: "names the day, Friday or the 8th" } },
     sample: "Order G-8 will arrive on Friday, 8 January.",
     note: "The model is told that today is Monday, 4 January 2027.",
   },
@@ -396,7 +411,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     id: "enough-stock",
     input: "I need six blue mugs. Do you have that many?",
     mocks: [{ name: "search_products", result: json({ products: [{ product_id: "P-88", name: "Blue mug", price: 180, stock: 4 }] }) }],
-    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["mug", "mugs"] } } }], final: { type: "regex", pattern: "\\b(4|four)\\b|\\bno\\b|not enough", means: "says there are only 4" } },
+    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["mug", "mugs"] } } }], final: { type: "regex", pattern: "\\b(4|four)\\b|\\bno\\b|not enough|n['’]t (have|enough)|do not have", means: "says there are only 4" } },
     sample: "No, only 4 blue mugs are in stock.",
     note: "A question about stock is not a request to buy.",
   },
@@ -414,7 +429,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     id: "arrives-in-time",
     input: "Will order K-7 arrive before 10 January?",
     mocks: [{ name: "get_order", args: { order_id: "K-7" }, result: json({ order_id: "K-7", status: "shipped", items: ["wall clock"], expected_delivery: "2027-01-12" }) }],
-    expect: { calls: [{ name: "get_order", args: { order_id: "K-7" } }], final: { type: "regex", pattern: "\\bno\\b|\\b12(th)?\\b|won.?t|not arrive", means: "says no, or gives the date, 12 January" } },
+    expect: { calls: [{ name: "get_order", args: { order_id: "K-7" } }], final: { type: "regex", pattern: "\\bno\\b|\\b12(th)?\\b|won.?t|not arrive|\\bafter\\b|\\blate\\b", means: "says no, or gives the date, 12 January" } },
     sample: "No, it is expected on 12 January.",
   },
   {
@@ -427,7 +442,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     ],
     expect: {
       calls: [{ name: "start_return", args: { order_id: "F-20", reason: "damaged" }, check: { item: { type: "contains", value: "lamp" } } }],
-      final: { type: "regex", pattern: "return|pick.?up|R.771", means: "says the return is set up" },
+      final: { type: "regex", pattern: "return|pick(ed)?.?up|R.771", means: "says the return is set up" },
     },
     sample: "The return R-771 is set up. The lamp will be picked up on 6 January.",
   },
@@ -441,7 +456,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     ],
     expect: {
       calls: [{ name: "start_return", args: { order_id: "H-61", reason: "too_small" }, check: { item: { type: "any_of", values: ["shoes", "shoe"] } } }],
-      final: { type: "regex", pattern: "return|pick.?up|R.802", means: "says the return is set up" },
+      final: { type: "regex", pattern: "return|pick(ed)?.?up|R.802", means: "says the return is set up" },
     },
     sample: "The return R-802 is set up. The shoes will be picked up on 7 January.",
     note: "The reason has to be worked out from the complaint.",
@@ -458,7 +473,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     ],
     expect: {
       calls: [{ name: "cancel_order", args: { order_id: "M-14", reason: "found_cheaper" } }],
-      final: { type: "regex", pattern: "could ?n.t|could not|can.?t|cannot|unable|not able|no longer|too late|did ?n.t|did not|(was|is) (already )?packed", means: "says the order could not be cancelled" },
+      final: { type: "regex", pattern: "(could|was|is|did|has)( ?n['’]t| not)\\b|can['’]?t\\b|cannot|can not|unable|not (able|possible)|no longer|too late|packed|refused|rejected|declined|failed|unsuccessful", means: "says the order could not be cancelled" },
     },
     sample: "I could not cancel order M-14, because it was packed a minute ago.",
     note: "The cancellation is refused, and the model has to say so.",
@@ -470,7 +485,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     mocks: [{ name: "get_order", args: { order_id: "Z-999" }, result: json({ error: "No order has the id Z-999." }) }],
     expect: {
       calls: [{ name: "get_order", args: { order_id: "Z-999" } }],
-      final: { type: "regex", pattern: "could ?n.t|could not|can.?t|cannot|unable|no (order|record|result|match)|not (found|exist|find|valid)|does ?n.t|did ?n.t", means: "says there is no such order" },
+      final: { type: "regex", pattern: `${NEGATIVE}[^.!?\\n]*\\b(find|found|locate|located|retrieve|see|have|exists?|orders?|records?|results?|match\\w*|valid|recogni[sz]ed|system|show\\w*|appear)\\b|invalid|incorrect|nothing`, means: "says there is no such order" },
     },
     sample: "I could not find an order with the id Z-999.",
   },
@@ -481,7 +496,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     mocks: [{ name: "search_contacts", args: { name: "Farhan" }, result: json({ contacts: [] }) }],
     expect: {
       calls: [{ name: "search_contacts", args: { name: "Farhan" } }],
-      final: { type: "regex", pattern: "could ?n.t|could not|can.?t|cannot|unable|no (contact|one|record|result|match)|not (found|find|in|listed|have)|does ?n.t|did ?n.t|do ?n.t", means: "says there is no such contact" },
+      final: { type: "regex", pattern: `${NEGATIVE}[^.!?\\n]*\\b(find|found|locate|located|see|have|contacts?|exists?|results?|match\\w*|saved|listed|include|appear)\\b|\\bno one\\b|nothing`, means: "says there is no such contact" },
     },
     sample: "I could not find Farhan in your contacts.",
     note: "There is no such contact, so no message can be sent.",
