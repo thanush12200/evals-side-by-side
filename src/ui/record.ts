@@ -1,3 +1,4 @@
+import { sha256 } from "@/core/hash";
 import type { Settings } from "@/core/types";
 import type { Cell, RunResult, Target } from "@/runner";
 import type { TargetSummary } from "@/runner/summary";
@@ -31,18 +32,12 @@ export function viewOf(t: Target, fallback: Settings): ModelView {
   return { id: t.id, label: t.label, provider: t.provider.id, model: t.model, settings: t.settings ?? fallback };
 }
 
-export async function fingerprint(suite: Suite): Promise<string> {
-  const bytes = new TextEncoder().encode(JSON.stringify(suite));
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 export async function toRecord(suite: Suite, models: ModelView[], result: RunResult, summary: TargetSummary[]): Promise<RunRecord> {
   return {
     format: "evals-run/2",
     savedAt: new Date().toISOString(),
     appVersion: APP_VERSION,
-    suiteFingerprint: await fingerprint(suite),
+    suiteFingerprint: await sha256(suite),
     suite,
     models,
     summary: summary.map(({ byCase: _byCase, ...rest }) => rest),
