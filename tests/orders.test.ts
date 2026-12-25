@@ -187,6 +187,15 @@ describe("describing an order", () => {
     const csv = toCsv(suite, [{ id: "t", label: "T", provider: "p", model: "m", settings: { maxTokens: 100 } }], { t: { "take-out": cell } });
     expect(csv).toContain('"Basket now: 2 x milk, 1 x bread\n\nMessage from the customer: Take out the bread"');
   });
+  it("says in the spreadsheet as well when something changed that nobody asked for", () => {
+    const csvOf = (basket: Record<string, number>) => {
+      const cell: Cell = { caseId: "take-out", targetId: "t", status: "done", output: "", toolCalls: [set(basket)] };
+      return toCsv(suite, [{ id: "t", label: "T", provider: "p", model: "m", settings: { maxTokens: 100 } }], { t: { "take-out": { ...cell, score: scoreCell(suite, takeOut, cell) } } });
+    };
+    expect(csvOf({})).toContain("status,pass,cut_off,unasked,reason");
+    expect(csvOf({ bread: 1 })).toContain(",done,false,,true,");
+    expect(csvOf({ milk: 2 })).toContain(",done,true,,,");
+  });
   it("shows a call as the basket it sets, and any other call as it came", () => {
     expect(describeCall({ name: "set_basket", args: { items: lines({ milk: 2, bread: 1 }) } })).toBe("set_basket(2 x milk, 1 x bread)");
     expect(describeCall({ name: "set_basket", args: { items: [] } })).toBe("set_basket(empty)");

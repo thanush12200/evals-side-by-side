@@ -82,7 +82,7 @@ function csvCell(v: unknown): string {
 }
 
 export function toCsv(suite: Suite, models: ModelView[], result: RunResult): string {
-  const rows = [["case", "input", "model", "effort", "status", "pass", "cut_off", "reason", "tool_calls", "answer", "turns", "first_word_ms", "total_ms", "input_tokens", "output_tokens", "cost_usd"]];
+  const rows = [["case", "input", "model", "effort", "status", "pass", "cut_off", "unasked", "reason", "tool_calls", "answer", "turns", "first_word_ms", "total_ms", "input_tokens", "output_tokens", "cost_usd"]];
   for (const c of suite.cases) {
     for (const m of models) {
       const cell = result[m.id]?.[c.id];
@@ -95,6 +95,7 @@ export function toCsv(suite: Suite, models: ModelView[], result: RunResult): str
         cell.status,
         cell.score ? String(cell.score.pass) : "",
         cell.cutOff ? "true" : "",
+        cell.score?.unasked ? "true" : "",
         cell.score?.detail ?? cell.error ?? "",
         cell.toolCalls.map((t) => `${t.name}(${JSON.stringify(t.args ?? {})})`).join(" | "),
         cell.output,
