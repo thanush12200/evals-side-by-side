@@ -2,6 +2,7 @@ import { sha256 } from "@/core/hash";
 import type { Settings } from "@/core/types";
 import type { Cell, RunResult, Target } from "@/runner";
 import type { TargetSummary } from "@/runner/summary";
+import { askedOf } from "@/suites/orders";
 import type { Suite } from "@/suites/types";
 
 /** What the result views need to know about a model. A saved run has this and no key. */
@@ -88,7 +89,7 @@ export function toCsv(suite: Suite, models: ModelView[], result: RunResult): str
       if (!cell) continue;
       rows.push([
         c.id,
-        c.input,
+        askedOf(c),
         m.label,
         m.settings.effort ?? "",
         cell.status,
@@ -121,7 +122,7 @@ export function download(name: string, text: string, type: string): void {
 /** A rough lower bound on what a run will cost, for the check before spending. */
 export function estimateCost(suite: Suite, targets: Target[]): { calls: number; usd: number | undefined; unknownPrice: string[] } {
   const paid = targets.filter((t) => t.provider.needsKey);
-  const inputTokens = suite.cases.reduce((n, c) => n + Math.ceil(((suite.system?.length ?? 0) + c.input.length) / 4) + 8, 0);
+  const inputTokens = suite.cases.reduce((n, c) => n + Math.ceil(((suite.system?.length ?? 0) + askedOf(c).length) / 4) + 8, 0);
   // Short answers are assumed. Models that reason before answering use many more output tokens.
   const outputTokens = suite.cases.length * 40;
   let usd = 0;

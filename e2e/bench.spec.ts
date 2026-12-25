@@ -64,6 +64,27 @@ test("a pasted test set is used, and a broken one says what is wrong", async ({ 
   await expect(page.getByText("Expected: Bengaluru or Bangalore")).toBeVisible();
 });
 
+test("a test set of orders shows the basket before the message, and the one that should come out", async ({ page }) => {
+  const line = (item_id: string, quantity: number) => ({ item_id, quantity });
+  const takeOut = { kind: "order", id: "take-out", input: "Take out the bread", basket: [line("milk", 2), line("bread", 1)], expect: { basket: [line("milk", 2)] } };
+  await page.goto("/");
+  await page.getByRole("button", { name: "Use my own" }).click();
+  await page.getByLabel("Paste your test set").fill(JSON.stringify({ name: "Orders", cases: [takeOut] }));
+  await page.getByRole("button", { name: "Use this test set" }).click();
+  await page.getByRole("button", { name: "See the cases" }).click();
+  await expect(page.getByText("Basket now: 2 x milk, 1 x bread")).toBeVisible();
+  await expect(page.getByText("Expected: a basket of 2 x milk")).toBeVisible();
+
+  await page.getByRole("button", { name: /^Run 1 case on 3 models$/ }).click();
+  await expect(page.getByRole("button", { name: "Download JSON" })).toBeVisible({ timeout: 40_000 });
+  const row = own(page).getByTestId("case-take-out");
+  await expect(row.getByRole("list", { name: "Tool calls" }).first()).toContainText("set_basket(2 x milk)");
+  await expect(row).not.toContainText("Basket now");
+  await row.getByRole("button", { name: "Take out the bread" }).click();
+  await expect(row).toContainText("Basket now: 2 x milk, 1 x bread");
+  await expect(row).toContainText("The basket is right");
+});
+
 test("a finished run is kept and can be opened again after a reload", async ({ page }) => {
   await runDemo(page);
   await page.reload();

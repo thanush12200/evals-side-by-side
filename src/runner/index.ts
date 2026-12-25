@@ -39,7 +39,7 @@ export interface Cell {
   cutOff?: boolean;
   /** How many times the call was made, counting retries. */
   attempts?: number;
-  /** How many turns the model took. More than one only for agent cases. */
+  /** How many turns the model took. */
   steps?: number;
   /** Why the last turn ended. */
   stop?: StopReason;

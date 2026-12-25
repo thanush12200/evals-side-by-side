@@ -52,7 +52,7 @@ export function describeStart(c: Case): string | undefined {
 export function describeExpectation(c: Case): string {
   if (c.kind === "text") return describeCheck(c.check);
   if (c.kind === "order") {
-    const basket = `basket: ${listBasket(c.expect.basket)}`;
+    const basket = c.expect.basket.length ? `a basket of ${listBasket(c.expect.basket)}` : "an empty basket";
     return c.expect.final ? `${basket}, and an answer that ${predicate(c.expect.final)}` : basket;
   }
   const calls = c.expect.calls.length ? c.expect.calls.map(describeCall).join(c.expect.order === "strict" ? ", then " : " and ") : "no tool call";

@@ -3,12 +3,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { ChatRequest, Provider, StreamEvent, ToolCall } from "@/core/types";
 import { demo, setDemoDelay, teachDemo } from "@/providers/demo";
 import { startRecording } from "@/recorder/recording";
-import { runSuite, scoreCell, type Target } from "@/runner";
+import { runSuite, scoreCell, type Cell, type Target } from "@/runner";
 import { scoreBasket } from "@/scorers/basket";
 import { describeCall, describeExpectation, describeStart } from "@/suites/describe";
 import { SET_BASKET } from "@/suites/orders";
 import { parseSuiteJson, SuiteError } from "@/suites/parse";
 import type { Line, OrderCase, Suite } from "@/suites/types";
+import { toCsv } from "@/ui/record";
 
 beforeAll(() => setDemoDelay(0));
 
@@ -156,8 +157,13 @@ describe("describing an order", () => {
   it("says what the basket is and should be", () => {
     expect(describeStart(takeOut)).toBe("Basket now: 2 x milk, 1 x bread");
     expect(describeStart(which)).toBeUndefined();
-    expect(describeExpectation(takeOut)).toBe("basket: 2 x milk");
-    expect(describeExpectation(which)).toBe('basket: empty, and an answer that contains "two oils"');
+    expect(describeExpectation(takeOut)).toBe("a basket of 2 x milk");
+    expect(describeExpectation(which)).toBe('an empty basket, and an answer that contains "two oils"');
+  });
+  it("puts the basket into the spreadsheet along with the message", () => {
+    const cell: Cell = { caseId: "take-out", targetId: "t", status: "done", output: "", toolCalls: [set({ milk: 2 })] };
+    const csv = toCsv(suite, [{ id: "t", label: "T", provider: "p", model: "m", settings: { maxTokens: 100 } }], { t: { "take-out": cell } });
+    expect(csv).toContain('"Basket now: 2 x milk, 1 x bread\n\nMessage from the customer: Take out the bread"');
   });
   it("shows a call as the basket it sets, and any other call as it came", () => {
     expect(describeCall({ name: "set_basket", args: { items: lines({ milk: 2, bread: 1 }) } })).toBe("set_basket(2 x milk, 1 x bread)");

@@ -11,7 +11,7 @@ import { summarise } from "@/runner/summary";
 import { basics } from "@/suites/builtin";
 import type { Suite } from "@/suites/types";
 import { Arena } from "./arena";
-import { usd } from "./format";
+import { count, usd } from "./format";
 import { Leaderboard } from "./leaderboard";
 import { download, estimateCost, loadHistory, resultOf, saveToHistory, toCsv, toRecord, viewOf, type ModelView, type RunRecord } from "./record";
 import { Recorded } from "./recorded";
@@ -148,7 +148,7 @@ export function Bench({ recorded }: { recorded: RecordedView[] }) {
               </Button>
             ) : (
               <Button type="button" onClick={start} disabled={targets.length === 0 || confirming}>
-                Run {suite.cases.length} cases on {targets.length} {targets.length === 1 ? "model" : "models"}
+                Run {count(suite.cases.length, "case")} on {count(targets.length, "model")}
               </Button>
             )}
             {running && (

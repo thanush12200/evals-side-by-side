@@ -8,8 +8,9 @@ import { teachDemo } from "@/providers/demo";
 import type { Target } from "@/runner";
 import { BUILTIN_SUITES } from "@/suites/builtin";
 import { parseSuiteCsv, parseSuiteJson, SuiteError } from "@/suites/parse";
-import { describeExpectation } from "@/suites/describe";
+import { describeExpectation, describeStart } from "@/suites/describe";
 import type { Suite } from "@/suites/types";
+import { count } from "./format";
 
 export const field = "h-9 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 
@@ -151,12 +152,12 @@ export function Setup({ suite, onSuite, targets, onTargets, shared, disabled }: 
           >
             {BUILTIN_SUITES.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} ({s.cases.length} cases)
+                {s.name} ({count(s.cases.length, "case")})
               </option>
             ))}
             {!builtin && (
               <option value="custom">
-                {suite.name} ({suite.cases.length} cases)
+                {suite.name} ({count(suite.cases.length, "case")})
               </option>
             )}
           </select>
@@ -170,7 +171,7 @@ export function Setup({ suite, onSuite, targets, onTargets, shared, disabled }: 
         {suite.description && <p className="text-sm">{suite.description}</p>}
         {suite.cases.length < 30 && (
           <p className="text-xs text-muted-foreground">
-            With {suite.cases.length} cases, only large gaps between models will show as real. More cases give a sharper result.
+            With {count(suite.cases.length, "case")}, only large gaps between models will show as real. More cases give a sharper result.
           </p>
         )}
         {preview && (
@@ -180,6 +181,7 @@ export function Setup({ suite, onSuite, targets, onTargets, shared, disabled }: 
                 <span>
                   {i + 1}. {c.input}
                 </span>
+                <span className="font-mono text-xs text-muted-foreground">{describeStart(c)}</span>
                 <span className="font-mono text-xs text-muted-foreground">Expected: {describeExpectation(c)}</span>
               </li>
             ))}
@@ -199,7 +201,7 @@ export function Setup({ suite, onSuite, targets, onTargets, shared, disabled }: 
             />
             <p className="text-xs text-muted-foreground">
               JSON like the example, or a spreadsheet saved as CSV with <code>input</code> and <code>expected</code> columns.
-              Checks: exact, contains, any_of, regex, json. Tool and agent cases are JSON only. Your test set stays in this browser.
+              Checks: exact, contains, any_of, regex, json. Cases with tools or baskets are JSON only. Your test set stays in this browser.
             </p>
             {suiteError && (
               <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">
