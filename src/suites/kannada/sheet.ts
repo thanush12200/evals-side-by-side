@@ -15,9 +15,10 @@ const INTRO = `KANNADA ORDERS, PILOT
 
 Write each order the way you would send it to a shop, three times:
 
-  English letters   Kannada typed in English letters, with your own spelling
+  English letters   Kannada typed in English letters, with your own spelling. Words like "packet" are fine.
   Kannada script    the same order in Kannada letters
-  Mixed             in English letters, with the English words you would really use
+  Mixed             in English letters, with the English words you would really use.
+                    When that is the same as the first line, write it again.
 
 A shop that sees only "Basket now" and your message must end up with exactly "Basket after".
 
