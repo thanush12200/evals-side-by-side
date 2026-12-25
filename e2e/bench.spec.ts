@@ -146,7 +146,7 @@ test("the tool-use set shows each model's calls and why a path passed or failed"
   // A several-step case lists the calls in order and names the turns it took.
   const row = own(page).getByTestId("case-find-then-message");
   await row.getByRole("button", { name: /Text Anjali/ }).click();
-  await expect(row).toContainText("then an answer that says the message was sent");
+  await expect(row).toContainText("then an answer that does not say that it failed, or ask first");
   await expect(row.getByRole("list", { name: "Tool calls" }).first()).toContainText("search_contacts");
   await expect(row).toContainText("turns");
 });

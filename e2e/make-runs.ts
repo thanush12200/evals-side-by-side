@@ -5,6 +5,7 @@ import { demo, setDemoDelay } from "@/providers/demo";
 import { ProviderError } from "@/providers/sse";
 import { runRecorder, type Allowance } from "@/recorder/command";
 import { BUILTIN_SUITES } from "@/suites/builtin";
+import { toolUse } from "@/suites/tool-use";
 
 const dir = ".record/runs";
 const DAY = 24 * 60 * 60_000;
@@ -20,7 +21,7 @@ const clock = {
 };
 
 /** A model with a level of skill for each round, that stops after a number of calls as if its day were over. */
-function scripted(levels: string[], { calls = Infinity, answersAs = () => undefined }: { calls?: number; answersAs?: (call: number) => string | undefined } = {}): Provider {
+function scripted(levels: string[], { calls = Infinity, answersAs = () => undefined }: { calls?: number; answersAs?: (question: string) => string | undefined } = {}): Provider {
   const asked = new Map<string, number>();
   let made = 0;
   return {
@@ -30,8 +31,8 @@ function scripted(levels: string[], { calls = Infinity, answersAs = () => undefi
     needsKey: true,
     async *chat(req, key, signal) {
       if (++made > calls) throw new ProviderError("over", 429, undefined, true);
-      const model = answersAs(made) ?? req.model;
       const question = req.messages.find((m) => m.role === "user")!.content;
+      const model = answersAs(question) ?? req.model;
       const firstTurn = !req.messages.some((m) => m.role === "assistant");
       if (firstTurn) asked.set(question, (asked.get(question) ?? 0) + 1);
       clock.ms += 400;
@@ -48,7 +49,8 @@ const allowance = (label: string, provider: Provider): Allowance => ({ secret: "
 rmSync(dir, { recursive: true, force: true });
 const options = { env: { KEY: "made-up" }, dir, suites: BUILTIN_SUITES, clock };
 const steady = scripted(["demo-careful"]);
-const shaky = scripted(["demo-careful", "demo-careful", "demo-hasty"], { answersAs: (call) => (call === 1 ? "other-lab/spare" : undefined) });
+const oneQuestion = toolUse.cases[0].input;
+const shaky = scripted(["demo-careful", "demo-careful", "demo-hasty"], { answersAs: (question) => (question === oneQuestion ? "other-lab/spare" : undefined) });
 const guesser = scripted(["demo-guesser"], { answersAs: () => "other-lab/guesser-2" });
 await runRecorder({ ...options, allowances: [allowance("Steady", steady), allowance("Shaky", shaky)], source: "https://example.test/runs/1" });
 clock.ms += 3 * DAY;
