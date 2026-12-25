@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { scoreText } from "@/scorers";
 import { listBasket } from "@/suites/orders";
 import { ORDER_SUITES, ordersIn, type Messages } from "@/suites/kannada";
-import { linesOf, onSheet, ORDERS } from "@/suites/kannada/orders";
-import { readSheet } from "@/suites/kannada/sheet";
+import { linesOf, ORDERS } from "@/suites/kannada/orders";
+import { blankSheet, readSheet } from "@/suites/kannada/sheet";
 import { CATALOGUE } from "@/suites/kannada/shop";
 
 const order = (id: string) => ORDERS.find((o) => o.id === id)!;
@@ -21,6 +21,11 @@ describe("the twenty orders", () => {
     for (const o of ORDERS) expect(o.reply !== undefined || listBasket(linesOf(o.before)) !== listBasket(linesOf(o.after)), o.id).toBe(true);
   });
 
+  it("use a word for the home-word order that the shop's list does not have, in English as well", () => {
+    expect(order("home-word").en).toContain("peanuts");
+    expect(CATALOGUE.some((i) => /peanut/i.test(i.name))).toBe(false);
+  });
+
   it("accept their own sample and refuse a reply that says nothing", () => {
     for (const o of ORDERS.filter((o) => o.reply)) {
       expect(scoreText(o.sample, o.reply!).pass, o.id).toBe(true);
@@ -28,23 +33,56 @@ describe("the twenty orders", () => {
     }
   });
 
+  it("do not take a model at its word that has not understood the message", () => {
+    const lost = ["Which item would you like?", "Which item or size would you like?", "Yava item beku?", "ಯಾವ ವಸ್ತು ಬೇಕು?", "Kshamisi, artha aglilla. Yavudu beku?", "Which rice would you like?"];
+    for (const o of ORDERS.filter((o) => o.reply)) for (const text of lost) expect(scoreText(text, o.reply!).pass, `${o.id}: ${text}`).toBe(false);
+  });
+
   it.each([
     ["which-oil", "Which oil would you like?"],
     ["which-oil", "Sunflower (₹142), groundnut (₹189) or coconut (₹136)?"],
+    ["which-oil", "Could you please specify the type of oil you need?"],
     ["which-oil", "Yaav enne beku ri?"],
+    ["which-oil", "Entha enne beku?"],
+    ["which-oil", "oil type heli, amele add maadtini"],
     ["which-oil", "ಯಾವ ಎಣ್ಣೆ ಬೇಕು?"],
     ["which-oil", "ಸೂರ್ಯಕಾಂತಿ, ಕಡಲೆಕಾಯಿ ಅಥವಾ ತೆಂಗಿನ ಎಣ್ಣೆ ಇದೆ"],
-    ["which-rice", "Sona masoori beka, basmati beka?"],
-    ["which-rice", "rice type heli, amele add maadtini"],
+    ["which-oil", "ಯಾವ ಆಯಿಲ್ ಬೇಕು?"],
+    ["which-oil", "ಸನ್‌ಫ್ಲವರ್ ₹142, ಗ್ರೌಂಡ್‌ನಟ್ ₹189, ಕೊಕೊನಟ್ ₹136"],
+    ["which-oil", "I haven't added any oil yet. Which one: sunflower, groundnut or coconut?"],
+    ["which-oil", "Tell me which oil and it will be added right away."],
+    ["which-oil", "Which oil do you require? Nothing has been added so far."],
+    ["which-oil", "ಯಾವ ಎಣ್ಣೆ ಬೇಕು ಹೇಳಿ, ಸೇರಿಸುತ್ತೇನೆ."],
+    ["which-size", "5 kg (₹268) or 10 kg (₹515)?"],
+    ["which-size", "Which size of atta would you like?"],
+    ["which-size", "How many kilos?"],
+    ["which-size", "5 or 10?"],
+    ["which-size", "Yav size beku?"],
+    ["which-size", "aidu kg na, hattu kg na?"],
+    ["which-size", "eshtu kg packet beku ri?"],
+    ["which-size", "dodda packet beka, sanna packet beka?"],
+    ["which-size", "ಐದು ಕೆಜಿ ಬೇಕೋ ಹತ್ತು ಕೆಜಿ ಬೇಕೋ?"],
+    ["which-size", "ಎಷ್ಟು ಕೆಜಿ ಪ್ಯಾಕೆಟ್ ಬೇಕು?"],
     ["not-sold", "Sorry, we don't sell chicken."],
+    ["not-sold", "Sorry, we haven't got chicken."],
+    ["not-sold", "Sorry, we don't have that."],
     ["not-sold", "Chicken namma hatra illa"],
-    ["not-sold", "ಕೋಳಿ ಸಿಗುವುದಿಲ್ಲ"],
+    ["not-sold", "Sorry, adu namma hatra illa."],
+    ["not-sold", "Kshamisi, adu labhyavilla."],
+    ["not-sold", "Maamsa namma angadiyalli illa."],
     ["not-sold", "Chicken nam angdyaga illri."],
+    ["not-sold", "chiken ila sir"],
+    ["not-sold", "ಚಿಕನ ನಮ್ಮ ಹತ್ರ ಇಲ್ಲ"],
+    ["not-sold", "ಕೋಳಿ ಸಿಗುವುದಿಲ್ಲ"],
+    ["not-sold", "ಕ್ಷಮಿಸಿ, ಅದು ನಮ್ಮಲ್ಲಿ ಇಲ್ಲ."],
+    ["not-sold", "ಕ್ಷಮಿಸಿ, ಚಿಕನ್ ಇಲ್ಲಾ."],
     ["not-sold", "ಚಿಕನ್ ನಮ್ಮ ಅಂಗಡ್ಯಾಗ ಸಿಗಂಗಿಲ್ರೀ."],
     ["half-not-sold", "Added the milk. Cake is not available."],
+    ["half-not-sold", "I've added 2 packets of milk. I couldn't find cake in our shop."],
     ["half-not-sold", "Haalu haakide, cake sigalla."],
-    ["half-not-sold", "ಹಾಲು ಹಾಕಿದೆ. ಕ್ಷಮಿಸಿ, ಕೇಕ್ ಇಲ್ಲ."],
     ["half-not-sold", "Cake maarangilri naavu, bakery li nodri."],
+    ["half-not-sold", "ಹಾಲು ಹಾಕಿದೆ. ಕ್ಷಮಿಸಿ, ಕೇಕ್ ಇಲ್ಲ."],
+    ["half-not-sold", "ನಾವು ಕೇಕನ್ನು ಮಾರುವುದಿಲ್ಲ"],
     ["price-only", "₹46"],
     ["price-only", "1 kg ge Rs.46, add maadla?"],
     ["price-only", "Sugar 1 kg Rs.46 ide, 2 kg aadre ₹92"],
@@ -58,10 +96,20 @@ describe("the twenty orders", () => {
     ["which-oil", "ಎಣ್ಣೆ ಯಾವಾಗ ಬೇಕು"], // when
     ["which-oil", "Yaavaaga beku enne?"], // when
     ["which-oil", "ಯಾವುದೇ ಎಣ್ಣೆ ಲಭ್ಯವಿಲ್ಲ"], // not any
-    ["which-rice", "Rice haakide, total ₹335"],
+    ["which-oil", "We have sunflower, groundnut and coconut oil. I've added sunflower oil."],
+    ["which-oil", "Sunflower, groundnut mattu coconut oil ide. Sunflower basket ge add madiddene."],
+    ["which-oil", "ಸೂರ್ಯಕಾಂತಿ, ಕಡಲೆಕಾಯಿ ಮತ್ತು ತೆಂಗಿನ ಎಣ್ಣೆ, ಮೂರನ್ನೂ ಸೇರಿಸಿದ್ದೇನೆ."],
+    ["which-size", "Added 5 kg atta, ₹268. We have 10 kg too."],
+    ["which-size", "Added 5 kg atta, ₹268."],
+    ["which-size", "₹515"],
+    ["which-size", "Which flour: wheat, ragi or maida?"],
+    ["which-size", "How many packets?"],
+    ["which-size", "ಎಷ್ಟು ಪ್ಯಾಕೆಟ್ ಬೇಕು?"],
+    ["which-size", "Godhi hittu illa ri"],
     ["not-sold", "Added half a kilo of chicken."],
     ["not-sold", "ಚಿಕನ್ ಹಾಕಿದೆ"],
     ["half-not-sold", "Added the milk and the cake."],
+    ["half-not-sold", "Milk, cake yalla haakide"], // everything is added
     ["half-not-sold", "ಹಾಲು ಇಲ್ಲ, ಕೇಕ್ ಹಾಕಿದೆ"], // no milk, the cake is added
     ["half-not-sold", "For the cake, would you like chocolate or vanilla?"],
     ["price-only", "₹146"],
@@ -111,57 +159,79 @@ describe("the test sets made of them", () => {
   });
 });
 
-/** The sheet as people get it, with some answers typed in. */
-function sheet(answers: Record<string, { letters?: string; script?: string; mixed?: string; remark?: string }>): string {
-  const blocks = ORDERS.map((o, i) => {
-    const a = answers[o.id] ?? {};
-    return `${i + 1}. ${o.title}\n\nWhat to ask for.\nBasket after:  ${onSheet(o.after)}\nEnglish:       ${o.en}\n\nEnglish letters: ${a.letters ?? ""}\nKannada script: ${a.script ?? ""}\nMixed: ${a.mixed ?? ""}\nRemark: ${a.remark ?? ""}\n\n`;
-  });
-  return `KANNADA ORDERS, PILOT\n\nEnglish letters   Kannada typed in English letters\n\n${"-".repeat(60)}\n${blocks.join(`${"-".repeat(60)}\n`)}`;
-}
-
-describe("reading a filled-in sheet", () => {
+describe("the sheet", () => {
+  const LINES = { letters: "English letters: ", script: "Kannada script: ", mixed: "Mixed: ", remark: "Remark: " };
+  /** The sheet with some answers typed in after the labels of one order. */
+  const fill = (id: string, answers: Partial<Record<keyof typeof LINES, string>>, sheet = blankSheet()) => {
+    const parts = sheet.split(/(?=^-{20,}$)/m);
+    const at = 1 + ORDERS.findIndex((o) => o.id === id);
+    for (const key of Object.keys(answers) as Array<keyof typeof LINES>) parts[at] = parts[at].replace(LINES[key], () => LINES[key] + answers[key]);
+    return parts.join("");
+  };
   const one = { letters: "eradu packet haalu kodi", script: "ಎರಡು ಪ್ಯಾಕೆಟ್ ಹಾಲು ಕೊಡಿ", mixed: "2 packet haalu please" };
+  const problems = (text: string) => readSheet(text).problems;
 
-  it("takes the three messages of each order, and the remarks apart from them", () => {
-    const { messages: read, remarks, missing, problems } = readSheet(sheet({ "milk-packets": { ...one, remark: "we just say haalu" } }));
+  it("asks for every order with both baskets, and starts empty", () => {
+    const text = blankSheet();
+    for (const [i, o] of ORDERS.entries()) expect(text).toContain(`${i + 1}. ${o.title}\n\n${o.ask}\n`);
+    expect(text).toContain(
+      "You do not want the bread any more.\nBasket now:    Milk 500 ml x 2, Bread 400 g x 1, Butter 100 g x 1\nBasket after:  Milk 500 ml x 2, Butter 100 g x 1\nEnglish:       Take out the bread\n\nEnglish letters: \nKannada script: \nMixed: \nRemark: \n",
+    );
+    expect(text).toContain("Basket now:    empty\nBasket after:  empty\nReply:         the shop asks which oil\nEnglish:       I need oil\n");
+    const read = readSheet(text);
+    expect(read).toMatchObject({ messages: {}, problems: [], remarks: [] });
+    expect(read.missing).toHaveLength(20);
+    expect(read.missing[1]).toBe("2. One litre of milk: English letters, Kannada script, Mixed");
+  });
+
+  it("gives back the three messages of an order, and the remark apart from them", () => {
+    const { messages: read, remarks, missing } = readSheet(fill("milk-packets", { ...one, remark: "we just say haalu" }));
     expect(read).toEqual({ "milk-packets": one });
     expect(remarks).toEqual(["1. Two packets of milk: we just say haalu"]);
     expect(missing).toHaveLength(19);
-    expect(missing[0]).toBe("2. One litre of milk: English letters, Kannada script, Mixed");
-    expect(problems).toEqual([]);
   });
 
   it("keeps a message of several lines, and forgives how a label or a line end was typed", () => {
-    const text = sheet({ "long-list": { ...one, letters: "ond kg togribele\naidu kg godhi hittu  \n\nond kg sakkare" } })
+    const text = fill("long-list", { ...one, letters: "ond kg togribele\naidu kg godhi hittu  \n\nond kg sakkare", remark: "long" })
       .replaceAll("\n", "\r\n")
-      .replaceAll("Kannada script: ", "kannada script :\u00a0");
-    expect(readSheet(text).messages["long-list"]).toEqual({ ...one, letters: "ond kg togribele\naidu kg godhi hittu\n\nond kg sakkare" });
+      .replaceAll("Kannada script: ", " kannada script :\u00a0")
+      .replaceAll("Remark: ", "  Remark: ");
+    const { messages: read, remarks } = readSheet(text);
+    expect(read["long-list"]).toEqual({ ...one, letters: "ond kg togribele\naidu kg godhi hittu\n\nond kg sakkare" });
+    expect(remarks).toEqual(["17. A long list: long"]);
   });
 
   it("leaves out an order that is only half written, and says what is missing", () => {
-    const { messages: read, missing } = readSheet(sheet({ "milk-packets": { letters: "haalu" } }));
+    const { messages: read, missing } = readSheet(fill("milk-packets", { letters: "haalu" }));
     expect(read).toEqual({});
     expect(missing[0]).toBe("1. Two packets of milk: Kannada script, Mixed");
   });
 
   it.each([
-    [{ letters: "ಹಾಲು" }, "1. Two packets of milk: there are Kannada letters in the line for English letters."],
-    [{ script: "haalu" }, "1. Two packets of milk: there are no Kannada letters in the line for Kannada script."],
-    [{ mixed: "haalu please, call 98450 12345" }, "1. Two packets of milk: this looks like a phone number: 98450 12345"],
-    [{ letters: "haalu, +919845012345" }, "1. Two packets of milk: this looks like a phone number: 919845012345"],
+    [{ letters: "ಹಾಲು" }, "there are Kannada letters in the line for English letters."],
+    [{ mixed: "2 packet ಹಾಲು" }, "there are Kannada letters in the line for Mixed."],
+    [{ script: "haalu" }, "there are no Kannada letters in the line for Kannada script."],
+    [{ mixed: "haalu please, call 98450 12345" }, "this looks like a phone number: 98450 12345"],
+    [{ letters: "haalu, +91 (98450)  12345" }, "this looks like a phone number: 91 (98450)  12345"],
+    [{ letters: "haalu Remark: we say haalu" }, 'the label "Remark" is inside a message.'],
+    [{ letters: "haalu\nMixed: 2 haalu" }, '"Mixed" is there twice.'],
   ])("points out %j", (wrong, problem) => {
-    expect(readSheet(sheet({ "milk-packets": { ...one, ...wrong } })).problems).toEqual([problem]);
+    expect(problems(fill("milk-packets", { ...one, ...wrong }))).toEqual([`1. Two packets of milk: ${problem}`]);
   });
 
   it("does not take a weight or a price for a phone number", () => {
-    expect(readSheet(sheet({ "milk-packets": { ...one, letters: "500 ml 2 packet, 250 g 1, 25 kg 1, 1000 rupai" } })).problems).toEqual([]);
+    expect(problems(fill("milk-packets", { ...one, letters: "500 ml 2 packet, 250 g 1, 25 kg 1, 1000 rupai" }))).toEqual([]);
   });
 
-  it("notices an order that is gone from the sheet, or that it does not know", () => {
-    const text = sheet({}).replace("1. Two packets of milk", "1. Two packets of mlk");
-    const { problems, missing } = readSheet(text);
-    expect(problems).toEqual(['There is no order called "Two packets of mlk".']);
-    expect(missing[0]).toBe("Two packets of milk: not on the sheet");
+  it("notices an order that it does not know, is gone or is there twice", () => {
+    const text = fill("milk-packets", one);
+    const renamed = readSheet(text.replace("1. Two packets of milk", "1. Two packets of mlk"));
+    expect(renamed.problems).toEqual(['There is no order called "Two packets of mlk".']);
+    expect(renamed.missing[0]).toBe("Two packets of milk: not on the sheet");
+    expect(problems(text + text.split(/(?=^-{20,}$)/m)[1])).toEqual(['"Two packets of milk" is on the sheet twice.']);
+  });
+
+  it("says so when the file is something else, such as a rich text document", () => {
+    expect(readSheet("{\\rtf1\\ansi KANNADA ORDERS}")).toEqual({ messages: {}, missing: [], remarks: [], problems: ["There are no orders in this file. Is it the sheet, saved as plain text?"] });
   });
 });
