@@ -1,6 +1,6 @@
 import type { ChatRequest, ModelInfo, Msg, Provider, StopReason, StreamEvent, ToolCall } from "@/core/types";
 import { DEFAULT_SETTINGS } from "@/core/types";
-import { httpError, ProviderError, sseData } from "./sse";
+import { httpError, isDailyLimit, ProviderError, sseData } from "./sse";
 
 // Ids that name something other than a chat model.
 const NOT_CHAT = /embed|whisper|tts|dall-e|image|moderation|audio|transcri|rerank|guard|speech|realtime/i;
@@ -36,6 +36,7 @@ function mapStop(reason: string | null | undefined): StopReason {
   if (reason === "tool_calls" || reason === "function_call") return "tool_use";
   if (reason === "length") return "length";
   if (reason === "content_filter") return "refusal";
+  if (reason === "error") return "error";
   return "end";
 }
 
@@ -131,9 +132,13 @@ export function openAICompat(opts: Options): Provider {
       const partial = new Map<number, { id: string; name: string; args: string; extra: Record<string, unknown> }>();
       let stop: StopReason = "end";
       let model: string | undefined;
+      let finished = false;
 
       for await (const data of sseData(res)) {
-        if (data === "[DONE]") break;
+        if (data === "[DONE]") {
+          finished = true;
+          break;
+        }
         let chunk: {
           model?: string;
           choices?: Array<{
@@ -162,7 +167,7 @@ export function openAICompat(opts: Options): Provider {
           }
           const message = typeof e === "string" ? e : (e.message ?? "unknown error");
           const code = typeof e === "string" ? undefined : Number(e.code);
-          throw new ProviderError(`${opts.label} failed mid-answer: ${message}`, Number.isFinite(code) ? code : 502);
+          throw new ProviderError(`${opts.label} failed mid-answer: ${message}`, Number.isFinite(code) ? code : 502, undefined, code === 429 && isDailyLimit(message), message);
         }
         if (chunk.model) model = chunk.model;
         const choice = chunk.choices?.[0];
@@ -177,7 +182,10 @@ export function openAICompat(opts: Options): Provider {
           Object.assign(cur.extra, extra);
           partial.set(i, cur);
         }
-        if (choice?.finish_reason) stop = mapStop(choice.finish_reason);
+        if (choice?.finish_reason) {
+          stop = mapStop(choice.finish_reason);
+          finished = true;
+        }
         if (chunk.usage) {
           yield {
             type: "usage",
@@ -188,6 +196,9 @@ export function openAICompat(opts: Options): Provider {
           };
         }
       }
+
+      // Half an answer must not be scored as a wrong one.
+      if (!finished || stop === "error") throw new ProviderError(`${opts.label} stopped before the answer was finished.`, 502);
 
       const calls: ToolCall[] = [...partial.entries()]
         .sort(([a], [b]) => a - b)

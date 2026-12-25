@@ -80,6 +80,12 @@ describe("a rate limit", () => {
     const err = await httpError(new Response(`[{"error":{"message":"${long}","details":[{"@type":"RetryInfo","retryDelay":"34.5s"}]}}]`, { status: 429 }), "X");
     expect(err.retryAfterMs).toBe(34_500);
   });
+  it("and any other refusal keeps the service's own reason apart from the rest of its answer", async () => {
+    const google = await httpError(new Response('[{"error":{"code":400,"message":"Unknown name \\"x\\"","details":[{"consumer":"projects/1"}]}}]', { status: 400 }), "X");
+    const openai = await httpError(new Response('{"error":{"message":"bad field","type":"invalid"}}', { status: 400 }), "X");
+    const page = await httpError(new Response("<html>oops</html>", { status: 502 }), "X");
+    expect([google.reason, openai.reason, page.reason]).toEqual(['Unknown name "x"', "bad field", undefined]);
+  });
   it("that is daily is not tried again", async () => {
     let calls = 0;
     const limited = provider(async function* () {
@@ -89,6 +95,26 @@ describe("a rate limit", () => {
     const result = await runSuite({ suite: text, targets: [target(limited)], sleep: noWait });
     expect(calls).toBe(1);
     expect(result.t.c.status).toBe("error");
+  });
+});
+
+describe("an answer that never finished", () => {
+  const outcome = async (lines: unknown[]) => {
+    const fetchMock = vi.fn(async () => sse(lines));
+    vi.stubGlobal("fetch", fetchMock);
+    const cell = (await runSuite({ suite: text, targets: [target(p)], sleep: noWait })).t.c;
+    return { status: cell.status, tries: fetchMock.mock.calls.length };
+  };
+  const word = { choices: [{ delta: { content: "forty" } }] };
+  it("is a failed call, not a wrong answer, when the connection closes early", async () => {
+    expect(await outcome([word])).toEqual({ status: "error", tries: 1 });
+    expect(await outcome([])).toEqual({ status: "error", tries: 4 });
+  });
+  it("is a failed call when the service says it ended in an error", async () => {
+    expect((await outcome([word, { choices: [{ delta: {}, finish_reason: "error" }] }, "data: [DONE]\n\n"])).status).toBe("error");
+  });
+  it("is not tried again when a daily limit is reported inside the stream", async () => {
+    expect(await outcome([{ error: { code: 429, message: "Rate limit exceeded: free-models-per-day" } }])).toEqual({ status: "error", tries: 1 });
   });
 });
 

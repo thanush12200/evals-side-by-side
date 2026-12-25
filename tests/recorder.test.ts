@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { ChatRequest, Provider, StreamEvent } from "@/core/types";
 import { ProviderError } from "@/providers/sse";
-import { record, type Clock, type Group } from "@/recorder";
+import { record, type Group } from "@/recorder";
 import { Gate } from "@/recorder/gate";
 import { isFinished, left, startRecording, summariseRecording, type Recording } from "@/recorder/recording";
 import type { Target } from "@/runner";
 import type { Suite } from "@/suites/types";
+import { fakeClock, model } from "./fakes";
 
 const settings = { maxTokens: 500 };
 const suite: Suite = {
@@ -19,44 +19,6 @@ const suite: Suite = {
   ],
 };
 
-/** Time that moves only when something sleeps, or when a test moves it. */
-function fakeClock(): Clock & { ms: number; slept: number[] } {
-  const c = {
-    ms: 0,
-    slept: [] as number[],
-    now: () => c.ms,
-    date: () => new Date(Date.UTC(2026, 11, 26) + c.ms),
-    sleep: async (ms: number) => {
-      c.slept.push(ms);
-      c.ms += ms;
-    },
-  };
-  return c;
-}
-
-type Reply = string | Error;
-/** A model whose answers come from a function of the question and how many times it was asked. */
-function model(id: string, answer: (question: string, time: number, req: ChatRequest) => Reply, clock?: { ms: number }): Target & { asked: string[] } {
-  const asked: string[] = [];
-  const provider: Provider = {
-    id: "fake",
-    label: "Fake",
-    needsKey: false,
-    listModels: async () => [],
-    async *chat(req): AsyncIterable<StreamEvent> {
-      const q = req.messages[req.messages.length - 1].content;
-      asked.push(q);
-      const a = answer(q, asked.filter((x) => x === q).length, req);
-      if (a instanceof Error) throw a;
-      if (clock) clock.ms += 200;
-      yield { type: "text", text: a };
-      if (clock) clock.ms += 100;
-      yield { type: "usage", usage: { inputTokens: 10, outputTokens: 2 } };
-      yield { type: "done", stop: "end", model: `${id}-build-7` };
-    },
-  };
-  return { id, provider, model: id, label: id.toUpperCase(), settings, asked };
-}
 const right = (q: string) => q.replace("Say ", "");
 const group = (...targets: Target[]): Group => ({ perMinute: 60, targets });
 const start = (targets: Target[], previous?: Recording, s = suite) => startRecording({ suite: s, settings, rounds: 3, targets, previous });
@@ -186,7 +148,43 @@ describe("limits", () => {
   });
 });
 
+describe("a rate limit that does not say how long to wait", () => {
+  it("is given long enough for a limit per minute to clear", async () => {
+    const clock = fakeClock();
+    let calls = 0;
+    const m = model("a", (q) => (++calls <= 3 ? new ProviderError("x", 429) : right(q)));
+    const rec = await start([m]);
+    await record({ recordings: [rec], groups: [group(m)], clock });
+    expect(clock.slept.slice(0, 3).reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(60_000);
+    expect(isFinished(rec, rec.models[0])).toBe(true);
+  });
+});
+
+describe("a job that runs out of time", () => {
+  it("stops, and keeps what it has", async () => {
+    const time = new AbortController();
+    const m = model("a", (q, nth) => {
+      if (q === "Say two" && nth === 2) time.abort();
+      return right(q);
+    });
+    const next = model("b", right);
+    const rec = await start([m, next]);
+    const report = await record({ recordings: [rec], groups: [group(m, next)], clock: fakeClock(), signal: time.signal });
+    expect(report.map((r) => r.stopped)).toEqual(["ran out of time", "ran out of time"]);
+    expect(report[0].added).toBeGreaterThanOrEqual(3);
+    expect(next.asked).toEqual([]);
+  });
+});
+
 describe("trouble with one model", () => {
+  it("a request the service will not take is reported with its reason, without anything that could be an id", async () => {
+    const reason = "Unknown field additionalProperties for org_01hx7abc99 (request 8f14e45fceea167a, me@example.test)";
+    const picky = model("picky", () => new ProviderError("X answered 400.", 400, undefined, false, reason));
+    const rec = await start([picky, model("b", right)], undefined, { ...suite, cases: ["a", "b", "c"].map((id) => ({ kind: "text" as const, id, input: `Say ${id}`, check: { type: "exact" as const, value: id }, sample: id })) });
+    const [row] = await record({ recordings: [rec], groups: [group(picky)], clock: fakeClock() });
+    expect(row.stopped).toBe("three calls in a row failed, the last with 400: Unknown field additionalProperties for … (request …, …)");
+    expect(JSON.stringify(rec)).not.toContain("additionalProperties");
+  });
   it("a model the service does not know is skipped, and the next one still runs", async () => {
     const gone = model("gone", () => new ProviderError("secret account detail org_123", 404));
     const fine = model("fine", right);
@@ -206,7 +204,7 @@ describe("trouble with one model", () => {
     const [row] = await record({ recordings: [rec2], groups: [group(down)], clock: fakeClock() });
     expect(new Set(down.asked).size).toBe(3);
     expect(rec2.models[0].rounds.every((r) => Object.keys(r).length === 0)).toBe(true);
-    expect(row).toMatchObject({ added: 0, stopped: "three calls in a row failed" });
+    expect(row).toMatchObject({ added: 0, stopped: "three calls in a row failed, the last with 503" });
     expect(rec.models[0].rounds).toHaveLength(3);
   });
   it("one failed case does not stop the rest", async () => {

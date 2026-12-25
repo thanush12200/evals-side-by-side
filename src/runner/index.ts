@@ -72,7 +72,7 @@ function retryable(err: unknown): boolean {
   return err instanceof TypeError;
 }
 
-function defaultSleep(ms: number, signal: AbortSignal): Promise<void> {
+export function defaultSleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     const onAbort = () => {
       clearTimeout(timer);

@@ -31,9 +31,28 @@ export class ProviderError extends Error {
     readonly retryAfterMs?: number,
     /** The limit reached is a daily one, so trying again in a minute will not help. */
     readonly daily = false,
+    /** What the service itself gave as the reason. */
+    readonly reason?: string,
   ) {
     super(message);
     this.name = "ProviderError";
+  }
+}
+
+/** True for text about a limit that counts by the day. */
+export function isDailyLimit(text: string): boolean {
+  return /per[\s_-]?day/i.test(text);
+}
+
+function reasonIn(body: string): string | undefined {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    // Google wraps its error in a list.
+    const error = ((Array.isArray(parsed) ? parsed[0] : parsed) as { error?: unknown } | undefined)?.error;
+    const message = typeof error === "string" ? error : (error as { message?: unknown } | undefined)?.message;
+    return typeof message === "string" ? message : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -45,7 +64,7 @@ export async function httpError(res: Response, who: string): Promise<ProviderErr
   } catch {
     // no body
   }
-  const daily = res.status === 429 && /per[\s_-]?day/i.test(body);
+  const daily = res.status === 429 && isDailyLimit(body);
   const hint =
     res.status === 401 || res.status === 403
       ? "The key was refused."
@@ -63,5 +82,6 @@ export async function httpError(res: Response, who: string): Promise<ProviderErr
     res.status,
     Number.isFinite(wait) && wait > 0 ? wait * 1000 : undefined,
     daily,
+    reasonIn(body),
   );
 }

@@ -12,7 +12,7 @@ export interface Group {
   targets: Target[];
 }
 
-/** What one run did for one model. It is printed in public logs, so it never holds text from the service. */
+/** What one run did for one model. It is printed in public logs, so it never holds anything that could name the account. */
 export interface ReportRow {
   model: string;
   /** Answers added in this run. */
@@ -26,6 +26,8 @@ interface Options {
   recordings: Recording[];
   groups: Group[];
   clock: Clock;
+  /** Ends the job early. What was answered so far is kept. */
+  signal?: AbortSignal;
   /** Link to the public run that is making these answers. */
   source?: string;
   /** Called after each new answer, so that it can be saved at once. */
@@ -34,12 +36,31 @@ interface Options {
 
 /** A service that asks for a longer wait than this is done for the day. */
 const LONGEST_WAIT_MS = 2 * 60_000;
+/** Three waits of this length outlast any limit that counts by the minute. */
+const SHORTEST_WAIT_MS = 20_000;
 const FAILURES_IN_A_ROW = 3;
 /** Key refused, payment needed, not allowed, not found. Asking again will not help. */
 const HOPELESS = new Set([401, 402, 403, 404]);
+/** The service did not accept the request itself, so its reason says what to fix. */
+const BAD_REQUEST = new Set([400, 413, 422]);
 
-/** Put a provider behind a gate, and notice the answers that mean there is no point in going on. */
-function behind(gate: Gate, provider: Provider, stop: (why: string) => void): Provider {
+/** Take out addresses, and anything long enough to be an id or a key. */
+function withoutIds(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w.-]+/g, "…")
+    .replace(/(?=[\w-]*\d)[\w-]{8,}|[\w-]{24,}/g, "…")
+    .slice(0, 200);
+}
+
+function failedInARow(last: ProviderError | undefined): string {
+  const what = "three calls in a row failed";
+  if (last?.status === undefined) return what;
+  const reason = BAD_REQUEST.has(last.status) && last.reason ? `: ${withoutIds(last.reason)}` : "";
+  return `${what}, the last with ${last.status}${reason}`;
+}
+
+/** Make a provider wait its turn at a gate, and hear about each failed call. */
+function behind(gate: Gate, provider: Provider, onError: (err: unknown) => void): Provider {
   return {
     ...provider,
     async *chat(req, key, signal) {
@@ -47,12 +68,7 @@ function behind(gate: Gate, provider: Provider, stop: (why: string) => void): Pr
       try {
         yield* provider.chat(req, key, signal);
       } catch (err) {
-        if (err instanceof ProviderError && err.daily) {
-          gate.closed = "reached the day's limit";
-          stop(gate.closed);
-        } else if (err instanceof ProviderError && err.status !== undefined && HOPELESS.has(err.status)) {
-          stop(`the service answered ${err.status}`);
-        }
+        onError(err);
         throw err;
       }
     },
@@ -89,9 +105,21 @@ async function recordModel(target: Target, gate: Gate, opts: Options): Promise<R
     stopped ??= why;
     ctl.abort();
   };
+  const outOfTime = () => stop("ran out of time");
+  if (opts.signal?.aborted) outOfTime();
+  opts.signal?.addEventListener("abort", outOfTime, { once: true });
   if (gate.closed) stop(gate.closed);
 
-  const provider = behind(gate, target.provider, stop);
+  let lastError: ProviderError | undefined;
+  const provider = behind(gate, target.provider, (err) => {
+    lastError = err instanceof ProviderError ? err : undefined;
+    if (lastError?.daily) {
+      gate.closed = "reached the day's limit";
+      stop(gate.closed);
+    } else if (lastError?.status !== undefined && HOPELESS.has(lastError.status)) {
+      stop(`the service answered ${lastError.status}`);
+    }
+  });
   const mine = opts.recordings.flatMap((recording) => recording.models.filter((m) => m.id === target.id).map((model) => ({ recording, model })));
   let added = 0;
   let failures = 0;
@@ -110,10 +138,10 @@ async function recordModel(target: Target, gate: Gate, opts: Options): Promise<R
           stop(gate.closed);
           throw new Closed(gate.closed);
         }
-        await gate.wait(ms, signal);
+        await gate.wait(Math.max(ms, SHORTEST_WAIT_MS), signal);
       },
       onCell: (cell) => {
-        if (cell.status === "error" && ++failures === FAILURES_IN_A_ROW) stop("three calls in a row failed");
+        if (cell.status === "error" && ++failures === FAILURES_IN_A_ROW) stop(failedInARow(lastError));
         if (cell.status !== "done") return;
         failures = 0;
         added++;
