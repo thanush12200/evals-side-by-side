@@ -13,6 +13,10 @@ export interface ToolCall {
   id: string;
   name: string;
   args: unknown;
+  /** Why the service could not read this call. Set only when the service itself turned it down. */
+  unreadable?: string;
+  /** Fields the service added to the call. They go back to it unchanged on the next turn. */
+  extra?: Record<string, unknown>;
 }
 
 export interface Msg {
@@ -35,7 +39,8 @@ export type StreamEvent =
   | { type: "text"; text: string }
   | { type: "tool_call"; call: ToolCall }
   | { type: "usage"; usage: Usage }
-  | { type: "done"; stop: StopReason };
+  /** `model` is the name the service gave for the model that answered, which can differ from the one asked for. */
+  | { type: "done"; stop: StopReason; model?: string };
 
 export type Effort = "low" | "medium" | "high";
 

@@ -133,7 +133,7 @@ export const anthropic: Provider = {
         type: "usage",
         usage: { inputTokens: final.usage.input_tokens, outputTokens: final.usage.output_tokens },
       };
-      yield { type: "done", stop: mapStop(final.stop_reason) };
+      yield { type: "done", stop: mapStop(final.stop_reason), model: final.model };
     } catch (err) {
       throw describe(err);
     }

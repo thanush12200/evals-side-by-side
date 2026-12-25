@@ -85,13 +85,17 @@ function fits(call: ToolCall, want: ExpectedCall): boolean {
   return call.name === want.name && matchesPartial(call.args, want.args ?? {});
 }
 
+/** Why a call can never be right, whatever comes after it. Undefined for a call that can be read. */
+export function brokenCall(c: ToolCall): string | undefined {
+  if (c.unreadable) return `Wrote a tool call that could not be read: ${c.unreadable}`;
+  if (c.args && typeof c.args === "object" && "__invalid_json" in c.args) return `Arguments for ${c.name} were not valid JSON`;
+  return undefined;
+}
+
 /** Decide whether the tool calls a model made are the ones a case expects. */
 export function scoreCalls(actual: ToolCall[], expect: CallExpectation, tools: ToolDef[]): Score {
-  for (const c of actual) {
-    if (c.args && typeof c.args === "object" && "__invalid_json" in (c.args as object)) {
-      return { pass: false, detail: `Arguments for ${c.name} were not valid JSON` };
-    }
-  }
+  const broken = actual.map(brokenCall).find((b) => b !== undefined);
+  if (broken) return { pass: false, detail: broken };
   if (expect.calls.length === 0) {
     return actual.length === 0
       ? { pass: true, detail: "Answered without a tool, as expected" }

@@ -1,7 +1,7 @@
-import { costOf, DEFAULT_SETTINGS, type Msg, type Price, type Provider, type Settings, type ToolCall, type Usage } from "@/core/types";
+import { costOf, DEFAULT_SETTINGS, type Msg, type Price, type Provider, type Settings, type StopReason, type ToolCall, type Usage } from "@/core/types";
 import { ProviderError } from "@/providers/sse";
 import { matchesPartial, scoreText, type Score } from "@/scorers";
-import { scoreCalls } from "@/scorers/tools";
+import { brokenCall, scoreCalls } from "@/scorers/tools";
 import type { AgentCase, Case, Suite } from "@/suites/types";
 
 /** One model being tested. */
@@ -39,6 +39,12 @@ export interface Cell {
   attempts?: number;
   /** How many turns the model took. More than one only for agent cases. */
   steps?: number;
+  /** Why the last turn ended. */
+  stop?: StopReason;
+  /** The model was still calling tools when its turns ran out. */
+  outOfTurns?: boolean;
+  /** The name the service gave for the model that answered. */
+  answeredBy?: string;
 }
 
 export interface RunOptions {
@@ -61,7 +67,7 @@ export interface RunOptions {
 const MAX_ATTEMPTS = 4;
 
 function retryable(err: unknown): boolean {
-  if (err instanceof ProviderError) return err.status === 429 || (err.status !== undefined && err.status >= 500);
+  if (err instanceof ProviderError) return err.status === 429 ? !err.daily : err.status !== undefined && err.status >= 500;
   // A dropped connection surfaces as a TypeError from fetch.
   return err instanceof TypeError;
 }
@@ -98,8 +104,9 @@ function mockResult(c: AgentCase, name: string, args: unknown): string {
   return hit ? hit.result : JSON.stringify({ error: "No result is available for this tool with these arguments." });
 }
 
-function scoreCase(suite: Suite, c: Case, cell: Cell, stop: string, ranOutOfSteps: boolean): Score {
-  if (stop === "refusal") return { pass: false, detail: "The model declined to answer" };
+/** Score an answer. All it needs is kept with the answer, so a kept answer can be scored again after a check changes. */
+export function scoreCell(suite: Suite, c: Case, cell: Pick<Cell, "output" | "toolCalls" | "stop" | "outOfTurns" | "cutOff">): Score {
+  if (cell.stop === "refusal") return { pass: false, detail: "The model declined to answer" };
   const tools = suite.tools ?? [];
   let score: Score;
   if (c.kind === "text") {
@@ -110,7 +117,7 @@ function scoreCase(suite: Suite, c: Case, cell: Cell, stop: string, ranOutOfStep
       const final = scoreText(cell.output, c.expect.final);
       score = final.pass ? { pass: true, detail: `${score.detail}, and the answer passes` } : { pass: false, detail: `${score.detail}, but the answer was not right: ${final.detail}` };
     }
-  } else if (ranOutOfSteps) {
+  } else if (cell.outOfTurns) {
     return { pass: false, detail: `Did not finish within ${c.maxSteps ?? DEFAULT_MAX_STEPS} turns` };
   } else {
     const path = scoreCalls(cell.toolCalls, c.expect, tools);
@@ -140,8 +147,6 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
   cell.status = "running";
   opts.onCell?.({ ...cell });
   const began = now();
-  let stop = "end";
-  let ranOutOfSteps = false;
   const usage: Usage = { inputTokens: 0, outputTokens: 0 };
   let sawUsage = false;
 
@@ -178,7 +183,8 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
               usage.outputTokens += ev.usage.outputTokens;
               sawUsage = true;
             } else if (ev.type === "done") {
-              stop = ev.stop;
+              cell.stop = ev.stop;
+              if (ev.model) cell.answeredBy = ev.model;
             }
           }
           break;
@@ -196,11 +202,11 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
       }
 
       cell.toolCalls.push(...turnCalls);
-      if (stop === "length") cell.cutOff = true;
-      const more = c.kind === "agent" && turnCalls.length > 0 && stop !== "refusal" && stop !== "length";
+      if (cell.stop === "length") cell.cutOff = true;
+      const more = c.kind === "agent" && turnCalls.length > 0 && !turnCalls.some(brokenCall) && cell.stop !== "refusal" && cell.stop !== "length";
       if (!more) break;
       if (step === maxSteps) {
-        ranOutOfSteps = true;
+        cell.outOfTurns = true;
         break;
       }
       // Hand the model its own calls and the mocked results, then let it continue.
@@ -213,7 +219,7 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
     cell.totalMs = now() - began;
     if (sawUsage) cell.usage = usage;
     cell.cost = costOf(cell.usage, target.price);
-    cell.score = scoreCase(suite, c, cell, stop, ranOutOfSteps);
+    cell.score = scoreCell(suite, c, cell);
     cell.status = "done";
   } catch (err) {
     cell.totalMs = now() - began;
