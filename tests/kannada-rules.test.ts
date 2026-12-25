@@ -86,6 +86,7 @@ const ENGLISH: Row[] = [
   [10, "Do you have idli rice?", {}, ["Idli Rice"]],
   [10, "what's the price of onions today", {}, ["36"]],
   [10, "how much is 2 kg onion", {}, ["36", "72"]],
+  [10, "How much is my total?", {}, ["₹143"]],
   [10, "Add 2 curd. Any ghee?", { curd_400g: 2 }, ["Ghee"]],
   [10, "can you add ghee and butter?", { ghee_500ml: 1, butter_100g: 1 }],
 ];
@@ -127,6 +128,7 @@ const KANNADA: Row[] = [
   [9, "ಎರಡು ಕೆಜಿ ಆಲೂಗಡ್ಡೆ ಕೊಡಿ, ಅಲ್ಲ ಅಲ್ಲ, ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ ಕೊಡಿ", { onion_1kg: 2 }],
   [10, "ತುಪ್ಪದ ಬೆಲೆ ಎಷ್ಟು?", {}, ["318"]],
   [10, "ಪನೀರ್ ಇದೆಯಾ?", {}, ["Paneer"]],
+  [10, "ಒಟ್ಟು ಎಷ್ಟು ಆಯ್ತು?", {}, ["₹143"]],
   [10, "ತೊಗರಿ ಬೇಳೆ ಎಷ್ಟು ರೂಪಾಯಿ?", {}, ["164"]],
 ];
 
@@ -183,6 +185,7 @@ const TYPED: Row[] = [
   [9, "chaha pudi 500 gram kodi, beda jaasti aagtaiti, 250 gram saaku", { tea_powder_250g: 1 }],
   [10, "kadlebele yeshtu ri", {}, ["53"]],
   [10, "shenga enni aitenri", {}, ["Groundnut Oil"]],
+  [10, "ella serisi eshtu aagutte", {}, ["₹143"]],
   [10, "akki rate kammi ideya", {}, ["Basmati Rice"]],
 ];
 
@@ -255,7 +258,7 @@ describe("what must not happen", () => {
     takeOrder("remove milk, 2 kg sugar", basket);
     expect(basket).toEqual(lines(BASKET));
   });
-  it.each(["beda", "ಬೇಡ", "no thanks", "This is my order"])("does not take out the only thing in the basket: %s", (message) => {
+  it.each(["beda", "ಬೇಡ", "no thanks", "This is my order", "I need noodles. No, forget it", "2 packet noodles kodi, illa 4 packet kodi"])("leaves the only thing in the basket alone: %s", (message) => {
     check([6, message, {}, [], { curd_400g: 2 }]);
     check([6, "remove it", { curd_400g: 0 }, [], { curd_400g: 2 }]);
   });
@@ -268,6 +271,28 @@ describe("what must not happen", () => {
     check([6, "remove the dal", { toor_dal_1kg: 0 }, [], { toor_dal_1kg: 1, salt_1kg: 1 }]);
     check([6, "atta beda", { wheat_atta_10kg: 0 }, [], { wheat_atta_10kg: 1, salt_1kg: 1 }]);
   });
+  it("takes a size in a removal for which packet it is, not for how much of it", () => {
+    check([6, "remove the 5 kg atta", { wheat_atta_5kg: 0 }, [], { wheat_atta_5kg: 2, salt_1kg: 1 }]);
+    check([6, "dodda atta packet beda", { wheat_atta_10kg: 0 }, [], { wheat_atta_10kg: 2, salt_1kg: 1 }]);
+    check([6, "remove one 5 kg atta", { wheat_atta_5kg: 1 }, [], { wheat_atta_5kg: 2, salt_1kg: 1 }]);
+    check([6, "1 kg salt tegi", { salt_1kg: 1 }, [], { salt_1kg: 2 }]);
+  });
+  it("keeps a thing until it is clear what comes in its place", () => {
+    check([8, "replace the bread with biscuits", {}, ["Marie", "Glucose"]]);
+    check([8, "ಸಕ್ಕರೆ ಬದಲು ಅಕ್ಕಿ ಕೊಡಿ", {}, ["Idli Rice"]]);
+    check([8, "sugar badlu carrot kodi", {}, ["carrot"]]);
+    check([8, "bread beda, carrot kodi", { bread_400g: 0 }, ["carrot"]]);
+  });
+  it.each([
+    "Send 2 kg onions by 6 pm", "onion 2 kg, deliver at 5:30", "For 4 people, 2 kg onions", "2 kg onion tomorrow before 9", "naale 9 gantege 2 kg ullagaddi kalsi",
+    "ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ, ಐದು ಗಂಟೆಗೆ ಕಳುಹಿಸಿ",
+  ])("does not take a time or a number of people for an amount: %s", (message) => {
+    check([1, message, { onion_1kg: 2 }]);
+    expect(takeOrder(message, []).reply).not.toContain("do not have");
+  });
+  it.each(["50 rupees sugar", "sugar for Rs. 100", "₹100 sakkare kodi", "ನೂರು ರೂಪಾಯಿ ಸಕ್ಕರೆ ಕೊಡಿ"])("asks how many when only the money is named: %s", (message) =>
+    check([1, message, {}, ["Sugar", "how many"]]),
+  );
   it("does not add a thing that was to be taken out", () => {
     check([6, "remove the paneer", {}, ["Paneer"]]);
     check([6, "tuppa beda", {}, ["Ghee"]]);
