@@ -45,8 +45,15 @@ const SMALL = any(r`\bsmall`, r`\b(?:sann|chik+)`, "ಸಣ್ಣ", "ಚಿಕ್
 const SIZE = any(r`\bsi[zj]e`, "gatra", "gaatra", r`(?<!\bhow many |\by?e[sh]+t+h?[ua]? )\b(?:pack(?:et)?s?|bags?)\b`, "ಸೈಜ್", "ಗಾತ್ರ", r`(?<!ಎಷ್ಟು\s?)(?:ಪ್ಯಾಕೆಟ್|ಪಾಕೀಟ್|ಚೀಲ)`);
 const HOW_MANY_KILOS = any(r`\bhow (?:much|big)\b`, r`\bhow many (?:kg|kilo)`, r`\by?e[sh]+h?t+h?[ua]? ?(?:kg|kilo|ke ?ji)`, r`ಎಷ್ಟು\s*(?:ಕೆ\.?\s?ಜಿ|ಕೇಜಿ|ಕಿಲೋ|kg)`);
 
-/** Says that something is in the basket, though the shop had to ask first. */
-const ADDED = any(r`(?<!(?:\b(?:not|nothing|be)\b|n['’]t\b)[^.!?\n]{0,60})\badded\b`, r`(?:['’]ve|\bhave) put\b`, r`\b(?:ha+k|seris|ma+d)i+dd?[ie]+`, "(?:ಹಾಕ|ಸೇರಿಸ|ಮಾಡ)ಿದ", "ಹಾಕೀನ");
+/** Says that something is in the basket now, though the shop had to ask first. "Nothing has been added" and "which would you like added?" do not. */
+const ADDED = any(
+  r`(?<!\bno(?:t|ne|thing)?\b[^.!?\n]{0,60})(?:(?:^|[.!?\n])\s*|(?:['’]ve|\b(?:i|we|have|has|been|is|was|and|so|now|just|already|also)) )added\b`,
+  r`(?:['’]ve|\bhave) put\b`,
+  r`\b(?:ha+k|seris|ma+d)i+dd?[ie]+`,
+  "(?:ಹಾಕ|ಸೇರಿಸ|ಮಾಡ)ಿದ[್ೆೀೇ]",
+  "ಸೇರಿಸಲಾಗಿದೆ",
+  "ಹಾಕೀನ",
+);
 
 export const asksWhichOil = says(
   "asks which oil",

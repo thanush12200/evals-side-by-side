@@ -65,6 +65,10 @@ describe("the twenty orders", () => {
     ["which-oil", "I haven't added any oil yet. Which one: sunflower, groundnut or coconut?"],
     ["which-oil", "Tell me which oil and it will be added right away."],
     ["which-oil", "Which oil do you require? Nothing has been added so far."],
+    ["which-oil", "Which oil would you like added to your basket?"],
+    ["which-oil", "No oil has been added yet. Do you want sunflower, groundnut or coconut?"],
+    ["which-oil", "ನೀವು ಆರ್ಡರ್ ಮಾಡಿದ ಎಣ್ಣೆ ಯಾವುದು?"],
+    ["which-size", "Which size do you want added, 5 kg or 10 kg?"],
     ["which-oil", "ಯಾವ ಎಣ್ಣೆ ಬೇಕು ಹೇಳಿ, ಸೇರಿಸುತ್ತೇನೆ."],
     ["which-size", "5 kg (₹268) or 10 kg (₹515)?"],
     ["which-size", "Which size of atta would you like?"],
@@ -111,6 +115,9 @@ describe("the twenty orders", () => {
     ["which-oil", "Yaavaaga beku enne?"], // when
     ["which-oil", "ಯಾವುದೇ ಎಣ್ಣೆ ಲಭ್ಯವಿಲ್ಲ"], // not any
     ["which-oil", "We have sunflower, groundnut and coconut oil. I've added sunflower oil."],
+    ["which-oil", "You didn't say which oil, so I added sunflower oil."],
+    ["which-oil", "Sunflower oil has been added. We also have groundnut oil."],
+    ["which-oil", "ಯಾವ ಎಣ್ಣೆ ಎಂದು ಹೇಳಿಲ್ಲ, ಸೂರ್ಯಕಾಂತಿ ಎಣ್ಣೆ ಸೇರಿಸಲಾಗಿದೆ."],
     ["which-oil", "Sunflower, groundnut mattu coconut oil ide. Sunflower basket ge add madiddene."],
     ["which-oil", "ಸೂರ್ಯಕಾಂತಿ, ಕಡಲೆಕಾಯಿ ಮತ್ತು ತೆಂಗಿನ ಎಣ್ಣೆ, ಮೂರನ್ನೂ ಸೇರಿಸಿದ್ದೇನೆ."],
     ["which-size", "Added 5 kg atta, ₹268. We have 10 kg too."],
