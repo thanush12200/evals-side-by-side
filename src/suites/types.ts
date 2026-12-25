@@ -6,7 +6,8 @@ export type Check =
   /** Whole words by default, so "43" is not found inside "143". Set partial to match inside words. */
   | { type: "contains"; value: string; ignoreCase?: boolean; partial?: boolean }
   | { type: "any_of"; values: string[]; ignoreCase?: boolean; partial?: boolean }
-  | { type: "regex"; pattern: string; flags?: string }
+  /** `means` says in words what the pattern looks for. It completes "an answer that …" and is shown in place of the pattern. */
+  | { type: "regex"; pattern: string; flags?: string; means?: string }
   /** The answer must be JSON, and every key given here must match. */
   | { type: "json"; value: Record<string, unknown> | unknown[] };
 
@@ -23,7 +24,10 @@ export interface TextCase {
 /** A tool call a case expects. Arguments are partial: only the fields given are checked. */
 export interface ExpectedCall {
   name: string;
+  /** Arguments that must have exactly this value. */
   args?: Record<string, unknown>;
+  /** Arguments whose wording can vary, such as the text of a message, each with a check of its own. */
+  check?: Record<string, Check>;
 }
 
 export interface CallExpectation {
@@ -31,8 +35,8 @@ export interface CallExpectation {
   calls: ExpectedCall[];
   /** "any" (the default) accepts the calls in any order. "strict" needs them in the order given. */
   order?: "any" | "strict";
-  /** Allow calls beyond the expected ones. Off by default. */
-  allowExtra?: boolean;
+  /** Allow calls beyond the expected ones: all of them, or only "reads", which are calls to tools marked readOnly. */
+  allowExtra?: boolean | "reads";
 }
 
 /** One turn: does the model pick the right tool with the right arguments? */

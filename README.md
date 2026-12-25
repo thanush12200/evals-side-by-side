@@ -1,8 +1,10 @@
 # Evals Side by Side
 
 Run one test set across several language models and see which is better, what it costs,
-and whether the gap is real.
+and whether the gap is real. The site is at [evals.thanush.app](https://evals.thanush.app).
 
+- The front page shows how real models did, with every answer they gave. A daily job asks
+  them, so no key is needed to read the results.
 - Answers stream in side by side, one column per model.
 - Every score comes with a 95% interval, and models are compared case by case, so the page
   says "no clear difference" when the gap could be chance.
@@ -15,8 +17,12 @@ and whether the gap is real.
     npm install
     npm run dev      # http://localhost:3000
     npm test         # unit tests
-    npm run build && npm run e2e   # browser tests against the built site, desktop and phone size
     npm run build    # static site in out/
+
+The browser tests run against the built site, and against a second copy built with made-up
+results, at desktop and phone size:
+
+    npm run build && npm run e2e:build && npm run e2e
 
 ## Test-set format
 
@@ -30,8 +36,9 @@ and whether the gap is real.
 }
 ```
 
-Check types: `exact`, `contains`, `any_of`, `regex`, `json`. CSV with `input` and `expected`
-columns also works.
+Check types: `exact`, `contains`, `any_of`, `regex`, `json`. A `regex` check can carry
+`"means"`, which says in words what the pattern looks for and is shown in its place. CSV with
+`input` and `expected` columns also works.
 
 ### Tool and agent cases
 
@@ -62,6 +69,37 @@ given, `"allowExtra": true` permits calls beyond the expected ones, and an empty
 list means the right answer is to call no tool. Add `"final"` to `expect` on any tool or
 agent case to check the text of the answer as well, so a useless reply does not pass.
 
+Two options keep a strict set fair:
+
+- An expected call can have `"check"`, with one check per argument, for arguments whose
+  wording may differ: `{ "name": "send_message", "check": { "text": { "type": "contains", "value": "Friday" } } }`.
+- Mark a tool that only looks things up with `"readOnly": true` and use `"allowExtra": "reads"`.
+  Looking up more than was needed is then forgiven, and an extra call that changes something
+  still fails.
+
+## Recorded results
+
+`.github/workflows/record.yml` runs once a day. It asks the models listed in
+`src/recorder/models.ts` every question of the built-in sets, three times each, and saves the
+answers in `public/runs`, one file per set. Free plans allow a limited number of calls a day,
+so a run stops when the day's allowance is used up and the next one goes on from there. When
+a question, a tool or a setting changes, only the answers it affects are asked for again.
+When only a check changes, the saved answers are scored again without asking anyone.
+
+Each file has the questions, every answer with its date, the name of the model as the service
+reported it, and links to the public runs that made the answers.
+
+To record in your own copy, add any of these as repository secrets, then start the workflow
+by hand or wait for the next day. A service without a key is skipped.
+
+| Secret | Where to get a free key |
+|---|---|
+| `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) |
+| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+| `OPENROUTER_API_KEY` | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) |
+
+`npm run record` does the same on your machine, with the keys in the environment.
+
 ## Layout
 
 | Folder | What it holds |
@@ -70,19 +108,21 @@ agent case to check the text of the answer as well, so a useless reply does not 
 | `src/suites` | The test-set format, the built-in sets and the parsers |
 | `src/scorers` | The checks that decide pass or fail, for answers and for tool calls |
 | `src/stats` | Wilson intervals and the exact McNemar test |
-| `src/runner` | Runs cases across models and summarises the result |
+| `src/runner` | Runs cases across models, summarises the result and compares the models |
+| `src/recorder` | Asks real models within their free allowances and keeps the answers |
 | `src/ui` | The page |
+| `scripts` | The command behind `npm run record` |
+| `public/runs` | The recorded answers |
 
 ## Status
 
 Working: text cases, the side-by-side grid, scores with intervals and a correction for
 comparing many models, cost and speed, retries on rate limits, a check before spending,
 run history in the browser, retry of failed cases, export. Tool-call and several-step agent
-cases with mocked tool results.
+cases with mocked tool results. Recorded runs of real models on the front page.
 
-Planned: recorded real runs on the front page, a judge model
-with a human-anchored audit, Kannada, Hindi and code-mixed test sets, models that run in
-the browser.
+Planned: a Kannada ordering test set, in Kannada script and in English letters, and a judge
+model checked against human labels.
 
 ### Providers
 
@@ -99,8 +139,19 @@ The provider code is covered by tests against simulated responses. A row changes
 
 ### What the score does and does not cover
 
-Each case is run once. The interval reflects how many cases there are, not how much a
-model's answers vary from one run to the next.
+In a recorded result, a case counts only when the model got it right all three times. The
+average over all answers is shown beside it. In a run you start yourself, each case is asked
+once, so a second run can come out differently.
+
+The interval reflects how many cases there are. It says how far the score could move with
+other questions of the same kind, not whether these questions match your own work.
+
+In the tool-use set the calls are checked exactly, and the wording of an answer by pattern.
+To see how often a pattern refuses a right answer, 1,160 right answers were written by
+language models that had not seen the patterns. 24 of them (2%) were refused. Those are fixed
+since, so the error on new wording should be about that or a little lower. In the other direction, an answer that
+contradicts calls that were right, such as naming the wrong date after setting the right
+one, can still pass.
 
 The interface components under `src/components` come from the Magic UI portfolio template
 (MIT). See `LICENSE`.

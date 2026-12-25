@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Provider, StreamEvent } from "@/core/types";
 import { demo, setDemoDelay } from "@/providers/demo";
+import { ProviderError } from "@/providers/sse";
 import { runSuite, type Cell, type Target } from "@/runner";
 import { summarise } from "@/runner/summary";
 import { basics } from "@/suites/builtin";
@@ -96,6 +97,32 @@ describe("runSuite", () => {
     // The clock is read when the case begins (10), when the call starts (20), at the first text (30) and at the end (40).
     expect(result.t.one.firstTokenMs).toBe(10);
     expect(result.t.one.totalMs).toBe(30);
+  });
+
+  describe("for an answer that is a tool call", () => {
+    /** One attempt per list. A number passes that much time, anything else is sent. */
+    const timed = async (...attempts: Array<Array<number | StreamEvent | Error>>) => {
+      let t = 0;
+      const p: Provider = {
+        ...scripted({}),
+        async *chat(): AsyncIterable<StreamEvent> {
+          for (const step of attempts.shift()!) {
+            if (typeof step === "number") t += step;
+            else if (step instanceof Error) throw step;
+            else yield step;
+          }
+        },
+      };
+      return (await runSuite({ suite: { ...tiny, cases: [tiny.cases[0]] }, targets: [target(p)], now: () => t, sleep: async () => {} })).t.one;
+    };
+    const start: StreamEvent = { type: "tool_start" };
+    const rest: Array<number | StreamEvent> = [2000, { type: "tool_call", call: { id: "1", name: "f", args: {} } }, { type: "done", stop: "tool_use" }];
+    it("the time to first token ends at its first piece", async () => {
+      expect(await timed([300, start, ...rest])).toMatchObject({ firstTokenMs: 300, totalMs: 2300 });
+    });
+    it("a failed attempt does not count towards that time", async () => {
+      expect(await timed([300, start, 50, new ProviderError("x", 503)], [500, start, ...rest])).toMatchObject({ attempts: 2, firstTokenMs: 500 });
+    });
   });
 
   it("never runs more cases at once than the limit for one model", async () => {

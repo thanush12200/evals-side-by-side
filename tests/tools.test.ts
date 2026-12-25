@@ -78,6 +78,19 @@ describe("scoreCalls", () => {
     expect(scoreCalls(actual, want, tools).detail).toBe("Made a call that was not needed: get_weather");
     expect(scoreCalls(actual, { ...want, allowExtra: true }, tools).pass).toBe(true);
   });
+  it("can allow extra lookups while still failing an extra change, even a repeat of the right one", () => {
+    const marked = [{ ...tools[0], readOnly: true }, tools[1]];
+    const send = { calls: [{ name: "send_message", args: { to: "Meera" } }], allowExtra: "reads" as const };
+    const message = call("send_message", { to: "Meera", text: "hi" }, "a");
+    expect(scoreCalls([call("get_weather", { city: "Hospet" }, "b"), message], send, marked).pass).toBe(true);
+    expect(scoreCalls([message, { ...message, id: "c" }], send, marked).detail).toBe("Made a call that was not needed: send_message");
+  });
+  it("checks an argument whose wording can vary with the same checks as an answer", () => {
+    const say = { calls: [{ name: "send_message", args: { to: "Meera" }, check: { text: { type: "contains" as const, value: "tomorrow" } } }] };
+    expect(scoreCalls([call("send_message", { to: "Meera", text: "It comes Tomorrow!" })], say, tools).pass).toBe(true);
+    expect(scoreCalls([call("send_message", { to: "Meera", text: "It comes soon." })], say, tools).detail).toBe('Wrong arguments for send_message: "text" was "It comes soon.". Does not contain "tomorrow"');
+    expect(scoreCalls([call("send_message", { to: "Ravi", text: "tomorrow" })], say, tools).detail).toBe('Wrong arguments for send_message: "to" should be "Meera", got "Ravi"');
+  });
   it("accepts parallel calls in any order by default, and checks order when asked", () => {
     const both = { calls: [{ name: "get_weather", args: { city: "Hospet" } }, { name: "get_weather", args: { city: "Mysuru" } }] };
     const swapped = [call("get_weather", { city: "Mysuru" }, "a"), call("get_weather", { city: "Hospet" }, "b")];
@@ -242,6 +255,23 @@ describe("parsing a test set with tools", () => {
     const parsed = parseSuiteJson(JSON.stringify(suite));
     expect(parsed.tools).toHaveLength(2);
     expect(parsed.cases.map((c) => c.kind)).toEqual(["tool", "agent"]);
+  });
+  it("reads checks on arguments, read-only tools and extra lookups", () => {
+    const set = {
+      tools: [{ ...tools[0], readOnly: true }, tools[1]],
+      cases: [{ kind: "tool", input: "x", expect: { calls: [{ name: "send_message", check: { text: { type: "contains", value: "hi" } } }], allowExtra: "reads" } }],
+    };
+    const parsed = parseSuiteJson(JSON.stringify(set));
+    expect(parsed.tools?.map((t) => t.readOnly)).toEqual([true, undefined]);
+    expect(parsed.cases[0]).toMatchObject({ expect: { calls: [{ name: "send_message", check: { text: { type: "contains", value: "hi" } } }], allowExtra: "reads" } });
+  });
+  it("says what is wrong with them", () => {
+    const withExpect = (expect: object, readOnly?: boolean) => JSON.stringify({ tools: [{ ...tools[0], readOnly }], cases: [{ kind: "tool", input: "x", expect }] });
+    const name = "get_weather";
+    expect(() => parseSuiteJson(withExpect({ calls: [{ name, check: { city: { type: "nope" } } }] }))).toThrow(/Case 1 \(get_weather, city\): check type must be one of/);
+    expect(() => parseSuiteJson(withExpect({ calls: [{ name, check: { town: { type: "contains", value: "x" } } }] }))).toThrow(/Case 1: "town" is not an argument of get_weather/);
+    expect(() => parseSuiteJson(withExpect({ calls: [{ name }], allowExtra: "some" }))).toThrow(/Case 1: "allowExtra" must be true, false or "reads"/);
+    expect(() => parseSuiteJson(withExpect({ calls: [{ name }], allowExtra: "reads" }))).toThrow(/Case 1: "allowExtra": "reads" needs a tool marked "readOnly": true/);
   });
   it("explains what is missing", () => {
     const noTools = { cases: [{ kind: "tool", input: "x", expect: { calls: [] } }] };

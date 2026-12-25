@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { Cell, RunResult } from "@/runner";
 import { describeCall, describeExpectation } from "@/suites/describe";
 import type { Suite } from "@/suites/types";
 import { cn } from "@/lib/utils";
 import { ms, usd } from "./format";
-import type { ModelView } from "./record";
+
+interface Props {
+  suite: Suite;
+  models: Array<{ id: string; label: string }>;
+  result: RunResult;
+  /** For models that were asked more than once: how often in all, and how often each was right. */
+  rounds?: { total: number; right: (modelId: string, caseId: string) => number };
+  /** Shown beside the heading. */
+  controls?: ReactNode;
+}
 
 type Kind = "waiting" | "running" | "error" | "stopped" | "cutoff" | "pass" | "fail";
 
@@ -42,7 +51,8 @@ const TONE: Record<Kind, string> = {
 // A mark as well as a colour, so the result does not depend on seeing colour.
 const MARK: Record<Kind, string> = { waiting: "·", running: "…", error: "!", stopped: "–", cutoff: "✂", pass: "✓", fail: "✗" };
 
-export function Arena({ suite, models, result }: { suite: Suite; models: ModelView[]; result: RunResult }) {
+export function Arena({ suite, models, result, rounds, controls }: Props) {
+  const headingId = useId();
   const [open, setOpen] = useState<string | null>(null);
   const [onlyDisagreements, setOnlyDisagreements] = useState(false);
 
@@ -56,11 +66,12 @@ export function Arena({ suite, models, result }: { suite: Suite; models: ModelVi
   const cases = onlyDisagreements ? suite.cases.filter((c) => disagree(c.id)) : suite.cases;
 
   return (
-    <section className="grid gap-3" aria-labelledby="answers-heading">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="answers-heading" className="text-xl font-bold">
+    <section className="grid gap-3" aria-labelledby={headingId}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 id={headingId} className="text-xl font-bold">
           Answers, side by side
         </h2>
+        {controls}
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <input type="checkbox" checked={onlyDisagreements} onChange={(e) => setOnlyDisagreements(e.target.checked)} />
           Only cases where models disagree
@@ -71,9 +82,9 @@ export function Arena({ suite, models, result }: { suite: Suite; models: ModelVi
         <table className="w-full table-fixed text-sm">
           <thead className="text-left text-xs text-muted-foreground">
             <tr className="border-b">
-              <th scope="col" className="w-64 px-4 py-2 font-medium">Case</th>
+              <th scope="col" className="w-40 px-4 py-2 font-medium sm:w-64">Case</th>
               {models.map((m) => (
-                <th scope="col" key={m.id} className="w-56 px-4 py-2 font-medium">
+                <th scope="col" key={m.id} className="w-52 px-4 py-2 font-medium sm:w-56">
                   {m.label}
                 </th>
               ))}
@@ -102,7 +113,7 @@ export function Arena({ suite, models, result }: { suite: Suite; models: ModelVi
                     </button>
                     {expanded && (
                       <div className="mt-2 grid gap-1 text-xs text-muted-foreground">
-                        <span className="font-mono">Expected: {describeExpectation(c)}</span>
+                        <span className="font-mono wrap-anywhere">Expected: {describeExpectation(c)}</span>
                         {c.note && <span>{c.note}</span>}
                       </div>
                     )}
@@ -117,13 +128,19 @@ export function Arena({ suite, models, result }: { suite: Suite; models: ModelVi
                             {MARK[kind]}
                           </span>
                           {LABEL[kind]}
+                          {rounds && (
+                            <span className="font-normal text-muted-foreground">
+                              right {rounds.right(m.id, c.id)} of {rounds.total} times
+                            </span>
+                          )}
                         </div>
                         {cell && cell.toolCalls.length > 0 && (
                           <ol className={cn("mt-1 grid gap-0.5 font-mono text-xs", !expanded && "line-clamp-3")} aria-label="Tool calls">
                             {cell.toolCalls.map((tc, i) => (
                               <li key={`${tc.id}-${i}`} className="break-words">
+                                {/* A space that does not break, so the arrow is never left alone on a line. */}
                                 <span aria-hidden className="text-muted-foreground">
-                                  →{" "}
+                                  {"→\u00a0"}
                                 </span>
                                 {describeCall({ name: tc.name, args: (tc.args ?? {}) as Record<string, unknown> })}
                               </li>

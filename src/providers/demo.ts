@@ -1,6 +1,7 @@
 import type { ChatRequest, ModelInfo, Provider, StreamEvent } from "@/core/types";
 import { BUILTIN_SUITES } from "@/suites/builtin";
-import type { Case, ExpectedCall } from "@/suites/types";
+import { exampleCall } from "@/suites/describe";
+import type { Case } from "@/suites/types";
 
 // Scripted stand-ins so the page can be tried with no key. They are not models:
 // each looks the case up and does the right thing a fixed share of the time.
@@ -13,7 +14,7 @@ const MODELS: ModelInfo[] = [
 ];
 
 interface Script {
-  calls: ExpectedCall[];
+  calls: Array<ReturnType<typeof exampleCall>>;
   /** One call per turn for agent cases, all at once otherwise. */
   stepwise: boolean;
   final: string;
@@ -23,7 +24,7 @@ const scripts = new Map<string, Script>();
 
 function scriptFor(c: Case): Script {
   if (c.kind === "text") return { calls: [], stepwise: false, final: c.sample };
-  return { calls: c.expect.calls, stepwise: c.kind === "agent", final: c.sample };
+  return { calls: c.expect.calls.map(exampleCall), stepwise: c.kind === "agent", final: c.sample };
 }
 
 for (const suite of BUILTIN_SUITES) for (const c of suite.cases) scripts.set(c.input, scriptFor(c));
@@ -42,7 +43,7 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
-let delayMs = 35;
+let delayMs = 20;
 /** Tests set this to 0. */
 export function setDemoDelay(ms: number): void {
   delayMs = ms;
@@ -85,7 +86,7 @@ export const demo: Provider = {
     const callsNow = !right || !script ? [] : script.stepwise ? script.calls.slice(turnsSoFar, turnsSoFar + 1) : turnsSoFar === 0 ? script.calls : [];
     if (callsNow.length > 0) {
       for (const [i, c] of callsNow.entries()) {
-        yield { type: "tool_call", call: { id: `demo_${turnsSoFar}_${i}`, name: c.name, args: c.args ?? {} } };
+        yield { type: "tool_call", call: { id: `demo_${turnsSoFar}_${i}`, name: c.name, args: c.args } };
       }
       yield { type: "usage", usage: { inputTokens, outputTokens: 12 * callsNow.length } };
       yield { type: "done", stop: "tool_use" };

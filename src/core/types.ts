@@ -7,12 +7,18 @@ export interface ToolDef {
   description: string;
   /** JSON Schema for the arguments object. */
   parameters: Record<string, unknown>;
+  /** The tool only looks something up. Models are not told this; it lets a case allow extra lookups. */
+  readOnly?: boolean;
 }
 
 export interface ToolCall {
   id: string;
   name: string;
   args: unknown;
+  /** Why the service could not read this call. Set only when the service itself turned it down. */
+  unreadable?: string;
+  /** Fields the service added to the call. They go back to it unchanged on the next turn. */
+  extra?: Record<string, unknown>;
 }
 
 export interface Msg {
@@ -33,9 +39,12 @@ export type StopReason = "end" | "tool_use" | "length" | "refusal" | "error";
 
 export type StreamEvent =
   | { type: "text"; text: string }
+  /** The first piece of a tool call arrived. The call itself follows when it is complete. */
+  | { type: "tool_start" }
   | { type: "tool_call"; call: ToolCall }
   | { type: "usage"; usage: Usage }
-  | { type: "done"; stop: StopReason };
+  /** `model` is the name the service gave for the model that answered, which can differ from the one asked for. */
+  | { type: "done"; stop: StopReason; model?: string };
 
 export type Effort = "low" | "medium" | "high";
 
@@ -48,7 +57,8 @@ export interface Settings {
   effort?: Effort;
 }
 
-export const DEFAULT_SETTINGS: Settings = { maxTokens: 8192 };
+/** Groq's free plan allows 8,000 tokens a minute and turns down a call whose limit is above that. */
+export const DEFAULT_SETTINGS: Settings = { maxTokens: 4096 };
 
 export interface ChatRequest {
   model: string;

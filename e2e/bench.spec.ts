@@ -11,10 +11,13 @@ function watch(page: Page): Request[] {
   return seen;
 }
 
+/** The part of the page where visitors run models themselves. Recorded results, if there are any, sit above it. */
+const own = (page: Page) => page.getByRole("region", { name: "Compare models yourself" });
+
 async function runDemo(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: /^Run 15 cases on 3 models$/ }).click();
-  await expect(page.getByRole("heading", { name: "Result" })).toBeVisible();
+  await expect(own(page).getByRole("heading", { name: "Result" })).toBeVisible();
   // The run is over when the download buttons appear.
   await expect(page.getByRole("button", { name: "Download JSON" })).toBeVisible({ timeout: 40_000 });
 }
@@ -25,12 +28,12 @@ test("a first-time visitor can run the demo and read the result", async ({ page 
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("Highest score");
   await expect(rows.first()).toContainText("14/15");
-  await expect(page.getByText(/too close to call on 15 cases/)).toBeVisible();
+  await expect(own(page).getByText(/too close to call on 15 cases/)).toBeVisible();
 });
 
 test("opening a case shows why each answer passed or failed", async ({ page }) => {
   await runDemo(page);
-  const row = page.getByTestId("case-sum");
+  const row = own(page).getByTestId("case-sum");
   await row.getByRole("button", { name: "What is 17 + 26?" }).click();
   await expect(row).toContainText("Matches the expected answer");
   await expect(row).toContainText('Expected "43"');
@@ -39,9 +42,9 @@ test("opening a case shows why each answer passed or failed", async ({ page }) =
 
 test("the disagreement filter hides cases the models agree on", async ({ page }) => {
   await runDemo(page);
-  const all = await page.locator('[data-testid^="case-"]').count();
+  const all = await own(page).locator('[data-testid^="case-"]').count();
   await page.getByLabel("Only cases where models disagree").check();
-  const some = await page.locator('[data-testid^="case-"]').count();
+  const some = await own(page).locator('[data-testid^="case-"]').count();
   expect(some).toBeGreaterThan(0);
   expect(some).toBeLessThan(all);
 });
@@ -64,9 +67,9 @@ test("a pasted test set is used, and a broken one says what is wrong", async ({ 
 test("a finished run is kept and can be opened again after a reload", async ({ page }) => {
   await runDemo(page);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Result" })).toHaveCount(0);
+  await expect(own(page).getByRole("heading", { name: "Result" })).toHaveCount(0);
   await page.getByRole("heading", { name: "Your earlier runs" }).scrollIntoViewIfNeeded();
-  await page.locator("section", { hasText: "Your earlier runs" }).getByRole("button").first().click();
+  await page.getByRole("region", { name: "Your earlier runs" }).getByRole("button").first().click();
   await expect(page.locator('[data-testid^="row-demo/"]')).toHaveCount(3);
 });
 
@@ -134,16 +137,16 @@ test("the tool-use set shows each model's calls and why a path passed or failed"
   await page.getByLabel("Test set").selectOption("tool-use");
   await page.getByRole("button", { name: "See the cases" }).click();
   await expect(page.getByText('Expected: get_weather(city: "Hospet")')).toBeVisible();
-  await page.getByRole("button", { name: /^Run 12 cases on 3 models$/ }).click();
+  await page.getByRole("button", { name: /^Run 40 cases on 3 models$/ }).click();
   await expect(page.getByRole("button", { name: "Download JSON" })).toBeVisible({ timeout: 40_000 });
 
   const careful = page.getByTestId("row-demo/demo-careful");
-  await expect(careful).toContainText("/12");
+  await expect(careful).toContainText("/40");
 
   // A several-step case lists the calls in order and names the turns it took.
-  const row = page.getByTestId("case-find-then-message");
+  const row = own(page).getByTestId("case-find-then-message");
   await row.getByRole("button", { name: /Text Anjali/ }).click();
-  await expect(row).toContainText("then an answer that matches");
+  await expect(row).toContainText("then an answer that does not say that it failed, or ask first");
   await expect(row.getByRole("list", { name: "Tool calls" }).first()).toContainText("search_contacts");
   await expect(row).toContainText("turns");
 });

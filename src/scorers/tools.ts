@@ -1,6 +1,6 @@
 import type { ToolCall, ToolDef } from "@/core/types";
 import type { CallExpectation, ExpectedCall } from "@/suites/types";
-import { matchesPartial, type Score } from "./index";
+import { matchesPartial, scoreText, type Score } from "./index";
 
 type Schema = Record<string, unknown>;
 
@@ -72,26 +72,35 @@ function show(v: unknown): string {
   return v === undefined ? "nothing" : JSON.stringify(v);
 }
 
-/** The first expected argument a call got wrong, as a sentence. */
-function firstDifference(got: unknown, want: Record<string, unknown>): string {
-  const g = (got && typeof got === "object" ? got : {}) as Record<string, unknown>;
-  for (const [key, v] of Object.entries(want)) {
-    if (!matchesPartial(g[key], v)) return `"${key}" should be ${show(v)}, got ${show(g[key])}`;
+/** The first argument a call got wrong, as a sentence. Undefined when they are all as expected. */
+function firstDifference(call: ToolCall, want: ExpectedCall): string | undefined {
+  const got = (call.args && typeof call.args === "object" ? call.args : {}) as Record<string, unknown>;
+  for (const [key, v] of Object.entries(want.args ?? {})) {
+    if (!matchesPartial(got[key], v)) return `"${key}" should be ${show(v)}, got ${show(got[key])}`;
   }
-  return "the arguments differ";
+  for (const [key, check] of Object.entries(want.check ?? {})) {
+    const v = got[key];
+    const score = scoreText(typeof v === "string" ? v : show(v), check);
+    if (!score.pass) return `"${key}" was ${show(v)}. ${score.detail}`;
+  }
+  return undefined;
 }
 
 function fits(call: ToolCall, want: ExpectedCall): boolean {
-  return call.name === want.name && matchesPartial(call.args, want.args ?? {});
+  return call.name === want.name && firstDifference(call, want) === undefined;
+}
+
+/** Why a call can never be right, whatever comes after it. Undefined for a call that can be read. */
+export function brokenCall(c: ToolCall): string | undefined {
+  if (c.unreadable) return `Wrote a tool call that could not be read: ${c.unreadable}`;
+  if (c.args && typeof c.args === "object" && "__invalid_json" in c.args) return `Arguments for ${c.name} were not valid JSON`;
+  return undefined;
 }
 
 /** Decide whether the tool calls a model made are the ones a case expects. */
 export function scoreCalls(actual: ToolCall[], expect: CallExpectation, tools: ToolDef[]): Score {
-  for (const c of actual) {
-    if (c.args && typeof c.args === "object" && "__invalid_json" in (c.args as object)) {
-      return { pass: false, detail: `Arguments for ${c.name} were not valid JSON` };
-    }
-  }
+  const broken = actual.map(brokenCall).find((b) => b !== undefined);
+  if (broken) return { pass: false, detail: broken };
   if (expect.calls.length === 0) {
     return actual.length === 0
       ? { pass: true, detail: "Answered without a tool, as expected" }
@@ -113,7 +122,7 @@ export function scoreCalls(actual: ToolCall[], expect: CallExpectation, tools: T
       const sameTool = actual.find((c, i) => !used.has(i) && c.name === want.name);
       return {
         pass: false,
-        detail: sameTool ? `Wrong arguments for ${want.name}: ${firstDifference(sameTool.args, want.args ?? {})}` : `Did not call ${want.name}`,
+        detail: sameTool ? `Wrong arguments for ${want.name}: ${firstDifference(sameTool, want)}` : `Did not call ${want.name}`,
       };
     }
     used.add(at);
@@ -122,8 +131,9 @@ export function scoreCalls(actual: ToolCall[], expect: CallExpectation, tools: T
   if (expect.order === "strict" && matchedAt.some((at, i) => i > 0 && at < matchedAt[i - 1])) {
     return { pass: false, detail: "Calls were made in the wrong order" };
   }
-  if (!expect.allowExtra) {
-    const extra = actual.find((_, i) => !used.has(i));
+  if (expect.allowExtra !== true) {
+    const harmless = (c: ToolCall) => expect.allowExtra === "reads" && tools.some((t) => t.name === c.name && t.readOnly);
+    const extra = actual.find((c, i) => !used.has(i) && !harmless(c));
     if (extra) return { pass: false, detail: `Made a call that was not needed: ${extra.name}` };
   }
   return {

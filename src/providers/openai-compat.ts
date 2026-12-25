@@ -1,6 +1,6 @@
-import type { ChatRequest, ModelInfo, Msg, Provider, StopReason, StreamEvent, ToolCall } from "@/core/types";
+import type { ChatRequest, ModelInfo, Msg, Provider, StopReason, StreamEvent, ToolCall, Usage } from "@/core/types";
 import { DEFAULT_SETTINGS } from "@/core/types";
-import { httpError, ProviderError, sseData } from "./sse";
+import { httpError, isDailyLimit, ProviderError, sseData } from "./sse";
 
 // Ids that name something other than a chat model.
 const NOT_CHAT = /embed|whisper|tts|dall-e|image|moderation|audio|transcri|rerank|guard|speech|realtime/i;
@@ -21,6 +21,7 @@ function toWire(messages: Msg[]) {
         role: "assistant",
         content: m.content || null,
         tool_calls: m.toolCalls.map((c) => ({
+          ...c.extra,
           id: c.id,
           type: "function",
           function: { name: c.name, arguments: JSON.stringify(c.args ?? {}) },
@@ -35,6 +36,7 @@ function mapStop(reason: string | null | undefined): StopReason {
   if (reason === "tool_calls" || reason === "function_call") return "tool_use";
   if (reason === "length") return "length";
   if (reason === "content_filter") return "refusal";
+  if (reason === "error") return "error";
   return "end";
 }
 
@@ -46,6 +48,65 @@ function parseArgs(raw: string): unknown {
     // Kept as text so the scorer can report that the arguments were not valid JSON.
     return { __invalid_json: raw };
   }
+}
+
+/**
+ * A tool call the service would not pass on because the model wrote it badly. Groq reports these as
+ * failed requests. The model did answer, so it has to count as a wrong answer and not as a failed call.
+ */
+function unreadableCall(error: unknown): ToolCall | undefined {
+  const e = (error && typeof error === "object" ? error : {}) as { message?: string; failed_generation?: unknown };
+  const failed = e.failed_generation;
+  if (!failed) return undefined;
+  const f = (typeof failed === "object" ? failed : {}) as { reason?: string; tool_call_id?: string; attempted_arguments?: string };
+  const raw = typeof failed === "string" ? failed : (f.attempted_arguments ?? "");
+  return { id: f.tool_call_id ?? "call_0", name: "", args: { __invalid_json: raw }, unreadable: f.reason ?? e.message ?? "it was malformed" };
+}
+
+/** A tool call that is still arriving. */
+interface PartialCall {
+  index?: number;
+  id: string;
+  name: string;
+  args: string;
+  extra: Record<string, unknown>;
+}
+
+interface Piece {
+  index?: number;
+  id?: string;
+  name?: string;
+}
+
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a piece starts another call instead of going on with the open one. By the format `index` tells, but Google has
+ * left it out, or sent 0 for every call, and other services repeat the name on every piece.
+ */
+function startsAnother(open: PartialCall, piece: Piece): boolean {
+  if (!piece.name) return false;
+  const sameTool = piece.name === open.name;
+  if (piece.id && (piece.index === undefined || !sameTool)) return true;
+  return isJson(open.args) || (open.args !== "" && !sameTool);
+}
+
+function callFor(calls: PartialCall[], piece: Piece): PartialCall {
+  const numbersAgree = (c: PartialCall) => piece.index === undefined || c.index === undefined || c.index === piece.index;
+  const sameId = piece.id ? calls.findLast((c) => c.id === piece.id && numbersAgree(c)) : undefined;
+  if (sameId) return sameId;
+  const open = calls.findLast((c) => piece.index === undefined || c.index === piece.index);
+  if (open && !startsAnother(open, piece)) return open;
+  const call: PartialCall = { index: piece.index, id: "", name: "", args: "", extra: {} };
+  calls.push(call);
+  return call;
 }
 
 /** Any service that speaks the OpenAI chat-completions format. */
@@ -104,19 +165,32 @@ export function openAICompat(opts: Options): Provider {
         body: JSON.stringify(body),
         signal,
       });
-      if (!res.ok) throw await httpError(res, opts.label);
+      if (!res.ok) {
+        const refused = res.status === 400 ? ((await res.clone().json().catch(() => undefined)) as { error?: unknown } | undefined) : undefined;
+        const call = unreadableCall(refused?.error);
+        if (!call) throw await httpError(res, opts.label);
+        yield { type: "tool_call", call };
+        yield { type: "done", stop: "tool_use" };
+        return;
+      }
 
-      // Tool calls arrive in pieces, keyed by index.
-      const partial = new Map<number, { id: string; name: string; args: string }>();
+      const partial: PartialCall[] = [];
       let stop: StopReason = "end";
+      let model: string | undefined;
+      let usage: Usage | undefined;
+      let finished = false;
 
       for await (const data of sseData(res)) {
-        if (data === "[DONE]") break;
+        if (data === "[DONE]") {
+          finished = true;
+          break;
+        }
         let chunk: {
+          model?: string;
           choices?: Array<{
             delta?: {
               content?: string | null;
-              tool_calls?: Array<{ index?: number; id?: string; function?: { name?: string; arguments?: string } }>;
+              tool_calls?: Array<{ index?: number; id?: string; type?: string; function?: { name?: string; arguments?: string } }>;
             };
             finish_reason?: string | null;
           }>;
@@ -131,37 +205,48 @@ export function openAICompat(opts: Options): Provider {
         // Some services report a failure inside the stream with a 200 status. It must not read as an empty answer.
         if (chunk.error) {
           const e = chunk.error;
+          const call = unreadableCall(e);
+          if (call) {
+            yield { type: "tool_call", call };
+            yield { type: "done", stop: "tool_use", model };
+            return;
+          }
           const message = typeof e === "string" ? e : (e.message ?? "unknown error");
           const code = typeof e === "string" ? undefined : Number(e.code);
-          throw new ProviderError(`${opts.label} failed mid-answer: ${message}`, Number.isFinite(code) ? code : 502);
+          throw new ProviderError(`${opts.label} failed mid-answer: ${message}`, Number.isFinite(code) ? code : 502, undefined, code === 429 && isDailyLimit(message), message);
         }
+        if (chunk.model) model = chunk.model;
         const choice = chunk.choices?.[0];
         if (choice?.delta?.content) yield { type: "text", text: choice.delta.content };
         for (const tc of choice?.delta?.tool_calls ?? []) {
-          const i = tc.index ?? 0;
-          const cur = partial.get(i) ?? { id: "", name: "", args: "" };
-          if (tc.id) cur.id = tc.id;
-          if (tc.function?.name) cur.name += tc.function.name;
-          if (tc.function?.arguments) cur.args += tc.function.arguments;
-          partial.set(i, cur);
+          const { index, id, type: _type, function: fn, ...extra } = tc;
+          if (partial.length === 0) yield { type: "tool_start" };
+          const cur = callFor(partial, { index: index ?? undefined, id, name: fn?.name });
+          if (id) cur.id = id;
+          if (fn?.name && fn.name !== cur.name) cur.name += fn.name;
+          if (fn?.arguments) cur.args += fn.arguments;
+          Object.assign(cur.extra, extra);
         }
-        if (choice?.finish_reason) stop = mapStop(choice.finish_reason);
-        if (chunk.usage) {
-          yield {
-            type: "usage",
-            usage: {
-              inputTokens: chunk.usage.prompt_tokens ?? 0,
-              outputTokens: chunk.usage.completion_tokens ?? 0,
-            },
-          };
+        if (choice?.finish_reason) {
+          stop = mapStop(choice.finish_reason);
+          finished = true;
         }
+        // Some services send the total so far with every piece, so only the last one counts.
+        if (chunk.usage) usage = { inputTokens: chunk.usage.prompt_tokens ?? 0, outputTokens: chunk.usage.completion_tokens ?? 0 };
       }
 
-      const calls: ToolCall[] = [...partial.entries()]
-        .sort(([a], [b]) => a - b)
-        .map(([i, c]) => ({ id: c.id || `call_${i}`, name: c.name, args: parseArgs(c.args) }));
-      for (const call of calls) yield { type: "tool_call", call };
-      yield { type: "done", stop: calls.length ? "tool_use" : stop };
+      // Half an answer must not be scored as a wrong one.
+      if (!finished || stop === "error") throw new ProviderError(`${opts.label} stopped before the answer was finished.`, 502);
+
+      if (usage) yield { type: "usage", usage };
+      // A name sent once more after its call was complete looks like another call, for which nothing else ever came.
+      const calls = partial.filter((c, i) => i === 0 || c.id || c.args || c.index === undefined || c.index !== partial[i - 1].index || c.name !== partial[i - 1].name);
+      for (const [i, c] of calls.entries()) {
+        const call: ToolCall = { id: c.id || `call_${i}`, name: c.name, args: parseArgs(c.args), ...(Object.keys(c.extra).length ? { extra: c.extra } : {}) };
+        yield { type: "tool_call", call };
+      }
+      // A call cut off at the token limit is not a finished one, so that reason is kept.
+      yield { type: "done", stop: calls.length && stop !== "length" ? "tool_use" : stop, model };
     },
   };
 }

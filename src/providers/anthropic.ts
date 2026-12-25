@@ -121,6 +121,8 @@ export const anthropic: Provider = {
       for await (const event of stream) {
         if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
           yield { type: "text", text: event.delta.text };
+        } else if (event.type === "content_block_start" && event.content_block.type === "tool_use") {
+          yield { type: "tool_start" };
         }
       }
       const final = await stream.finalMessage();
@@ -133,7 +135,7 @@ export const anthropic: Provider = {
         type: "usage",
         usage: { inputTokens: final.usage.input_tokens, outputTokens: final.usage.output_tokens },
       };
-      yield { type: "done", stop: mapStop(final.stop_reason) };
+      yield { type: "done", stop: mapStop(final.stop_reason), model: final.model };
     } catch (err) {
       throw describe(err);
     }

@@ -1,0 +1,66 @@
+name: Record
+
+# Asks the models in src/recorder/models.ts the built-in test sets, saves the answers and publishes the site.
+# Free plans allow a limited number of calls a day, so it goes on where it stopped until everything is recorded.
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+# Two jobs at once would use up each other's allowance and overwrite each other's answers.
+concurrency:
+  group: record
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The branch as it is now. A job that waited or is run again would otherwise start from an older commit.
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # No package gets to run its own install script here, because this job is allowed to push.
+      - run: npm ci --ignore-scripts
+      - run: npm run record:build
+      # Only this step sees the keys, and it runs nothing but this repository's own code.
+      - name: Record
+        # "exec" lets a cancelled job stop the recorder itself. Without it only the shell stops, and the recorder goes on
+        # writing answers while the next step is saving them.
+        run: exec node .record/record.mjs
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: Save the answers and publish them
+        # Answers from a run that broke halfway or was cancelled are worth keeping too.
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          if [ -d public/runs ]; then git add public/runs; fi
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git commit --quiet --message "Record model answers, $(date -u +%F)"
+          # Another push can land between these two, so they are tried again together.
+          for attempt in 1 2 3; do
+            if git pull --rebase --quiet && git push --quiet; then saved=yes; break; fi
+            sleep 10
+          done
+          test "${saved:-}" = yes
+          # A push made with this token does not start other workflows, so the deploy is started by name.
+          gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"

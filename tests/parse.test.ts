@@ -7,6 +7,11 @@ describe("parseSuiteJson", () => {
     expect(s.name).toBe("Mine");
     expect(s.cases[0]).toMatchObject({ id: "case-1", kind: "text", input: "2+2?" });
   });
+  it("reads what a pattern means, which has to be text", () => {
+    const set = (means: unknown) => JSON.stringify({ cases: [{ input: "x", check: { type: "regex", pattern: "a|b", means } }] });
+    expect(parseSuiteJson(set("names a letter")).cases[0]).toMatchObject({ check: { means: "names a letter" } });
+    expect(() => parseSuiteJson(set(5))).toThrow('Case 1: "means" must be text.');
+  });
   it("names the case that is broken", () => {
     expect(() => parseSuiteJson(JSON.stringify({ cases: [{ input: "ok", check: { type: "exact", value: "x" } }, { input: "bad", check: { type: "nope" } }] }))).toThrow(/Case 2: check type/);
     expect(() => parseSuiteJson(JSON.stringify({ cases: [{ check: { type: "exact", value: "x" } }] }))).toThrow(/Case 1: "input" is missing/);

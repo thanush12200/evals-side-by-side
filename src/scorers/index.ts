@@ -6,6 +6,11 @@ export interface Score {
   detail: string;
 }
 
+/** Some models put spaces and hyphens that do not break inside dates, prices and ids. They count as ordinary ones. */
+function plain(s: string): string {
+  return s.replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, " ").replace(/[\u2010\u2011]/g, "-");
+}
+
 /** Trim, collapse whitespace, and drop one layer of wrapping quotes or a final full stop. */
 export function normalise(s: string): string {
   let t = s.normalize("NFC").trim().replace(/\s+/g, " ");
@@ -69,7 +74,7 @@ const LEAD_IN = /^(?:the\s+)?(?:final\s+)?answer(?:\s+is)?\s*[:\-]?\s*/i;
 
 /** The forms of an answer an exact check accepts: the whole thing or its last line, with or without a lead-in. */
 function exactCandidates(answer: string): string[] {
-  const clean = cleanAnswer(answer);
+  const clean = plain(cleanAnswer(answer));
   const lines = clean.split(/\n/).map((l) => l.trim()).filter(Boolean);
   const last = lines[lines.length - 1] ?? "";
   return [...new Set([clean, last, clean.replace(LEAD_IN, ""), last.replace(LEAD_IN, "")])];
@@ -89,24 +94,24 @@ export function containsText(hay: string, needle: string, partial = false): bool
   return false;
 }
 
+function comparable(s: string, ignoreCase: boolean | undefined): string {
+  return fold(plain(s).normalize("NFC"), ignoreCase);
+}
+
 export function scoreText(answer: string, check: Check): Score {
   switch (check.type) {
     case "exact": {
-      const want = fold(normalise(check.value), check.ignoreCase);
+      const want = fold(normalise(plain(check.value)), check.ignoreCase);
       const pass = exactCandidates(answer).some((c) => fold(normalise(c), check.ignoreCase) === want);
       return { pass, detail: pass ? "Matches the expected answer" : `Expected "${check.value}"` };
     }
     case "contains": {
-      const pass = containsText(
-        fold(cleanAnswer(answer).normalize("NFC"), check.ignoreCase),
-        fold(check.value.normalize("NFC"), check.ignoreCase),
-        check.partial,
-      );
+      const pass = containsText(comparable(cleanAnswer(answer), check.ignoreCase), comparable(check.value, check.ignoreCase), check.partial);
       return { pass, detail: pass ? `Contains "${check.value}"` : `Does not contain "${check.value}"` };
     }
     case "any_of": {
-      const a = fold(cleanAnswer(answer).normalize("NFC"), check.ignoreCase);
-      const hit = check.values.find((v) => containsText(a, fold(v.normalize("NFC"), check.ignoreCase), check.partial));
+      const a = comparable(cleanAnswer(answer), check.ignoreCase);
+      const hit = check.values.find((v) => containsText(a, comparable(v, check.ignoreCase), check.partial));
       return hit
         ? { pass: true, detail: `Contains "${hit}"` }
         : { pass: false, detail: `Contains none of: ${check.values.join(", ")}` };
@@ -118,7 +123,10 @@ export function scoreText(answer: string, check: Check): Score {
       } catch {
         return { pass: false, detail: `The test's pattern is not valid: ${check.pattern}` };
       }
-      const pass = re.test(cleanAnswer(answer));
+      const clean = cleanAnswer(answer);
+      // As it was written too, for a pattern that looks for a special space itself.
+      const pass = [plain(clean), clean].some((form) => form.search(re) >= 0);
+      if (check.means) return { pass, detail: pass ? `The answer ${check.means}` : `Expected an answer that ${check.means}` };
       return { pass, detail: pass ? `Matches /${check.pattern}/` : `Does not match /${check.pattern}/` };
     }
     case "json": {
