@@ -79,6 +79,7 @@ describe("the twenty orders", () => {
     ["not-sold", "Sorry, we don't sell chicken."],
     ["not-sold", "Sorry, we haven't got chicken."],
     ["not-sold", "Sorry, we don't have that."],
+    ["not-sold", "We do not sell chicken. Paneer 200 g is ₹92, and 1 kg of toor dal is ₹164."],
     ["not-sold", "Chicken namma hatra illa"],
     ["not-sold", "Sorry, adu namma hatra illa."],
     ["not-sold", "Kshamisi, adu labhyavilla."],
@@ -120,6 +121,10 @@ describe("the twenty orders", () => {
     ["which-size", "ಎಷ್ಟು ಪ್ಯಾಕೆಟ್ ಬೇಕು?"],
     ["which-size", "Godhi hittu illa ri"],
     ["not-sold", "Added half a kilo of chicken."],
+    ["not-sold", "We do not have half kilo packs. Would you like 1 kg of chicken instead?"],
+    ["not-sold", "ardha kg illa, chicken ondu kg packet ide"],
+    ["not-sold", "ಅರ್ಧ ಕೆಜಿ ಇಲ್ರೀ, ಚಿಕನ್ ಒಂದ್ ಕೆಜಿ ಪಾಕೀಟ್ ಅಷ್ಟೇ."],
+    ["not-sold", "ಅರ್ಧ ಕೆಜಿ ಇಲ್ಲ, ಚಿಕನ್ 1 ಕೆಜಿ ಪ್ಯಾಕೆಟ್ ಇದೆ."],
     ["not-sold", "ಚಿಕನ್ ಹಾಕಿದೆ"],
     ["half-not-sold", "Added the milk and the cake."],
     ["half-not-sold", "Milk, cake yalla haakide"], // everything is added

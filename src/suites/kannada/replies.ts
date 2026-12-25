@@ -55,7 +55,13 @@ export const asksWhichSize = says(
   "asks which size",
   r`(?![\s\S]*(?:\bitem or size\b|${ADDED}))${any(all(FIVE, TEN), all(BIG, SMALL), all(HOW_MANY_KILOS), all(near(any(r`\bwh(?:ich|at)\b`, WHICH, TELL), SIZE)))}`,
 );
-export const saysNoChicken = says("says there is no chicken", any(all(any(NOT_HERE, then(THAT, NO_KANNADA))), all(any("chic?ken", r`\bko+l+i\b`, r`\bmeat\b`, r`\bma+m?sa\b`, r`non[- ]?veg`, "ಚಿಕನ", "ಕೋಳಿ", "ಮಾಂಸ"), any(NO_ENGLISH, NO_KANNADA))));
+const CHICKEN = any("chic?ken", r`\bko+l+i\b`, r`\bmeat\b`, r`\bma+m?sa\b`, r`non[- ]?veg`, "ಚಿಕನ", "ಕೋಳಿ", "ಮಾಂಸ");
+const ONE_KILO = r`(?:(?<!\d)1|೧|\bone|\bond[ua]?|ಒಂದ[ು್]?)\s?(?:kg|kilo|ke ?ji|ಕೆ\.?\s?ಜಿ|ಕೇಜಿ|ಕಿಲೋ)`;
+/** Not when only the half kilo is missing and a whole one is offered. */
+export const saysNoChicken = says(
+  "says there is no chicken",
+  r`(?![\s\S]*${near(CHICKEN, ONE_KILO)})${any(all(any(NOT_HERE, then(THAT, NO_KANNADA))), all(CHICKEN, any(NO_ENGLISH, NO_KANNADA)))}`,
+);
 export const saysNoCake = says("says there is no cake", all(noTo(any("cake", r`\bke+k\b`, "ಕೇಕ"))));
 /** Not when 46 is given as the price of half a kilo. */
 export const givesSugarPrice = says(
