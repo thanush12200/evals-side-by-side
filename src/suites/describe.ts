@@ -34,14 +34,20 @@ export function exampleCall(call: ExpectedCall): { name: string; args: Record<st
   return { name: call.name, args: { ...call.args, ...Object.fromEntries(Object.entries(call.check ?? {}).map(([k, check]) => [k, exampleText(check)])) } };
 }
 
+/** What a check looks for, as the end of "an answer that …". */
+function predicate(check: Check): string {
+  if (check.type === "exact") return `is "${check.value}"`;
+  if (check.type === "any_of") return `contains ${check.values.map((v) => `"${v}"`).join(" or ")}`;
+  return check.type === "json" ? `is JSON with ${describeCheck(check)}` : describeCheck(check);
+}
+
 /** What a case expects, in one line a person can read. */
 export function describeExpectation(c: Case): string {
   if (c.kind === "text") return describeCheck(c.check);
   const calls = c.expect.calls.length ? c.expect.calls.map(describeCall).join(c.expect.order === "strict" ? ", then " : " and ") : "no tool call";
   if (c.expect.final) {
-    const check = describeCheck(c.expect.final);
-    const phrase = c.expect.final.type === "exact" ? `is "${check}"` : check;
-    return c.expect.calls.length ? `${calls}, then an answer that ${phrase}` : `no tool call, and an answer that ${phrase}`;
+    const answer = `an answer that ${predicate(c.expect.final)}`;
+    return c.expect.calls.length ? `${calls}, then ${answer}` : `no tool call, and ${answer}`;
   }
   return calls;
 }

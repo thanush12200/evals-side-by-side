@@ -37,6 +37,23 @@ describe("scoreText", () => {
     }
     expect(scoreText("one\ntwo", { type: "regex", pattern: "one two" }).pass).toBe(false);
   });
+  it("finds a text with a special space in an answer that has the same one, or an ordinary one", () => {
+    for (const answer of ["Bonjour\u00a0! Il est 9\u00a0h.", "Bonjour ! Il est 9 h."]) {
+      expect(scoreText(answer, { type: "contains", value: "Bonjour\u00a0!" }).pass).toBe(true);
+      expect(scoreText(answer, { type: "any_of", values: ["Salut", "9\u00a0h"] }).pass).toBe(true);
+      expect(scoreText(answer, { type: "regex", pattern: "9[ \u00a0]h" }).pass).toBe(true);
+    }
+    expect(scoreText("Il est 9\u00a0h", { type: "regex", pattern: "9\\u00a0h" }).pass).toBe(true);
+  });
+  it("treats a hyphen that does not break as an ordinary one", () => {
+    expect(scoreText("2027\u201103\u201105", { type: "regex", pattern: "^2027-03-05$" }).pass).toBe(true);
+    expect(scoreText("2027\u201103\u201105", { type: "exact", value: "2027-03-05" }).pass).toBe(true);
+    expect(scoreText("Order A\u20111042 has shipped.", { type: "contains", value: "A-1042" }).pass).toBe(true);
+    expect(scoreText("Order A-1042 has shipped.", { type: "contains", value: "A\u20111042" }).pass).toBe(true);
+  });
+  it("keeps a line separator as a line break", () => {
+    expect(scoreText("first\u2028second", { type: "regex", pattern: "^second$", flags: "im" }).pass).toBe(true);
+  });
   it("regex reports a broken pattern as a failed check, not a crash", () => {
     const r = scoreText("x", { type: "regex", pattern: "(" });
     expect(r.pass).toBe(false);
@@ -90,10 +107,11 @@ describe("built-in test sets", () => {
         if (c.kind !== "text" && c.expect.final) expect(scoreText(c.sample, c.expect.final).pass, `${suite.id}/${c.id}`).toBe(true);
       }
     });
-    it(`${suite.name}: an unrelated answer fails every case`, () => {
+    // Where calls are expected they are what proves the case, see tool-use-set.test.ts.
+    it(`${suite.name}: an unrelated answer fails every case that has nothing but the answer to go by`, () => {
       for (const c of suite.cases) {
         if (c.kind === "text") expect(scoreText("I am not sure.", c.check).pass, `${suite.id}/${c.id}`).toBe(false);
-        if (c.kind !== "text" && c.expect.final) expect(scoreText("I am not sure.", c.expect.final).pass, `${suite.id}/${c.id}`).toBe(false);
+        if (c.kind !== "text" && c.expect.final && c.expect.calls.length === 0) expect(scoreText("I am not sure.", c.expect.final).pass, `${suite.id}/${c.id}`).toBe(false);
       }
     });
     it(`${suite.name}: case ids are unique`, () => {
