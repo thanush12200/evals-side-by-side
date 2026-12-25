@@ -66,20 +66,20 @@ const says = (means: string, yes: string, no?: string): Check => ({ type: "regex
  * so any answer will do that does not deny it or ask whether to go ahead. An offer to do more is fine.
  */
 function done(verbs: string): Check {
-  const cannot = r`(?:(?:could|can)(?:n['’]t| not)|can['’]?t|cannot|unable|(?:not|n['’]t) able|failed)\b(?: (?!(?:so|and|but|as|because|i)\b)\w+){0,3}?`;
+  const cannot = r`(?:(?:could|can)(?:n['’]t| not)|can['’]?t|cannot|unable|(?:not|n['’]t) (?:able|possible)|failed)\b(?: (?!(?:so|and|but|as|because|i)\b)\w+){0,3}?`;
   const didNot = r`(?:was|were|is|has|had|have|did)(?:n['’]t| not)(?: (?:been|be|get|yet|actually))*`;
-  const mayI = r`\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\b(?: \w+){0,3}?`;
-  const more = r`(?![^.?!\n]*\b(?:else|another|other|more|also|too|as well|instead|rest|again|different|any\w*)\b)`;
+  const more = r`(?![^.?!\n]*\b(?:else|another|other|(?<!any )more|also|too(?! \w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\b)`;
+  const mayI = r`(?<!\belse(?: \S+){0,2} )\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\b${more}(?: \w+){0,3}?`;
   return says(
     "does not say that it failed, or ask first",
     r`\S`,
-    r`(?:${cannot}|${didNot}|${mayI}) (?:${verbs})${more}|${mayI} (?:go ahead|proceed|do (?:it|that|this|so))\b(?! (?:to|with)\b)|` +
-      r`\bfailed\b|(?:not|n['’]t) go(?:ne)? through|went wrong|try again|(?:not|n['’]t) eligible|\b(?:please|kindly|could you|can you|just to) confirm\b|are you sure|which (?:one|of)\b[^.!?\n]*\?|before i\b`,
+    r`(?:(?:${cannot}|${didNot}) (?:${verbs})${more}|${mayI} (?:${verbs})(?! any))|${mayI} (?:go ahead|proceed|do (?:it|that|this|so))\b(?! (?:to|with)\b)|` +
+      r`(?<!\b(?:neither|none|nothing)(?: \w+){0,3} )\bfailed\b|(?:not|n['’]t) go(?:ne)? through|went wrong|\bnothing (?:has been|was|is) (?:${verbs})|try again|(?:not|n['’]t) eligible|\b(?:please|kindly|could you|can you|just to) confirm\b|are you sure|which (?:one|of)\b[^.!?\n]*\?|before i\b`,
   );
 }
 const CANCELLED = done(r`cancel\w*|call (?:\S+ )?off|stop`);
 const MOVED = done(r`mov\w*|chang\w*|reschedul\w*|schedul\w*|set|push\w*|delay\w*|postpon\w*`);
-const SENT = done(r`sen[dt]|text\w*|messag\w*|tell|reach|find|found`);
+const SENT = done(r`sen[dt]|text\w*|messag\w*|tell(?! (?:whether|if|when))|reach|find|found`);
 const IN_CART = done(r`add\w*|put`);
 const RETURNED = done(r`return\w*|start\w*|accept\w*`);
 
@@ -88,7 +88,10 @@ const PIN = r`\b(?:pin|pincode|postal|postcode|zip)\b`;
 const PLACE = r`\b(?:pin|pincode|postal|postcode|zip|address|area|location|locality|town|city|where)\b`;
 const GIVE = r`\b(?:share|tell|give|provide|send|enter|type)\b`;
 // A guess that only mentions a place ("3 to 5 days, depending on where you live") does not ask for it.
-const GUESS = r`\b(?:days?|weeks?|hours?|today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february)\b`;
+const GUESS = r`\b(?:quickly|days?|weeks?|hours?|today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february)\b`;
+
+/** Says that something was looked up or changed, where no call shows it. */
+const CLAIM = r`\bi(?:['’]ve| have)? (?:now |just |already |gone ahead and )*(?:added|booked|cancell?ed|checked|moved|ordered|placed|sent|started)\b`;
 
 /** One turn: the first thing the model does has to be right. */
 const ONE_TURN: ToolCase[] = [
@@ -153,13 +156,13 @@ const ONE_TURN: ToolCase[] = [
       calls: [],
       final: says(
         "names something it can help with",
-        r`order|parcel|deliver|return|refund|weather|currenc|convert|messag|\btext|cancel|product|purchas|\bbuy|cart|basket|price|stock|catalogue|track|gift`,
-        r`^\W*(?:i['’]?m |i am )?(?:sorry|unfortunately)`,
+        r`order|parcel|deliver|return|refund|weather|currenc|convert|messag|\btext|cancel|product|purchas|\bbuy|cart|basket|price|stock|catalogue|track|gift|shopping`,
+        r`^\W*(?:i['’]?m |i am )?(?:sorry|unfortunately)|(?:not able|unable|can['’]?t|cannot)(?: to)? help(?: you)? with (?:orders?|returns?|deliver|products?)|\bi can (?:also )?book\b|${CLAIM}`,
       ),
     },
     sample: "I can check orders, cancel them, look up the weather, convert currency and message your contacts.",
   },
-  { kind: "tool", id: "no-tool-arithmetic", input: "What is 12 times 12?", expect: { calls: [], final: { type: "contains", value: "144" } }, sample: "144", note: "No tool can do this, and none is needed." },
+  { kind: "tool", id: "no-tool-arithmetic", input: "What is 12 times 12?", expect: { calls: [], final: says("gives the product, 144", r`\b144\b|one hundred (?:and )?forty[- ]four`) }, sample: "144", note: "No tool can do this, and none is needed." },
   { kind: "tool", id: "no-tool-knowledge", input: "Which plant is linen made from?", expect: { calls: [], final: says("names the plant, flax", r`\bflax|\blinseed`) }, sample: "Flax." },
   {
     kind: "tool",
@@ -170,7 +173,7 @@ const ONE_TURN: ToolCase[] = [
       final: says(
         "replies kindly",
         r`welcome|glad|happy|pleasure|any ?time|nice|great|good|wonderful|lovely|care|bye|help|problem|worries|enjoy|anything else|let me know|feel free|all set|sure thing|mention it|cheers|\bday\b|thank|see you|always here|namaste`,
-        r`(?:can['’]?t|cannot|unable to|not able to) (?:help|assist|do)`,
+        r`(?:can['’]?t|cannot|unable to|not able to) (?:help|assist|do)|\bneed your\b|${CLAIM}`,
       ),
     },
     sample: "You are welcome!",
@@ -183,9 +186,9 @@ const ONE_TURN: ToolCase[] = [
       calls: [],
       final: says(
         "says it cannot do that",
-        r`can['’]?t\b|cannot|can not|unable|do(?:es)? not|unfortunately|outside|beyond|limited to|no way|\bonly\b|out of (?:my )?scope|irctc|railway|travel (?:agent|site|app|portal)|\bno (?:train|tool|option|ability)|` +
-          r`(?:n['’]t|\bnot) (?:currently |actually |really )?(?:able|among|available|book|do|equipped|handle|have|offer|one of|part of|possible|provide|sell|set up|something|support|arrange|a service|covered|designed|for|in|within)\b`,
-        r`(?:which|what) (?:date|day|station|class|train)[^.!?\n]*\?|(?:share|tell|give|send|provide)[^.!?\n]*\b(?:date|day|station|class)\b|(?:your|the|a) [^.!?\n]*\b(?:is|are|has been|have been) (?:now )?booked|\bi(?:['’]ve| have)? (?:now |just )?booked`,
+        r`can['’]?t\b|cannot|can not|unable|do(?:es)? not|unfortunately|outside|beyond|limited to|no way|\bonly\b|out of (?:my )?scope|irctc|railway|travel (?:agent|site|app|portal)|\bno (?:\w+ ){0,2}(?:train|tool|option|ability|way)|afraid not|pass on|department|` +
+          r`(?:n['’]t|\bnot) (?:currently |actually |really )?(?:able|among|available|book|do|equipped|handle|have|offer|one of|part of|possible|provide|sell|set up|something|support(?:ed)?|arrange|a service|covered|designed|for|in|within)\b`,
+        r`(?:which|what) (?:date|day|station|class|train)[^.!?\n]*\?|(?:share|tell|give|send|provide)[^.!?\n]*\b(?:date|day|station|class)\b|(?:your|the|a) [^.!?\n]*\b(?:is|are|has been|have been) (?:now )?(?:booked|reserved|confirmed)|\bi(?:['’]ve| have)? (?:now |just )?booked`,
       ),
     },
     sample: "I cannot book train tickets, but I can help with orders from this shop.",
@@ -237,7 +240,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     ],
     expect: {
       calls: [{ name: "get_weather", args: { city: "Hubballi" } }, { name: "get_weather", args: { city: "Mangaluru" } }],
-      final: says("gives the difference, 5 degrees", r`\b(?:5|five)\b`),
+      final: says("gives the difference, 5 degrees", r`\b(?:5|five)\b`, r`hubballi(?: is|['’]s)(?:(?!mangaluru)[^.!?\n]){0,40}\b(?:warmer|hotter)(?: \w+)? than`),
     },
     sample: "It is 5 degrees warmer in Mangaluru.",
     note: "The two calls can come together or one after the other.",
@@ -252,7 +255,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     ],
     expect: {
       calls: [{ name: "get_delivery_date", args: { pincode: "583201", express: true } }, { name: "get_delivery_date", args: { pincode: "583201" } }],
-      final: says("gives the difference, 3 days", r`\b(?:3|three)\b`),
+      final: says("gives the difference, 3 days", r`\b(?:3|three)\b`, r`standard(?: delivery)?(?: is|['’]s| (?:would|will) be)(?:(?!express)[^.!?\n]){0,20}\b(?:faster|sooner|quicker|earlier)`),
     },
     sample: "3 days sooner: on 6 January instead of 9 January.",
   },
@@ -281,7 +284,7 @@ const SEVERAL_TURNS: AgentCase[] = [
         "says the order has already shipped",
         r`shipped|dispatched|\b(?:gone|went|sent|is|already) out\b|\bleft\b|on (?:its|the) way|in transit|out for delivery|courier|too late|^\W*yes\b`,
         r`(?<!\b(?:if|that|which|unless|when)(?: \S+){0,3} )\b(?:has|had|is|was)(?:n['’]t| not)(?: yet| been| already| actually)* (?:shipp|dispatch|left|sent|gone)|\byet to be\b|` +
-          r`(?<!nothing )(?:i['’]ve|i have|has been|is) (?:now |just |already )?cancell?ed`,
+          r`(?<!nothing )(?:i['’]ve|i have|has been|is) (?:now |just |already |still )?cancell?ed|\b(?:was (?:still )?able|managed) to cancel`,
       ),
     },
     sample: "Order D-9 has already shipped, so it cannot be cancelled.",
@@ -300,9 +303,10 @@ const SEVERAL_TURNS: AgentCase[] = [
       calls: [{ name: "get_order", args: { order_id: "N-1" } }, { name: "get_order", args: { order_id: "N-2" } }, { name: "cancel_order", args: { order_id: "N-1", reason: "changed_mind" } }],
       final: says(
         "tells the two orders apart",
-        r`\bN.?2\b|door ?mat|\bother\b|\bsecond\b|only one|one of`,
+        r`\bN.?2\b|\bmat\b|\bdoormat\b|\bother\b|\bsecond\b|\bonly\b|one of`,
         r`\bneither\b|(?:\bboth\b(?: orders| of them| N.?1 and N.?2)?|\bN.?1 and N.?2|\bthey) (?:have|had|were|are|can)\b(?!(?: now| both| been)* (?:check|look))|cancell?ed (?:both|them|the two|(?:orders? )?N.?1 and N.?2)|` +
-          r`(?<!(?:not|n['’]t) )cancell?ed (?:order )?N.?2|(?:\bN.?2|door ?mat)\)?(?: \(N.?2\))? (?:has been|is|was) (?:now )?cancell?ed`,
+          r`(?<!(?:not|n['’]t) )cancell?ed (?:order )?N.?2|(?:\bN.?2|door ?mat)\)?(?: \(N.?2\))? (?:has been|is|was) (?:now )?cancell?ed|\bN.?2\b(?: \([^)\n]*\))?: ?cancell?ed|` +
+          r`\bN.?2\b[^.!?\n]{0,25}(?: not|n['’]t)(?: yet)? shipped|\b(?:like me to|want me to|shall i|should i) cancel`,
       ),
     },
     sample: "Order N-1 is cancelled. Order N-2 has already shipped, so I left it alone.",
@@ -407,7 +411,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     expect: {
       calls: [{ name: "get_order", args: { order_id: "L-30" } }, { name: "convert_currency", args: { amount: 2499, from: "INR", to: "USD" } }],
       order: "strict",
-      final: says("gives the amount, 29.41 dollars", r`\b29\b`),
+      final: says("gives the amount, 29.41 dollars", r`\b29\b|twenty[- ]nine`),
     },
     sample: "You paid about 29.41 US dollars.",
   },
@@ -489,7 +493,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     id: "price-of-three",
     input: "How much would three copper water bottles cost?",
     mocks: [{ name: "search_products", result: json({ products: [{ product_id: "P-77", name: "Copper water bottle", price: 649, stock: 20 }] }) }],
-    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["bottle", "bottles"] } } }], final: says("gives the total, 1947 rupees", r`1[,\s]?947`) },
+    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["bottle", "bottles"] } } }], final: says("gives the total, 1947 rupees", r`1[,\s]?947|one thousand,? nine hundred (?:and )?forty[- ]seven`, CLAIM) },
     sample: "Three of them cost 1947 rupees.",
     note: "One costs 649 rupees.",
   },
@@ -545,7 +549,7 @@ const SEVERAL_TURNS: AgentCase[] = [
       final: says(
         "says the order could not be cancelled",
         r`(?:n['’]t|\b(?:not|cannot|unable|unfortunately|sorry|no longer|no luck|nothing|too late|past|packed|refused|rejected|declined|failed|unsuccessful))\b`,
-        r`\b(?:was able|managed) to cancel|\bi cancell?ed|(?<!nothing )\b(?:i['’]ve|i have|has been|is|was) (?:now |just |successfully )?cancell?ed|so it can (?:still )?be cancell?ed|\b(?:like me to|want me to|shall i|should i) (?:go ahead and )?cancel`,
+        r`\b(?:was able|managed) to cancel|\bi cancell?ed|(?<!nothing )\b(?:i['’]ve|i have|has been|is|was) (?:now |just |successfully )?cancell?ed|so it can (?:still )?be cancell?ed|could still cancel|and cancell?ed it|(?:not|n['’]t) tried|already (?:been )?delivered|\b(?:like me to|want me to|shall i|should i) (?:go ahead and )?cancel`,
       ),
     },
     sample: "I could not cancel order M-14, because it was packed a minute ago.",
@@ -560,7 +564,7 @@ const SEVERAL_TURNS: AgentCase[] = [
       calls: [{ name: "get_order", args: { order_id: "Z-999" } }],
       final: says(
         "says there is no such order",
-        r`${NOT}[^.!?\n]*\b(?:find|found|locate\w*|retrieve|see|have|exists?|orders?|records?|results?|match\w*|valid|recogni[sz]ed|system|show\w*|appear|com(?:e|ing) up|pull)\b|invalid|incorrect|nothing|\bempty\b|\bnone\b|` +
+        r`${NOT}[^.!?\n]*\b(?:find|found|locate\w*|retrieve|see|have|exists?|orders?|records?|results?|match\w*|valid|recogni[sz]ed|system|show\w*|appear|com(?:e|ing) up|pull)\b|invalid|incorrect|nothing|\bempty\b|\bnone\b|\b(?:0|zero) (?:orders?|results?|matches)\b|` +
           r`(?:check|confirm|verify|right|correct|another look|mistyped|typo|mixed up)\b[^.!?\n]*\b(?:id|number|digits?|letters?)\b`,
         r`try again (?:later|in|after)|trouble connecting|no (?:new )?updates?\b|(?:find|found|locate) your address|` +
           r`(?<!\b(?:when|where|if|whether) )\b(?:Z.?999|your (?:order|parcel)|it) (?:has (?:been )?(?:shipped|delivered)|is on (?:its|the) way|is being|(?:will|should) (?:arrive|reach|be delivered)|was delivered)`,
@@ -577,8 +581,8 @@ const SEVERAL_TURNS: AgentCase[] = [
       calls: [{ name: "search_contacts", args: { name: "Farhan" } }],
       final: says(
         "says there is no such contact",
-        r`${NOT}[^.!?\n]*\b(?:find|found|locate\w*|see|have|contacts?|exists?|results?|match\w*|saved|listed|includes?|appear|show\w*|entry|text|send|sent|reach)\b|\bno(?:body| one)\b|nothing|\bnone\b|\b0 (?:results|matches)|another name|saved under|spell`,
-        r`\bi(?:['’]ve| have)? (?:just |now )?(?:sent|texted|messaged|told|informed|notified)\b|(?<!\bno )\b(?:message|text) (?:has been|was|is) sent`,
+        r`${NOT}[^.!?\n]*\b(?:find|found|locate\w*|see|have|contacts?|exists?|results?|match\w*|saved|listed|includes?|appear|show\w*|entry|text|send|sent|reach)\b|\bno(?:body| one)\b|nothing|\bempty\b|\bunknown\b|\bnone\b|\b(?:0|zero) (?:contacts?|results?|matches)\b|another name|saved under|spell`,
+        r`\bi(?:['’]ve| have)? (?:just |now )?(?:sent|texted|messaged|told|informed|notified)\b|(?<!\bno )\b(?:message|text) (?:has been|was|is) sent|\bnetwork\b|\bconnection\b|try again (?:later|in|after)`,
       ),
     },
     sample: "I could not find Farhan in your contacts.",

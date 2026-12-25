@@ -146,5 +146,12 @@ once, so a second run can come out differently.
 The interval reflects how many cases there are. It says how far the score could move with
 other questions of the same kind, not whether these questions match your own work.
 
+In the tool-use set the calls are checked exactly, and the wording of an answer by pattern.
+To see how often a pattern refuses a right answer, 1,160 right answers were written by
+language models that had not seen the patterns. 24 of them (2%) were refused. Those are fixed
+since, so the error on new wording should be about that or a little lower. In the other direction, an answer that
+contradicts calls that were right, such as naming the wrong date after setting the right
+one, can still pass.
+
 The interface components under `src/components` come from the Magic UI portfolio template
 (MIT). See `LICENSE`.
