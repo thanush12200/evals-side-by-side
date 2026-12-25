@@ -6,13 +6,11 @@ export interface Clock {
   sleep(ms: number, signal: AbortSignal): Promise<void>;
 }
 
-/** Raised instead of making a call once a service has no allowance left for the day. */
+/** Raised to give up on a call that would have to wait too long. */
 export class Closed extends Error {}
 
-/** Spaces out the calls to one allowance, and remembers when it is used up for the day. */
+/** Spaces out the calls to one allowance. */
 export class Gate {
-  /** Why no more calls will be made today. */
-  closed?: string;
   /** Time spent waiting, so that it can be left out of how long the answers took. */
   waitedMs = 0;
   private nextAt = -Infinity;
@@ -24,7 +22,6 @@ export class Gate {
 
   /** Wait for the next turn. */
   async pass(signal: AbortSignal): Promise<void> {
-    if (this.closed) throw new Closed(this.closed);
     const now = this.clock.now();
     const turn = Math.max(now, this.nextAt);
     this.nextAt = turn + 60_000 / this.perMinute;

@@ -20,7 +20,7 @@ const clock = {
 };
 
 /** A model with a level of skill for each round, that stops after a number of calls as if its day were over. */
-function scripted(levels: string[], { calls = Infinity, answersAs }: { calls?: number; answersAs?: string } = {}): Provider {
+function scripted(levels: string[], { calls = Infinity, answersAs = () => undefined }: { calls?: number; answersAs?: (call: number) => string | undefined } = {}): Provider {
   const asked = new Map<string, number>();
   let made = 0;
   return {
@@ -30,12 +30,13 @@ function scripted(levels: string[], { calls = Infinity, answersAs }: { calls?: n
     needsKey: true,
     async *chat(req, key, signal) {
       if (++made > calls) throw new ProviderError("over", 429, undefined, true);
+      const model = answersAs(made) ?? req.model;
       const question = req.messages.find((m) => m.role === "user")!.content;
       const firstTurn = !req.messages.some((m) => m.role === "assistant");
       if (firstTurn) asked.set(question, (asked.get(question) ?? 0) + 1);
       clock.ms += 400;
       for await (const event of demo.chat({ ...req, model: levels[(asked.get(question)! - 1) % levels.length] }, key, signal)) {
-        yield event.type === "done" ? { ...event, model: answersAs ?? req.model } : event;
+        yield event.type === "done" ? { ...event, model } : event;
       }
       clock.ms += 300;
     },
@@ -47,8 +48,8 @@ const allowance = (label: string, provider: Provider): Allowance => ({ secret: "
 rmSync(dir, { recursive: true, force: true });
 const options = { env: { KEY: "made-up" }, dir, suites: BUILTIN_SUITES, clock };
 const steady = scripted(["demo-careful"]);
-const shaky = scripted(["demo-careful", "demo-careful", "demo-hasty"]);
-const guesser = scripted(["demo-guesser"], { answersAs: "other-lab/guesser-2" });
+const shaky = scripted(["demo-careful", "demo-careful", "demo-hasty"], { answersAs: (call) => (call === 1 ? "other-lab/spare" : undefined) });
+const guesser = scripted(["demo-guesser"], { answersAs: () => "other-lab/guesser-2" });
 await runRecorder({ ...options, allowances: [allowance("Steady", steady), allowance("Shaky", shaky)], source: "https://example.test/runs/1" });
 clock.ms += 3 * DAY;
 const { report } = await runRecorder({

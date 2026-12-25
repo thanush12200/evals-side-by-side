@@ -33,7 +33,9 @@ jobs:
       - run: npm run record:build
       # Only this step sees the keys, and it runs nothing but this repository's own code.
       - name: Record
-        run: node .record/record.mjs
+        # "exec" lets a cancelled job stop the recorder itself. Without it only the shell stops, and the recorder goes on
+        # writing answers while the next step is saving them.
+        run: exec node .record/record.mjs
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

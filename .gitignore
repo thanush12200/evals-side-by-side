@@ -42,6 +42,9 @@ next-env.d.ts
 # built scripts
 /.record/
 
+# a recording that is still being written
+/public/runs/*.tmp
+
 # playwright
 /test-results/
 /playwright-report/

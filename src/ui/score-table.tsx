@@ -47,9 +47,11 @@ export function ScoreTable({ rows, rounds }: Props) {
                   <th scope="row" className="px-4 py-3 text-left font-medium">
                     <span className="whitespace-nowrap">{s.label}</span>
                     {s.via && <div className="text-xs font-normal text-muted-foreground">on {s.via}</div>}
-                    {s.answeredBy && s.answeredBy.length > 0 && (
-                      <div className="text-xs font-normal wrap-anywhere text-muted-foreground">answered by {s.answeredBy.join(", ")}</div>
-                    )}
+                    {s.answeredBy?.map(({ name, answers, of }) => (
+                      <div key={name} className="text-xs font-normal wrap-anywhere text-muted-foreground">
+                        {answers === of ? "answered by" : `${answers} of ${of} answers by`} {name}
+                      </div>
+                    ))}
                   </th>
                   <td className="px-4 py-3 tabular-nums">
                     <span className="font-semibold">{pct(s.rate)}</span>{" "}

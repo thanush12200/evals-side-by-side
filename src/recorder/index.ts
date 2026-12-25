@@ -6,7 +6,7 @@ import { left, type Answer, type RecordedModel, type Recording } from "./recordi
 
 export type { Clock } from "./gate";
 
-/** Models that draw on one allowance. They take turns, and stop together when it is used up. */
+/** Models that draw on one allowance. They take turns. */
 export interface Group {
   perMinute: number;
   targets: Target[];
@@ -112,14 +112,13 @@ async function recordModel(target: Target, gate: Gate, opts: Options): Promise<R
   const outOfTime = () => stop("ran out of time");
   if (opts.signal?.aborted) outOfTime();
   opts.signal?.addEventListener("abort", outOfTime, { once: true });
-  if (gate.closed) stop(gate.closed);
 
   let lastError: ProviderError | undefined;
   const provider = behind(gate, target.provider, (err) => {
     lastError = err instanceof ProviderError ? err : undefined;
     if (lastError?.daily) {
-      gate.closed = "reached the day's limit";
-      stop(gate.closed);
+      // The limit can be this model's own, so the next one still gets to ask once.
+      stop("reached the day's limit");
     } else if (lastError?.status !== undefined && HOPELESS.has(lastError.status)) {
       stop(`the service answered ${lastError.status}`);
     }
@@ -138,7 +137,6 @@ async function recordModel(target: Target, gate: Gate, opts: Options): Promise<R
       now: () => clock.now() - gate.waitedMs,
       sleep: async (ms, signal) => {
         if (ms > LONGEST_WAIT_MS) {
-          // The limit can be this model's own, so the gate stays open for the others.
           const why = `was asked to wait ${Math.round(ms / 60_000)} minutes`;
           stop(why);
           throw new Closed(why);

@@ -29,6 +29,7 @@ test("a model that is right only sometimes scores below its average", async ({ p
 test("when another model answered than the one asked for, its name is shown", async ({ page }) => {
   await page.goto("/");
   await expect(recorded(page).getByTestId("row-test/guesser")).toContainText("answered by other-lab/guesser-2");
+  await expect(recorded(page).getByTestId("row-test/shaky")).toContainText("1 of 120 answers by other-lab/spare");
   await expect(recorded(page).getByTestId("row-test/steady")).not.toContainText("answered by");
 });
 

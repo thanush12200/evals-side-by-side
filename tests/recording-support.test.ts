@@ -64,6 +64,21 @@ describe("the model that answered", () => {
     });
     expect(result.t.c.answeredBy).toBe("acme/big-2026-12");
   });
+  it.each([
+    ["first", ["other-lab/spare", "m"]],
+    ["last", ["m", "other-lab/spare"]],
+  ])("is kept when it was another one than asked for on the %s turn only", async (_when, names) => {
+    let turn = 0;
+    const p = provider(async function* () {
+      const model = names[turn++];
+      if (turn === 1) yield { type: "tool_call", call: { id: "1", name: "get_weather", args: { city: "Hospet" } } };
+      else yield { type: "text", text: "Sunny" };
+      yield { type: "done", stop: turn === 1 ? "tool_use" : "end", model };
+    });
+    const twoTurns: Suite = { ...weather, cases: [{ kind: "agent", id: "c", input: "go", mocks: [], expect: { calls: [{ name: "get_weather" }] }, sample: "" }] };
+    const result = await runSuite({ suite: twoTurns, targets: [target(p)], sleep: noWait });
+    expect(result.t.c).toMatchObject({ steps: 2, answeredBy: "other-lab/spare" });
+  });
 });
 
 describe("a rate limit", () => {
@@ -71,8 +86,9 @@ describe("a rate limit", () => {
     const daily = await httpError(new Response('{"error":{"message":"Rate limit reached on requests per day (RPD): Limit 100"}}', { status: 429 }), "X");
     const google = await httpError(new Response('[{"error":{"details":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}]', { status: 429 }), "X");
     const router = await httpError(new Response('{"error":{"message":"Rate limit exceeded: free-models-per-day"}}', { status: 429 }), "X");
+    const oneModel = await httpError(new Response('{"error":{"message":"Rate limit exceeded: limit_rpd/z-ai/glm-5.3/0b1c. High demand for z-ai/glm-5.3:free on OpenRouter"}}', { status: 429 }), "X");
     const minute = await httpError(new Response('{"error":{"message":"tokens per minute (TPM): Limit 8000"}}', { status: 429 }), "X");
-    expect([daily.daily, google.daily, router.daily, minute.daily]).toEqual([true, true, true, false]);
+    expect([daily.daily, google.daily, router.daily, oneModel.daily, minute.daily]).toEqual([true, true, true, true, false]);
     expect(daily.message).toContain("Daily limit reached.");
   });
   it("gives the wait from the body when there is no header for it", async () => {
@@ -146,6 +162,13 @@ describe("a tool call the service itself could not read", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { message: "Failed to call a function.", failed_generation: "<function=get_weather" } }, { status: 400 })));
     const result = await runSuite({ suite: weather, targets: [target(p)], sleep: noWait });
     expect(result.t.c.score?.detail).toBe("Wrote a tool call that could not be read: Failed to call a function.");
+  });
+  it("keeps none of the service's own text as the model's when it does not say what the model wrote", async () => {
+    const vague = { error: { message: "x", failed_generation: { reason: "Bad call in org_01hx7abc99", tool_call_id: "c1" } } };
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(vague, { status: 400 })));
+    const result = await runSuite({ suite: weather, targets: [target(p)], sleep: noWait });
+    expect(result.t.c.toolCalls).toEqual([{ id: "c1", name: "", args: { __invalid_json: "" }, unreadable: "Bad call in org_01hx7abc99" }]);
+    expect(result.t.c.score?.pass).toBe(false);
   });
   it("ends a case of several turns, because the case can no longer pass", async () => {
     const fetchMock = vi.fn(async () => Response.json(failed, { status: 400 }));

@@ -184,7 +184,8 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
               sawUsage = true;
             } else if (ev.type === "done") {
               cell.stop = ev.stop;
-              if (ev.model) cell.answeredBy = ev.model;
+              // Of several turns, one answered by another model is the one worth knowing about.
+              if (ev.model && (cell.answeredBy === undefined || cell.answeredBy === target.model)) cell.answeredBy = ev.model;
             }
           }
           break;

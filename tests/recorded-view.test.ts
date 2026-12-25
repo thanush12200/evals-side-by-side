@@ -41,10 +41,17 @@ describe("what the page shows of a recording", () => {
   });
   it("names the model that answered only when it is not the one that was asked", () => {
     // The scripted models all say they are "<name>-build-7".
-    expect(viewOf(rec).rows.map((r) => r.answeredBy)).toEqual([["shaky-build-7"], ["steady-build-7"]]);
+    const other = (name: string) => [{ name, answers: 6, of: 6 }];
+    expect(viewOf(rec).rows.map((r) => r.answeredBy)).toEqual([other("shaky-build-7"), other("steady-build-7")]);
     const same = structuredClone(rec);
     for (const round of same.models[1].rounds) for (const a of Object.values(round)) a.answeredBy = "steady";
-    expect(viewOf(same).rows.map((r) => r.answeredBy)).toEqual([["shaky-build-7"], []]);
+    expect(viewOf(same).rows.map((r) => r.answeredBy)).toEqual([other("shaky-build-7"), []]);
+  });
+  it("says how many of the answers came from another model, and leaves out those that name none", () => {
+    const mixed = structuredClone(rec);
+    const answers = mixed.models[1].rounds.flatMap((r) => Object.values(r));
+    answers.forEach((a, i) => (a.answeredBy = [undefined, "other-lab/spare", "steady"][Math.min(i, 2)]));
+    expect(viewOf(mixed).rows[1].answeredBy).toEqual([{ name: "other-lab/spare", answers: 1, of: 5 }]);
   });
   it("forgets an old run once all its answers were replaced", async () => {
     const steady = model("steady", right);
@@ -130,6 +137,22 @@ describe("verdicts", () => {
     expect(forward).toEqual({ text: "No clear difference from the top", tone: "tie" });
     // On its own at the top, "a" is clearly better.
     expect(verdicts([a, c]).get("c")?.tone).toBe("behind");
+  });
+  it("does not let a model that finished only a few cases stand in for the top", () => {
+    const only = (r: TargetSummary, n: number): TargetSummary => ({ ...r, scored: n, passes: n, rate: 1, errors: 40 - n, byCase: Object.fromEntries(Object.entries(r.byCase).slice(0, n)) });
+    const [limited, perfect, weak] = [only(row("limited", 40), 3), row("perfect", 40), row("weak", 10)];
+    for (const rows of [[limited, perfect, weak], [perfect, limited, weak], [weak, limited, perfect]]) {
+      const v = verdicts(rows);
+      expect([v.get("limited")?.tone, v.get("perfect")?.tone, v.get("weak")?.tone]).toEqual(["best", "best", "behind"]);
+    }
+  });
+  it("never calls a model behind that did better on the cases both finished", () => {
+    // "a" failed to run on 10 cases. On the 30 they share, only "b" was right on 7, and only "a" on none.
+    const shared = Array.from({ length: 30 }, (_, i) => `c${i}`);
+    const a = { ...row("a", 0), scored: 30, passes: 23, rate: 23 / 30, errors: 10, byCase: Object.fromEntries(shared.map((id, i) => [id, i < 23])) };
+    const b = row("b", 30);
+    expect(verdicts([a, b]).get("b")?.tone).toBe("tie");
+    expect(headline([a, b])).toBe("2 models are too close to call on 40 cases.");
   });
   it("says when one model is clearly ahead, and nothing about a single model", () => {
     expect(headline([row("a", 40), row("b", 20)])).toBe("One model is clearly ahead on this test set.");

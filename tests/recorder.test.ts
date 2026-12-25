@@ -124,19 +124,30 @@ describe("limits", () => {
     expect(gate.waitedMs).toBe(10_000);
   });
   it("stop a service for the day without touching the others", async () => {
-    const out = model("out", (_q, time) => (time > 1 ? new ProviderError("x", 429, undefined, true) : "one"));
-    const next = model("next", right);
+    const over = () => new ProviderError("x", 429, undefined, true);
+    const out = model("out", (_q, time) => (time > 1 ? over() : "one"));
+    const next = model("next", over);
     const other = model("other", right);
     const rec = await start([out, next, other]);
     const report = await record({ recordings: [rec], groups: [group(out, next), group(other)], clock: fakeClock() });
     expect(out.asked).toHaveLength(3);
-    // The second model shares the same allowance, so there is no point in asking it.
-    expect(next.asked).toEqual([]);
+    // The second model shares the same allowance and finds that out with one call.
+    expect(next.asked).toHaveLength(1);
     expect(isFinished(rec, rec.models[2])).toBe(true);
     expect(report.map((r) => [r.model, r.added, r.stopped])).toEqual([
       ["OUT", 2, "reached the day's limit"],
       ["NEXT", 0, "reached the day's limit"],
       ["OTHER", 6, undefined],
+    ]);
+  });
+  it("of one model for the day leave the others that share its allowance alone", async () => {
+    const popular = model("popular", () => new ProviderError("x", 429, undefined, true));
+    const next = model("next", right);
+    const rec = await start([popular, next]);
+    const report = await record({ recordings: [rec], groups: [group(popular, next)], clock: fakeClock() });
+    expect(report.map((r) => [r.model, r.added, r.stopped])).toEqual([
+      ["POPULAR", 0, "reached the day's limit"],
+      ["NEXT", 6, undefined],
     ]);
   });
   it("treat a request to wait for a long time as the end of the day", async () => {

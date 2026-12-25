@@ -103,8 +103,8 @@ export interface RecordedRow extends TargetSummary {
   average: number;
   via: string;
   model: string;
-  /** Names the service gave for the model that answered, other than the one it was asked for. */
-  answeredBy: string[];
+  /** Models the service named other than the one it was asked for, with how many answers came from each, of all that name one. */
+  answeredBy: Array<{ name: string; answers: number; of: number }>;
 }
 
 /** Every answer of a model, over all rounds. */
@@ -122,13 +122,14 @@ export function summariseRecording(recording: Recording): RecordedRow[] {
       const passes = Object.values(byCase).filter(Boolean).length;
       const [low, high] = wilson(passes, cases.length);
       const answers = answersOf(m);
+      const named = answers.flatMap((a) => a.answeredBy ?? []);
       const times = (key: "firstTokenMs" | "totalMs") => median(answers.map((a) => a[key]).filter((x): x is number => x !== undefined));
       return {
         targetId: m.id,
         label: m.label,
         via: m.via,
         model: m.model,
-        answeredBy: [...new Set(answers.flatMap((a) => a.answeredBy ?? []))].filter((name) => name !== m.model),
+        answeredBy: [...new Set(named)].filter((name) => name !== m.model).map((name) => ({ name, answers: named.filter((n) => n === name).length, of: named.length })),
         scored: cases.length,
         passes,
         rate: passes / cases.length,

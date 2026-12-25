@@ -39,9 +39,9 @@ export class ProviderError extends Error {
   }
 }
 
-/** True for text about a limit that counts by the day. */
+/** True for text about a limit that counts by the day. OpenRouter calls its limit for one model "limit_rpd". */
 export function isDailyLimit(text: string): boolean {
-  return /per[\s_-]?day/i.test(text);
+  return /per[\s_-]?day|limit_rpd/i.test(text);
 }
 
 function reasonIn(body: string): string | undefined {
