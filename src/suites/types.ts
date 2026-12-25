@@ -71,6 +71,12 @@ export interface AgentCase {
   note?: string;
 }
 
+/** An item of a basket and how many of it. */
+export interface Line {
+  item_id: string;
+  quantity: number;
+}
+
 export type Case = TextCase | ToolCase | AgentCase;
 
 export interface Suite {
