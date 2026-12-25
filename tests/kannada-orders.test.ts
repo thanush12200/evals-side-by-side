@@ -38,6 +38,17 @@ describe("the twenty orders", () => {
     for (const o of ORDERS.filter((o) => o.reply)) for (const text of lost) expect(scoreText(text, o.reply!).pass, `${o.id}: ${text}`).toBe(false);
   });
 
+  it("are quick with the reply of a model that repeats itself until it is cut off", () => {
+    for (const again of ["brand size ", "cake ", "added ", "don't ", "ಅದು ", "ನಲ", "ಸಿಗ", "labhya"]) {
+      const text = again.repeat(8000 / again.length);
+      for (const o of ORDERS.filter((o) => o.reply)) {
+        const began = performance.now();
+        scoreText(text, o.reply!);
+        expect(performance.now() - began, `${o.id}: ${again}`).toBeLessThan(100);
+      }
+    }
+  });
+
   it.each([
     ["which-oil", "Which oil would you like?"],
     ["which-oil", "Sunflower (₹142), groundnut (₹189) or coconut (₹136)?"],
