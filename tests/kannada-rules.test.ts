@@ -135,6 +135,7 @@ const TYPED: Row[] = [
   [1, "shenga ardha kg, kothmiri soppu eradu kattu", { groundnut_500g: 1, coriander_leaves_1bunch: 2 }],
   [1, "togri bele 1kg, uddin bele arda kg, uppu 2", { toor_dal_1kg: 1, urad_dal_500g: 1, salt_1kg: 2 }],
   [1, "tuppa haki, sorry, benne kooda haki", { ghee_500ml: 1, butter_100g: 1 }],
+  [1, "paneer piece ardha kodi", { paneer_200g: 1 }],
   [1, "yarad packet uppu, yaradu kattu karibevu", { salt_1kg: 2, curry_leaves_1bunch: 2 }],
   [1, "kharada pudi 2, jalakada sabun 3", { chilli_powder_200g: 2, bathing_soap_100g: 3 }],
   [2, "thuppa kodri", { ghee_500ml: 1 }],

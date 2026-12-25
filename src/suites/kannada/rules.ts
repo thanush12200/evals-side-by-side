@@ -273,7 +273,7 @@ function choose(items: Packet[], { count = 1, packed, of, unit, pick }: Amount):
   // The biggest size that gives the amount exactly needs the fewest packets.
   const item = fits.findLast((i) => pick === "big" || (of && of % i.of === 0)) ?? fits[0];
   if (unit === "g" && item.unit !== unit) return `${item.name} comes in packets of ${item.size}, how many would you like?`;
-  if (of) return [item, item.unit === unit ? Math.ceil(count) * Math.ceil(of / item.of) : count * of];
+  if (of) return [item, item.unit === unit ? Math.ceil(count) * Math.ceil(of / item.of) : Math.ceil(count * of)];
   // Eggs and fruit are counted one by one. Matches and incense are not, although they come in pieces as well.
   return [item, Math.ceil(!packed && /^(eggs|banana|lemon)/.test(item.id) ? count / item.of : count)];
 }
