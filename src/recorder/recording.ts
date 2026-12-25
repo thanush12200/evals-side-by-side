@@ -13,7 +13,7 @@ export interface Answer extends Pick<Cell, "answeredBy" | "output" | "toolCalls"
   source?: string;
   pass: boolean;
   detail: string;
-  /** For an order: the basket changed in a way the customer did not ask for. */
+  /** For an order: an item changed that should have stayed as it was. */
   unasked?: boolean;
 }
 

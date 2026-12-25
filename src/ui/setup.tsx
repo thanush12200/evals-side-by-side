@@ -142,7 +142,7 @@ export function Setup({ suite, onSuite, targets, onTargets, shared, disabled }: 
         <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Test set"
-            className={field}
+            className={`${field} max-w-64`}
             disabled={disabled}
             value={builtin ? suite.id : "custom"}
             onChange={(e) => {

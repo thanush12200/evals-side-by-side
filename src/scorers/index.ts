@@ -4,7 +4,7 @@ export interface Score {
   pass: boolean;
   /** Short reason a person can read in the drill-down. */
   detail: string;
-  /** For an order: the basket changed in a way the customer did not ask for. */
+  /** For an order: an item changed that should have stayed as it was. */
   unasked?: boolean;
 }
 

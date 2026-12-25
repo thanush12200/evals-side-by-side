@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
+import { sideways } from "./sideways";
 
 const ALLOWED_HOSTS = new Set(["localhost:4173", "openrouter.ai"]);
 // A made-up value for this test. It is not a real key.
@@ -69,11 +70,12 @@ test("a test set of orders shows the basket before the message, and the one that
   const takeOut = { kind: "order", id: "take-out", input: "Take out the bread", basket: [line("milk", 2), line("bread", 1)], expect: { basket: [line("milk", 2)] } };
   await page.goto("/");
   await page.getByRole("button", { name: "Use my own" }).click();
-  await page.getByLabel("Paste your test set").fill(JSON.stringify({ name: "Orders", cases: [takeOut] }));
+  await page.getByLabel("Paste your test set").fill(JSON.stringify({ name: "Kannada orders: Kannada in English letters", cases: [takeOut] }));
   await page.getByRole("button", { name: "Use this test set" }).click();
   await page.getByRole("button", { name: "See the cases" }).click();
   await expect(page.getByText("Basket now: 2 x milk, 1 x bread")).toBeVisible();
   await expect(page.getByText("Expected: a basket of 2 x milk")).toBeVisible();
+  expect(await sideways(page), "a long name must not widen the page").toBeLessThanOrEqual(1);
 
   await page.getByRole("button", { name: /^Run 1 case on 3 models$/ }).click();
   await expect(page.getByRole("button", { name: "Download JSON" })).toBeVisible({ timeout: 40_000 });
@@ -96,8 +98,7 @@ test("a finished run is kept and can be opened again after a reload", async ({ p
 
 test("the page fits a phone screen without sideways scrolling", async ({ page }) => {
   await runDemo(page);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+  expect(await sideways(page)).toBeLessThanOrEqual(1);
 });
 
 test("a run with a key asks before spending, and the key goes only to the provider", async ({ page }) => {

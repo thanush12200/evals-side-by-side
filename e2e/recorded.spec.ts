@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { sideways } from "./sideways";
 
 // The site built with the made-up recordings from make-runs.ts.
 test.use({ baseURL: "http://localhost:4174" });
@@ -92,8 +93,7 @@ test("the page fits a phone screen with the answers open", async ({ page }) => {
   await page.goto("/");
   await recorded(page).getByRole("button", { name: "See every answer" }).click();
   await expect(recorded(page).locator('[data-testid^="case-"]')).toHaveCount(40);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+  expect(await sideways(page)).toBeLessThanOrEqual(1);
 
   // Long tool names break inside their own column instead of running into the next one.
   const row = recorded(page).getByTestId("case-cancel-one-of-two");

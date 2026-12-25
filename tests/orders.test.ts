@@ -1,6 +1,6 @@
 // Cases in which a message changes a basket.
 import { beforeAll, describe, expect, it } from "vitest";
-import type { ChatRequest, Provider, StreamEvent, ToolCall } from "@/core/types";
+import type { ChatRequest, Provider, StreamEvent, ToolCall, ToolDef } from "@/core/types";
 import { demo, setDemoDelay, teachDemo } from "@/providers/demo";
 import { startRecording } from "@/recorder/recording";
 import { runSuite, scoreCell, type Cell, type Target } from "@/runner";
@@ -9,7 +9,7 @@ import { describeCall, describeExpectation, describeStart } from "@/suites/descr
 import { SET_BASKET } from "@/suites/orders";
 import { parseSuiteJson, SuiteError } from "@/suites/parse";
 import type { Line, OrderCase, Suite } from "@/suites/types";
-import { toCsv } from "@/ui/record";
+import { estimateCost, toCsv } from "@/ui/record";
 
 beforeAll(() => setDemoDelay(0));
 
@@ -30,7 +30,10 @@ const which = order("which", "Send oil", {}, {}, "two oils");
 const noCake = order("no-cake", "Two milk and a cake", {}, { milk: 2 }, "no cake");
 const suite: Suite = { id: "o", name: "Orders", description: "", system: "You take orders.", tools: [SET_BASKET], cases: [takeOut, more, which, noCake] };
 
-const score = (calls: ToolCall[], c: OrderCase) => scoreBasket(calls, c, suite.tools!);
+const getPrice: ToolDef = { name: "get_price", description: "", parameters: { type: "object", properties: { item_id: { type: "string" } }, required: ["item_id"] } };
+const askPrice: ToolCall = { id: "p", name: "get_price", args: { item_id: "bread" } };
+
+const score = (calls: ToolCall[], c: OrderCase) => scoreBasket(calls, c, [getPrice, ...suite.tools!]);
 
 describe("scoreBasket", () => {
   it("passes a basket that ends up right, however it was written down", () => {
@@ -44,6 +47,11 @@ describe("scoreBasket", () => {
   it("looks at the last call, because each one replaces the basket", () => {
     expect(score([set({}), set({ milk: 2 })], takeOut).pass).toBe(true);
     expect(score([set({ milk: 2 }), set({})], takeOut).pass).toBe(false);
+  });
+
+  it("goes by the basket when the test set has other tools too", () => {
+    expect(score([set({ milk: 2 }), askPrice], takeOut).pass).toBe(true);
+    expect(score([askPrice], takeOut).detail).toBe("Did not change the basket: bread should not be there");
   });
 
   it("takes no call to mean that the basket stays as it was", () => {
@@ -65,6 +73,11 @@ describe("scoreBasket", () => {
     const s = score([set(after)], c);
     expect(s.pass).toBe(false);
     expect(s.unasked).toBe(unasked);
+  });
+
+  it("still says so when the answer was cut off", () => {
+    const cell = { output: "", toolCalls: [set({ milk: 3, sugar: 1, tea: 1 })], cutOff: true };
+    expect(scoreCell(suite, more, cell)).toEqual({ pass: false, detail: "Cut off at the token limit before a passing answer", unasked: true });
   });
 
   it("fails a call that cannot be used, with the reason", () => {
@@ -125,6 +138,15 @@ describe("running an order", () => {
     ]);
   });
 
+  it("says that the basket is set only to a model that set it", async () => {
+    const p = playing([askPrice, set({ milk: 2 })], ["No cake: no cake."]);
+    await p.run(noCake);
+    expect(p.sent[1].messages.slice(3)).toEqual([
+      { role: "tool", content: '{"error":"No result is available for this tool with these arguments."}', toolCallId: "p" },
+      { role: "tool", content: "The basket is set.", toolCallId: "c" },
+    ]);
+  });
+
   it("counts what was said in either turn, since the customer reads both", async () => {
     const early = await playing(["We have no cake.", set({ milk: 2 })], ["Anything else?"]).run(noCake);
     expect(early).toMatchObject({ output: "We have no cake.\n\nAnything else?", score: { pass: true } });
@@ -181,6 +203,11 @@ describe("reading an order from JSON", () => {
     expect(s.cases[0]).toMatchObject({ kind: "order", basket: lines({ milk: 1 }), expect: { basket: lines({ milk: 2 }), final: { type: "contains", value: "ok" } } });
     expect(read({ expect: { basket: [] } }).cases[0]).toMatchObject({ expect: { basket: [] } });
   });
+  it("does not quietly replace a tool with the same name", () => {
+    const own = (tool: object) => () => parseSuiteJson(JSON.stringify({ tools: [tool], cases: [{ kind: "order", input: "x", expect: { basket: [] } }] }));
+    expect(own({ ...SET_BASKET, description: "Mine" })).toThrow(new SuiteError('The tool "set_basket" comes with order cases. Leave it out of "tools".'));
+    expect(own(SET_BASKET)().tools).toEqual([SET_BASKET]);
+  });
   it.each([
     [{}, 'Case 1: "expect" is missing.'],
     [{ expect: {} }, 'Case 1: "expect.basket" must be a list. Use an empty list for an empty basket.'],
@@ -189,6 +216,14 @@ describe("reading an order from JSON", () => {
     [{ expect: { basket: [] }, basket: "milk" }, 'Case 1: "basket" must be a list. Use an empty list for an empty basket.'],
   ])("explains what is wrong with %j", (c, message) => {
     expect(() => read(c)).toThrow(new SuiteError(message));
+  });
+});
+
+describe("the warning before spending", () => {
+  const paid: Target = { id: "t", provider: { ...demo, needsKey: true }, model: "m", label: "t" };
+  it("counts one call for each case, and says when a case can take more", () => {
+    expect(estimateCost({ ...suite, cases: [takeOut, more] }, [paid, paid])).toMatchObject({ calls: 4, atLeast: false });
+    expect(estimateCost({ ...suite, cases: [takeOut, noCake] }, [paid])).toMatchObject({ calls: 2, atLeast: true });
   });
 });
 

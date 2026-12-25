@@ -118,8 +118,12 @@ export function parseSuiteJson(text: string): Suite {
   if (!Array.isArray(o.cases) || o.cases.length === 0) throw new SuiteError('The test set needs a non-empty "cases" list.');
   const kinds = new Set(o.cases.map((c) => (c as { kind?: string } | null)?.kind));
   if ((kinds.has("tool") || kinds.has("agent")) && o.tools === undefined) throw new SuiteError('A test set with tool or agent cases needs a "tools" list.');
-  const given = o.tools === undefined ? undefined : asTools(o.tools);
-  const tools = kinds.has("order") ? [...(given ?? []).filter((t) => t.name !== SET_BASKET.name), SET_BASKET] : given;
+  let tools = o.tools === undefined ? undefined : asTools(o.tools);
+  if (kinds.has("order")) {
+    const others = (tools ?? []).filter((t) => JSON.stringify(t) !== JSON.stringify(SET_BASKET));
+    if (others.some((t) => t.name === SET_BASKET.name)) throw new SuiteError('The tool "set_basket" comes with order cases. Leave it out of "tools".');
+    tools = [...others, SET_BASKET];
+  }
   const seen = new Set<string>();
   const cases: Case[] = o.cases.map((rc, i) => {
     const where = `Case ${i + 1}`;

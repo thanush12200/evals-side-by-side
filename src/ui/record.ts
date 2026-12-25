@@ -1,6 +1,6 @@
 import { sha256 } from "@/core/hash";
 import type { Settings } from "@/core/types";
-import type { Cell, RunResult, Target } from "@/runner";
+import { turnsFor, type Cell, type RunResult, type Target } from "@/runner";
 import type { TargetSummary } from "@/runner/summary";
 import { askedOf } from "@/suites/orders";
 import type { Suite } from "@/suites/types";
@@ -120,7 +120,7 @@ export function download(name: string, text: string, type: string): void {
 }
 
 /** A rough lower bound on what a run will cost, for the check before spending. */
-export function estimateCost(suite: Suite, targets: Target[]): { calls: number; usd: number | undefined; unknownPrice: string[] } {
+export function estimateCost(suite: Suite, targets: Target[]): { calls: number; atLeast: boolean; usd: number | undefined; unknownPrice: string[] } {
   const paid = targets.filter((t) => t.provider.needsKey);
   const inputTokens = suite.cases.reduce((n, c) => n + Math.ceil(((suite.system?.length ?? 0) + askedOf(c).length) / 4) + 8, 0);
   // Short answers are assumed. Models that reason before answering use many more output tokens.
@@ -131,5 +131,7 @@ export function estimateCost(suite: Suite, targets: Target[]): { calls: number; 
     if (!t.price) unknownPrice.push(t.label);
     else usd += (inputTokens * t.price.input + outputTokens * t.price.output) / 1_000_000;
   }
-  return { calls: paid.length * suite.cases.length, usd: paid.length === unknownPrice.length ? undefined : usd, unknownPrice };
+  // A case with several turns takes a call for each.
+  const atLeast = suite.cases.some((c) => turnsFor(c) > 1);
+  return { calls: paid.length * suite.cases.length, atLeast, usd: paid.length === unknownPrice.length ? undefined : usd, unknownPrice };
 }

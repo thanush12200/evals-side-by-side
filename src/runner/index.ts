@@ -3,8 +3,8 @@ import { ProviderError } from "@/providers/sse";
 import { matchesPartial, scoreText, type Score } from "@/scorers";
 import { scoreBasket } from "@/scorers/basket";
 import { brokenCall, scoreCalls } from "@/scorers/tools";
-import { askedOf, BASKET_SET } from "@/suites/orders";
-import type { AgentCase, Case, Suite } from "@/suites/types";
+import { askedOf, BASKET_SET, SET_BASKET } from "@/suites/orders";
+import type { AgentCase, Case, OrderCase, Suite } from "@/suites/types";
 
 /** One model being tested. */
 export interface Target {
@@ -110,8 +110,9 @@ export function turnsFor(c: Case): number {
 }
 
 /** The canned result for a tool call, or a message telling the model there is none. */
-function mockResult(c: AgentCase, name: string, args: unknown): string {
-  const hit = c.mocks.find((m) => m.name === name && matchesPartial(args, m.args ?? {}));
+function resultOf(c: AgentCase | OrderCase, call: ToolCall): string {
+  if (c.kind === "order" && call.name === SET_BASKET.name) return BASKET_SET;
+  const hit = c.kind === "agent" ? c.mocks.find((m) => m.name === call.name && matchesPartial(call.args, m.args ?? {})) : undefined;
   return hit ? hit.result : JSON.stringify({ error: "No result is available for this tool with these arguments." });
 }
 
@@ -142,7 +143,7 @@ export function scoreCell(suite: Suite, c: Case, cell: Pick<Cell, "output" | "to
     }
   }
   // A cut-off answer is kept as a fail, but with its real cause, so it is not mistaken for a wrong answer.
-  return !score.pass && cell.cutOff ? { pass: false, detail: "Cut off at the token limit before a passing answer" } : score;
+  return !score.pass && cell.cutOff ? { ...score, detail: "Cut off at the token limit before a passing answer" } : score;
 }
 
 async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, cell: Cell): Promise<void> {
@@ -227,7 +228,7 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
       // Hand the model its own calls and the mocked results, then let it continue.
       messages.push({ role: "assistant", content: cell.output, toolCalls: turnCalls });
       for (const call of turnCalls) {
-        messages.push({ role: "tool", content: c.kind === "agent" ? mockResult(c, call.name, call.args) : BASKET_SET, toolCallId: call.id });
+        messages.push({ role: "tool", content: resultOf(c, call), toolCallId: call.id });
       }
       opts.onCell?.({ ...cell });
     }

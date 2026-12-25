@@ -196,7 +196,8 @@ export function Bench({ recorded }: { recorded: RecordedView[] }) {
           {confirming && (
             <div role="alertdialog" aria-labelledby="confirm-title" className="grid gap-3 rounded-lg border border-amber-500/50 bg-amber-500/5 p-4">
               <h3 id="confirm-title" className="font-semibold">
-                This will make {estimate.calls} paid calls with your key
+                This will make {estimate.atLeast && "at least "}
+                {estimate.calls} paid calls with your key
               </h3>
               <p className="text-sm text-muted-foreground">
                 {estimate.usd !== undefined

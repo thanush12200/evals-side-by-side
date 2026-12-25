@@ -94,7 +94,8 @@ The case passes when the basket ends up exactly right.
 }
 ```
 
-The score also notes when something changed that the customer did not ask for. With `"final"` in
+The downloaded results also say when an item changed that should have stayed as it was, under
+`unasked`. With `"final"` in
 `expect` the reply is checked as well. Most models set a basket without a word, so they then get
 the result of the call and one more turn.
 
@@ -132,7 +133,7 @@ by hand or wait for the next day. A service without a key is skipped.
 | `src/runner` | Runs cases across models, summarises the result and compares the models |
 | `src/recorder` | Asks real models within their free allowances and keeps the answers |
 | `src/ui` | The page |
-| `scripts` | The command behind `npm run record` |
+| `scripts` | The commands behind `npm run record` and `npm run orders` |
 | `public/runs` | The recorded answers |
 
 ## Status

@@ -1,4 +1,5 @@
 import type { ToolCall, ToolDef } from "@/core/types";
+import { SET_BASKET } from "@/suites/orders";
 import type { Line, OrderCase } from "@/suites/types";
 import type { Score } from "./index";
 import { misuse } from "./tools";
@@ -13,7 +14,7 @@ export function scoreBasket(calls: ToolCall[], c: OrderCase, tools: ToolDef[]): 
   if (unusable) return { pass: false, detail: unusable };
 
   const before = c.basket ?? [];
-  const last = calls.at(-1);
+  const last = calls.findLast((call) => call.name === SET_BASKET.name);
   const after = last ? (last.args as { items: Line[] }).items : before;
   const [had, wants, got] = [before, c.expect.basket, after].map(count);
 
@@ -27,7 +28,7 @@ export function scoreBasket(calls: ToolCall[], c: OrderCase, tools: ToolDef[]): 
   return {
     pass: false,
     detail: `${last ? "The basket is wrong" : "Did not change the basket"}: ${differences.join("; ")}`,
-    // The right basket leaves this item alone, so nothing in the message was about it.
+    // The right basket leaves this item alone. The wrong size of the right thing counts as well.
     unasked: wrong.some((id) => wants(id) === had(id)) || undefined,
   };
 }
