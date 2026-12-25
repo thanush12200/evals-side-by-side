@@ -29,7 +29,7 @@ export function ordersIn(messages: Messages): Suite[] {
   if (!ORDERS.every((o) => messages[o.id])) return [];
   return WAYS.map((way) => ({
     id: `orders-${way.id}`,
-    name: `Kannada orders: ${way.name}`,
+    name: `Orders: ${way.name}`,
     description: `${ORDERS.length} messages to a made-up grocery shop, whose list has each name in English and in Kannada script. Each passes when the basket ends up exactly right, and when something has to be said, that too. The language of the reply is not checked.`,
     system: SYSTEM,
     tools: [SET_BASKET],

@@ -50,11 +50,11 @@ export const ORDERS: Order[] = [
   {
     id: "half-and-quarter",
     title: "Half and quarter kilos",
-    ask: "Half a kilo of garlic and a quarter kilo of ginger.",
+    ask: "Half a kilo of garlic and a quarter kilo of green chillies.",
     before: {},
-    after: { garlic_250g: 2, ginger_250g: 1 },
-    sample: "Added garlic and ginger.",
-    en: "Half kilo garlic and quarter kilo ginger",
+    after: { garlic_250g: 2, green_chilli_250g: 1 },
+    sample: "Added garlic and green chillies.",
+    en: "Half kilo garlic and quarter kilo green chillies",
   },
   {
     id: "change-of-mind",
@@ -172,11 +172,11 @@ export const ORDERS: Order[] = [
   {
     id: "long-list",
     title: "A long list",
-    ask: 'Ask for the six things under "Basket after". Say how much of each, and name the dal and the oil.',
+    ask: 'Ask for the six things under "Basket after". Say how much of each, and name the dal, the flour and the oil.',
     before: {},
     after: { toor_dal_1kg: 1, wheat_atta_5kg: 1, tea_powder_250g: 1, sugar_1kg: 1, salt_1kg: 1, coconut_oil_500ml: 1 },
     sample: "Added all six.",
-    en: "1 kg toor dal, 5 kg atta, 250 g tea powder, 1 kg sugar, 1 kg salt, 500 ml coconut oil",
+    en: "1 kg toor dal, 5 kg wheat atta, 250 g tea powder, 1 kg sugar, 1 kg salt, 500 ml coconut oil",
   },
   {
     id: "cancel-all",

@@ -70,7 +70,7 @@ test("a test set of orders shows the basket before the message, and the one that
   const takeOut = { kind: "order", id: "take-out", input: "Take out the bread", basket: [line("milk", 2), line("bread", 1)], expect: { basket: [line("milk", 2)] } };
   await page.goto("/");
   await page.getByRole("button", { name: "Use my own" }).click();
-  await page.getByLabel("Paste your test set").fill(JSON.stringify({ name: "Kannada orders: Kannada in English letters", cases: [takeOut] }));
+  await page.getByLabel("Paste your test set").fill(JSON.stringify({ name: "Orders: Kannada in English letters, with a longer name", cases: [takeOut] }));
   await page.getByRole("button", { name: "Use this test set" }).click();
   await page.getByRole("button", { name: "See the cases" }).click();
   await expect(page.getByText("Basket now: 2 x milk, 1 x bread")).toBeVisible();
