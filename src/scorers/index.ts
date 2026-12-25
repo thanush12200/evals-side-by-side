@@ -119,6 +119,7 @@ export function scoreText(answer: string, check: Check): Score {
         return { pass: false, detail: `The test's pattern is not valid: ${check.pattern}` };
       }
       const pass = re.test(cleanAnswer(answer));
+      if (check.means) return { pass, detail: pass ? `The answer ${check.means}` : `Expected an answer that ${check.means}` };
       return { pass, detail: pass ? `Matches /${check.pattern}/` : `Does not match /${check.pattern}/` };
     }
     case "json": {

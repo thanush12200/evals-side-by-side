@@ -43,7 +43,7 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
-let delayMs = 35;
+let delayMs = 20;
 /** Tests set this to 0. */
 export function setDemoDelay(ms: number): void {
   delayMs = ms;

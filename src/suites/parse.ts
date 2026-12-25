@@ -24,6 +24,7 @@ function asCheck(raw: unknown, where: string): Check {
     } catch {
       throw new SuiteError(`${where}: the pattern is not a valid regular expression.`);
     }
+    if (c.means !== undefined && typeof c.means !== "string") throw new SuiteError(`${where}: "means" must be text.`);
   }
   if (c.type === "json" && (c.value === null || typeof c.value !== "object")) {
     throw new SuiteError(`${where}: a json check needs an object or list "value".`);

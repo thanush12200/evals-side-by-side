@@ -55,7 +55,8 @@ export interface Settings {
   effort?: Effort;
 }
 
-export const DEFAULT_SETTINGS: Settings = { maxTokens: 8192 };
+/** Groq's free plan allows 8,000 tokens a minute and turns down a call whose limit is above that. */
+export const DEFAULT_SETTINGS: Settings = { maxTokens: 4096 };
 
 export interface ChatRequest {
   model: string;

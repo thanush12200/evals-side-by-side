@@ -6,7 +6,8 @@ export type Check =
   /** Whole words by default, so "43" is not found inside "143". Set partial to match inside words. */
   | { type: "contains"; value: string; ignoreCase?: boolean; partial?: boolean }
   | { type: "any_of"; values: string[]; ignoreCase?: boolean; partial?: boolean }
-  | { type: "regex"; pattern: string; flags?: string }
+  /** `means` says in words what the pattern looks for. It completes "an answer that …" and is shown in place of the pattern. */
+  | { type: "regex"; pattern: string; flags?: string; means?: string }
   /** The answer must be JSON, and every key given here must match. */
   | { type: "json"; value: Record<string, unknown> | unknown[] };
 

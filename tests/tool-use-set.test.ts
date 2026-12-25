@@ -4,7 +4,7 @@ import type { Msg, Provider, StreamEvent, ToolCall } from "@/core/types";
 import { runSuite } from "@/runner";
 import { scoreText } from "@/scorers";
 import { toolUse } from "@/suites/builtin";
-import { describeCall, exampleCall } from "@/suites/describe";
+import { describeCall, describeExpectation, exampleCall } from "@/suites/describe";
 import type { AgentCase, Case, ToolCase } from "@/suites/types";
 
 interface Turn {
@@ -54,6 +54,14 @@ describe("the tool-use set", () => {
     const { score, sent } = await play(c, rightTurns(c));
     expect(score, score.detail).toMatchObject({ pass: true });
     expect(sent.filter((m) => m.role === "tool" && /No result is available/.test(m.content))).toEqual([]);
+  });
+
+  it("says in words what each answer has to do, never as a pattern", () => {
+    for (const c of cases) {
+      if (c.expect.final?.type !== "regex") continue;
+      expect(c.expect.final.means, c.id).toMatch(/^[a-z].*[^.]$/);
+      expect(describeExpectation(c), c.id).not.toContain("/");
+    }
   });
 
   it.each(cases.map((c) => [c.id, c] as const))("%s: fails a model that does nothing", async (_id, c) => {

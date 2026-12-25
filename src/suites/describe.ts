@@ -9,7 +9,7 @@ export function describeCheck(check: Check): string {
     case "any_of":
       return check.values.join(" or ");
     case "regex":
-      return `matches /${check.pattern}/`;
+      return check.means ?? `matches /${check.pattern}/`;
     case "json":
       return JSON.stringify(check.value);
   }

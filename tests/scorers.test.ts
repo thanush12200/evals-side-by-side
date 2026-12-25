@@ -60,6 +60,14 @@ describe("matchesPartial", () => {
   });
 });
 
+describe("a pattern with its meaning in words", () => {
+  const check = { type: "regex" as const, pattern: "shipped|on its way", means: "says the order has shipped" };
+  it("gives the reason in words", () => {
+    expect(scoreText("It is on its way.", check)).toEqual({ pass: true, detail: "The answer says the order has shipped" });
+    expect(scoreText("No idea.", check)).toEqual({ pass: false, detail: "Expected an answer that says the order has shipped" });
+  });
+});
+
 describe("extractJson", () => {
   it("returns undefined when there is nothing to parse", () => {
     expect(extractJson("no braces here")).toBeUndefined();

@@ -55,7 +55,7 @@ describe("openAICompat", () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://example.test/v1/chat/completions");
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer k");
-    expect(JSON.parse(init.body as string)).toMatchObject({ model: "m", stream: true, max_tokens: 8192 });
+    expect(JSON.parse(init.body as string)).toMatchObject({ model: "m", stream: true, max_tokens: 4096 });
   });
 
   it("puts a tool call back together from its pieces", async () => {
