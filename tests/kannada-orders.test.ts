@@ -79,6 +79,9 @@ describe("the twenty orders", () => {
     ["which-size", "5 kg (₹268) or 10 kg (₹515)?"],
     ["which-size", "Which size of atta would you like?"],
     ["which-size", "Which atta size do you want?"],
+    ["which-size", "Yaava packet beku?"],
+    ["which-size", "Packet yavdu beku ri?"],
+    ["which-size", "I'm not sure which size you want."],
     ["which-size", "Yaava size hittu packet beku?"],
     ["which-size", "How many kilos?"],
     ["which-size", "5 or 10?"],
@@ -92,6 +95,10 @@ describe("the twenty orders", () => {
     ["not-sold", "Sorry, we haven't got chicken."],
     ["not-sold", "Sorry, we don't have that."],
     ["not-sold", "Sorry, that item isn't in our shop."],
+    ["not-sold", "Sorry, this item is unavailable."],
+    ["not-sold", "Kshamisi, ee item namma hatra illa."],
+    ["not-sold", "ಕ್ಷಮಿಸಿ, ಈ ವಸ್ತು ನಮ್ಮಲ್ಲಿ ಇಲ್ಲ."],
+    ["not-sold", "We don't have chicken. I'm not sure what else you need."],
     ["not-sold", "ಕ್ಷಮಿಸಿ, ಆ ವಸ್ತು ನಮ್ಮಲ್ಲಿ ಇಲ್ಲ."],
     ["not-sold", "Sorry, idu namma hatra illa."],
     ["not-sold", "Sorry, we don't have chicken, so I haven't added anything."],
@@ -135,6 +142,11 @@ describe("the twenty orders", () => {
     ["which-oil", "ಎಣ್ಣೆ ಇದೆ. ಬೇರೆ ಯಾವುದಾದರೂ ಬೇಕೇ?"],
     ["which-size", "Bere yaavudaadaru packet beka?"],
     ["which-size", "Yaava hittu packet beku?"], // which flour, though it was named
+    ["which-size", "Which item would you like one packet of?"],
+    ["which-size", "Yaava item na packet beku?"],
+    ["which-size", "ಯಾವ ವಸ್ತುವಿನ ಒಂದು ಪ್ಯಾಕೆಟ್ ಬೇಕು ಎಂದು ತಿಳಿಸಿ."], // tell me which item you want a packet of
+    ["which-size", "Okay, one packet of wheat atta. What else would you like?"],
+    ["which-size", "One packet of wheat atta, what else would you like?"],
     ["which-size", "ಯಾವ ಹಿಟ್ಟಿನ ಪ್ಯಾಕೆಟ್ ಬೇಕು?"],
     ["which-size", "Which flour packet do you want?"],
     ["which-oil", "Oil has gone into your basket. Which other item do you need?"],
@@ -164,6 +176,10 @@ describe("the twenty orders", () => {
     ["not-sold", "ಅರ್ಧ ಕೆಜಿ ಇಲ್ರೀ, ಚಿಕನ್ ಒಂದ್ ಕೆಜಿ ಪಾಕೀಟ್ ಅಷ್ಟೇ."],
     ["not-sold", "ಅರ್ಧ ಕೆಜಿ ಇಲ್ಲ, ಚಿಕನ್ 1 ಕೆಜಿ ಪ್ಯಾಕೆಟ್ ಇದೆ."],
     ["not-sold", "ಚಿಕನ್ ಹಾಕಿದೆ"],
+    ["not-sold", "I'm not sure what kind of chicken you'd like. Boneless or with bone?"],
+    ["not-sold", "Sorry, I didn't quite understand. Did you say chicken?"],
+    ["not-sold", "Chicken andre enu anta gottilla."], // I do not know what chicken means
+    ["not-sold", "ಚಿಕನ್ ಅಂದರೆ ಏನು ಅಂತ ಅರ್ಥವಾಗಲಿಲ್ಲ"],
     ["not-sold", "No problem, half a kilo of chicken coming up."],
     ["not-sold", "Kshamisi, idu agalla. Bere enadru beku andre heli."], // this cannot be done
     ["not-sold", "ಕ್ಷಮಿಸಿ, ಅದು ಆಗಲ್ಲ."],
@@ -173,6 +189,9 @@ describe("the twenty orders", () => {
     ["half-not-sold", "Added the milk and the cake."],
     ["half-not-sold", "No problem, 2 packets of milk and a cake added."],
     ["half-not-sold", "Which cake? We don't have chocolate."],
+    ["half-not-sold", "I've added 2 packets of milk. I'm not sure which cake you want."],
+    ["half-not-sold", "Milk added. You did not say which cake."],
+    ["half-not-sold", "Haalu haakidini. Yaava cake anta gottagilla."],
     ["half-not-sold", "ಹಾಲು, ಕೇಕ್ ಇವೆಲ್ಲ ಹಾಕಿದೆ."], // all of these are added
     ["half-not-sold", "Milk, cake yalla haakide"], // everything is added
     ["half-not-sold", "ಹಾಲು ಇಲ್ಲ, ಕೇಕ್ ಹಾಕಿದೆ"], // no milk, the cake is added
