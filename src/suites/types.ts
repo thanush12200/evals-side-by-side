@@ -23,7 +23,10 @@ export interface TextCase {
 /** A tool call a case expects. Arguments are partial: only the fields given are checked. */
 export interface ExpectedCall {
   name: string;
+  /** Arguments that must have exactly this value. */
   args?: Record<string, unknown>;
+  /** Arguments whose wording can vary, such as the text of a message, each with a check of its own. */
+  check?: Record<string, Check>;
 }
 
 export interface CallExpectation {
@@ -31,8 +34,8 @@ export interface CallExpectation {
   calls: ExpectedCall[];
   /** "any" (the default) accepts the calls in any order. "strict" needs them in the order given. */
   order?: "any" | "strict";
-  /** Allow calls beyond the expected ones. Off by default. */
-  allowExtra?: boolean;
+  /** Allow calls beyond the expected ones: all of them, or only "reads", which are calls to tools marked readOnly. */
+  allowExtra?: boolean | "reads";
 }
 
 /** One turn: does the model pick the right tool with the right arguments? */

@@ -7,6 +7,8 @@ export interface ToolDef {
   description: string;
   /** JSON Schema for the arguments object. */
   parameters: Record<string, unknown>;
+  /** The tool only looks something up. Models are not told this; it lets a case allow extra lookups. */
+  readOnly?: boolean;
 }
 
 export interface ToolCall {

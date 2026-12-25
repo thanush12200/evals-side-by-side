@@ -37,8 +37,24 @@ function asTools(raw: unknown): ToolDef[] {
     const t = (rt ?? {}) as Record<string, unknown>;
     if (typeof t.name !== "string" || !t.name) throw new SuiteError(`Tool ${i + 1}: "name" is missing.`);
     if (!t.parameters || typeof t.parameters !== "object") throw new SuiteError(`Tool "${t.name}": "parameters" must be a JSON Schema object.`);
-    return { name: t.name, description: typeof t.description === "string" ? t.description : "", parameters: t.parameters as Record<string, unknown> };
+    return {
+      name: t.name,
+      description: typeof t.description === "string" ? t.description : "",
+      parameters: t.parameters as Record<string, unknown>,
+      readOnly: t.readOnly === true ? true : undefined,
+    };
   });
+}
+
+function asArgChecks(raw: unknown, where: string, tool: ToolDef): Record<string, Check> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new SuiteError(`${where}: "check" for ${tool.name} must be an object with one check per argument.`);
+  const known = Object.keys((tool.parameters.properties ?? {}) as object);
+  return Object.fromEntries(
+    Object.entries(raw).map(([key, check]) => {
+      if (!known.includes(key)) throw new SuiteError(`${where}: "${key}" is not an argument of ${tool.name}.`);
+      return [key, asCheck(check, `${where} (${tool.name}, ${key})`)];
+    }),
+  );
 }
 
 function asExpectation(raw: unknown, where: string, tools: ToolDef[]): CallExpectation & { final?: Check } {
@@ -48,17 +64,20 @@ function asExpectation(raw: unknown, where: string, tools: ToolDef[]): CallExpec
   const calls = e.calls.map((rc) => {
     const c = (rc ?? {}) as Record<string, unknown>;
     if (typeof c.name !== "string") throw new SuiteError(`${where}: each expected call needs a "name".`);
-    if (!tools.some((t) => t.name === c.name)) throw new SuiteError(`${where}: expects a call to "${c.name}", which is not in "tools".`);
+    const tool = tools.find((t) => t.name === c.name);
+    if (!tool) throw new SuiteError(`${where}: expects a call to "${c.name}", which is not in "tools".`);
     if (c.args !== undefined && (c.args === null || typeof c.args !== "object" || Array.isArray(c.args))) {
       throw new SuiteError(`${where}: "args" for ${c.name} must be an object.`);
     }
-    return { name: c.name, args: c.args as Record<string, unknown> | undefined };
+    return { name: c.name, args: c.args as Record<string, unknown> | undefined, check: c.check === undefined ? undefined : asArgChecks(c.check, where, tool) };
   });
+  if (e.allowExtra !== undefined && typeof e.allowExtra !== "boolean" && e.allowExtra !== "reads") throw new SuiteError(`${where}: "allowExtra" must be true, false or "reads".`);
+  if (e.allowExtra === "reads" && !tools.some((t) => t.readOnly)) throw new SuiteError(`${where}: "allowExtra": "reads" needs a tool marked "readOnly": true.`);
   if (e.order !== undefined && e.order !== "any" && e.order !== "strict") throw new SuiteError(`${where}: "order" must be any or strict.`);
   return {
     calls,
     order: e.order as "any" | "strict" | undefined,
-    allowExtra: e.allowExtra === true ? true : undefined,
+    allowExtra: e.allowExtra || undefined,
     final: e.final === undefined ? undefined : asCheck(e.final, `${where} (final)`),
   };
 }

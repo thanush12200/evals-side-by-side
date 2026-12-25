@@ -16,10 +16,22 @@ export function describeCheck(check: Check): string {
 }
 
 export function describeCall(call: ExpectedCall): string {
-  const args = Object.entries(call.args ?? {})
-    .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
-    .join(", ");
-  return `${call.name}(${args})`;
+  const args = [
+    ...Object.entries(call.args ?? {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`),
+    ...Object.entries(call.check ?? {}).map(([k, check]) => `${k}: ${describeCheck(check)}`),
+  ];
+  return `${call.name}(${args.join(", ")})`;
+}
+
+/** Text that passes a check, as far as the check itself gives one away. */
+function exampleText(check: Check): string {
+  if (check.type === "exact" || check.type === "contains") return check.value;
+  return check.type === "any_of" ? check.values[0] : "";
+}
+
+/** A call that does what is expected. The demo models make it, and the tests use it to prove a case can be passed. */
+export function exampleCall(call: ExpectedCall): { name: string; args: Record<string, unknown> } {
+  return { name: call.name, args: { ...call.args, ...Object.fromEntries(Object.entries(call.check ?? {}).map(([k, check]) => [k, exampleText(check)])) } };
 }
 
 /** What a case expects, in one line a person can read. */
