@@ -14,7 +14,7 @@ const says = (means: string, pattern: string): Check => ({ type: "regex", patter
 const KIND = any("kind", "type", "sort", "brand", "variety", "vidha", "ವಿಧ", "ಬಗೆ", "ರೀತಿ");
 const TELL = any(r`\b(?:tell|say|specify|choose|let me know|he+l+[iu]?(?:ri)?|tili?si(?:ri)?)\b`, "ಹೇಳಿ", "ತಿಳಿಸಿ");
 /** "Yaava" is "which". The same stem also begins "yaavaaga" (when), "yaavude" (any) and "yaavudaadaru" (anything). "Entha" is "what kind of". */
-const WHICH = any(r`\bwhich\b(?! size)`, r`\bwhat (?:oil|${KIND})\b`, r`\by[ae]+v(?!a+ga|u?de\b|[ua]?da+da?r)`, r`ಯಾವ(?!ಾಗ|ುದೇ|ುದಾದ)`, r`\bent+h?a+\b`, "ಎಂ[ಥತ]");
+const WHICH = any(r`\bwhich\b(?! (?:size|other))`, r`\bwhat (?:oil|${KIND})\b`, r`\by[ae]+v(?!a+ga|u?de\b|[ua]?da+da?r)`, r`ಯಾವ(?!ಾಗ|ುದೇ|ುದಾದ)`, r`\bent+h?a+\b`, "ಎಂ[ಥತ]");
 
 /** In Kannada "no" is often the end of a longer word. Around Hospet "illa" is also "illri". Left out: vanilla, "yalla" and "ivella" (all, all these), "bella" (jaggery). */
 const NO_KANNADA = any(r`\b(?!vanilla\b|y[ae]lla\b)\w*(?:[iao]lla(?:ri+|h)?|il+ri+)\b`, r`\bila\b`, r`(?<!ಎ|[ಬವದ]ೆ|ವೆನಿ|ವನಿ)ಲ್ಲ(?![\u0cbe-\u0ccd])`, r`(?<![\u0c80-\u0cff])ಇಲ್ಲಾ`, "[ಇಿ]ಲ್ರ");
@@ -45,6 +45,8 @@ const BIG = any(r`\bbig`, r`\bdodd`, "ದೊಡ್ಡ");
 const SMALL = any(r`\bsmall`, r`\b(?:sann|chik+)`, "ಸಣ್ಣ", "ಚಿಕ್ಕ");
 /** "How many packets" asks for something else. */
 const SIZE = any(r`\bsi[zj]e`, "gatra", "gaatra", r`(?<!\bhow many |\by?e[sh]+t+h?[ua]? )\b(?:pack(?:et)?s?|bags?)\b`, "ಸೈಜ್", "ಗಾತ್ರ", r`(?<!ಎಷ್ಟು\s?)(?:ಪ್ಯಾಕೆಟ್|ಪಾಕೀಟ್|ಚೀಲ)`);
+/** "Which flour packet?" asks for the flour, which the customer has named. */
+const NOT_FLOUR = r`(?!\S{0,3} (?:hitt|atta|flour|ಹಿಟ್ಟ)\S{0,8} (?:pack|ಪ್ಯಾಕ|ಪಾಕ))`;
 const HOW_MANY_KILOS = any(r`\bhow (?:much|big)\b`, r`\bhow many (?:kg|kilo)`, r`\by?e[sh]+h?t+h?[ua]? ?(?:kg|kilo|ke ?ji)`, r`ಎಷ್ಟು\s*(?:ಕೆ\.?\s?ಜಿ|ಕೇಜಿ|ಕಿಲೋ|kg)`);
 
 /** Says that something is in the basket now, though the shop had to ask first. "Nothing has been added" and "which would you like added?" do not. */
@@ -66,7 +68,7 @@ export const asksWhichOil = says(
 export const asksWhichSize = says(
   "asks which size",
   // "Which item or size?" alone is only what the shop is told to ask when it has not understood.
-  r`(?![\s\S]*${ADDED})${any(all(FIVE, TEN), all(BIG, SMALL), all(HOW_MANY_KILOS), r`(?![\s\S]*\bitem or size\b)` + all(near(any(r`\bwh(?:ich|at)\b`, WHICH, TELL), SIZE)))}`,
+  r`(?![\s\S]*${ADDED})${any(all(FIVE, TEN), all(BIG, SMALL), all(HOW_MANY_KILOS), r`(?![\s\S]*\bitem or size\b)` + all(near(any(r`\bwh(?:ich|at)\b`, WHICH, TELL) + NOT_FLOUR, SIZE)))}`,
 );
 const CHICKEN = any("chic?ken", r`\bko+l+i\b`, r`\bmeat\b`, r`\bma+m?sa\b`, r`non[- ]?veg`, "ಚಿಕನ", "ಕೋಳಿ", "ಮಾಂಸ");
 const ONE_KILO = r`(?:(?<!\d)1|೧|\bone|\bond[ua]?|ಒಂದ[ು್]?)\s?(?:kg|kilo|ke ?ji|ಕೆ\.?\s?ಜಿ|ಕೇಜಿ|ಕಿಲೋ)`;
