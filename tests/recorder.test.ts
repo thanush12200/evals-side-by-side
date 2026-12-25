@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Provider } from "@/core/types";
 import { ProviderError } from "@/providers/sse";
 import { record, type Group } from "@/recorder";
 import { Gate } from "@/recorder/gate";
@@ -33,8 +34,8 @@ describe("a recording", () => {
     expect(isFinished(rec, rec.models[0])).toBe(true);
     // A whole round before the next, so the rounds are spread out and not three copies in a row.
     expect(m.asked).toEqual(["Say one", "Say two", "Say one", "Say two", "Say one", "Say two"]);
-    expect(rec.models[0]).toMatchObject({ id: "a", label: "A", via: "Fake", model: "a", answeredBy: ["a-build-7"], recordedBy: ["https://example.test/run/1"] });
-    expect(rec.models[0].rounds[0].one).toMatchObject({ pass: true, output: "one", stop: "end", usage: { inputTokens: 10, outputTokens: 2 } });
+    expect(rec.models[0]).toMatchObject({ id: "a", label: "A", via: "Fake", model: "a" });
+    expect(rec.models[0].rounds[0].one).toMatchObject({ pass: true, output: "one", stop: "end", usage: { inputTokens: 10, outputTokens: 2 }, answeredBy: "a-build-7", source: "https://example.test/run/1" });
     expect(rec.models[0].rounds[0].one.at).toMatch(/^2026-12-26T00:00:/);
   });
 
@@ -80,6 +81,16 @@ describe("what is kept when the test set changes", () => {
     expect(left(system, system.models[0])).toHaveLength(6);
     const limit = await startRecording({ suite, settings: { maxTokens: 900 }, rounds: 3, targets: [m], previous: rec });
     expect(left(limit, limit.models[0])).toHaveLength(6);
+  });
+  it("keeps every answer when a tool is marked as read-only, which no model is told", async () => {
+    const { m } = await recorded();
+    const tool = { name: "look", description: "Look something up", parameters: { type: "object" } };
+    const rec = await start([m], undefined, { ...suite, tools: [tool] });
+    await record({ recordings: [rec], groups: [group(m)], clock: fakeClock() });
+    const marked = await start([m], rec, { ...suite, tools: [{ ...tool, readOnly: true }] });
+    expect(left(marked, marked.models[0])).toEqual([]);
+    const renamed = await start([m], rec, { ...suite, tools: [{ ...tool, name: "search" }] });
+    expect(left(renamed, renamed.models[0])).toHaveLength(6);
   });
   it("scores the kept answers again when only the check changed", async () => {
     const { m, rec } = await recorded();
@@ -137,6 +148,16 @@ describe("limits", () => {
     expect(clock.slept).toEqual([]);
     expect(row.stopped).toBe("was asked to wait 14 minutes");
   });
+  it("let the next model go on when only one was asked to wait for a long time", async () => {
+    const busy = model("busy", () => new ProviderError("x", 429, 10 * 60_000));
+    const next = model("next", right);
+    const rec = await start([busy, next]);
+    const report = await record({ recordings: [rec], groups: [group(busy, next)], clock: fakeClock() });
+    expect(report.map((r) => [r.model, r.added, r.stopped])).toEqual([
+      ["BUSY", 0, "was asked to wait 10 minutes"],
+      ["NEXT", 6, undefined],
+    ]);
+  });
   it("wait out a short one, and leave the waiting out of the answer times", async () => {
     const clock = fakeClock();
     let calls = 0;
@@ -184,6 +205,22 @@ describe("trouble with one model", () => {
     const [row] = await record({ recordings: [rec], groups: [group(picky)], clock: fakeClock() });
     expect(row.stopped).toBe("three calls in a row failed, the last with 400: Unknown field additionalProperties for … (request …, …)");
     expect(JSON.stringify(rec)).not.toContain("additionalProperties");
+  });
+  it("what a service says about a call it could not read is kept without anything that could be an id", async () => {
+    const m = model("a", right);
+    const provider: Provider = {
+      ...m.provider,
+      async *chat() {
+        yield { type: "tool_call", call: { id: "1", name: "", args: { __invalid_json: "{oops" }, unreadable: "Bad call from org_01hx7abc99 (me@example.test)" } };
+        yield { type: "done", stop: "tool_use" };
+      },
+    };
+    const target = { ...m, provider };
+    const rec = await start([target]);
+    await record({ recordings: [rec], groups: [group(target)], clock: fakeClock() });
+    const answer = rec.models[0].rounds[0].one;
+    expect(answer.toolCalls[0].unreadable).toBe("Bad call from … (…)");
+    expect(JSON.stringify(rec)).not.toMatch(/org_01hx7abc99|example\.test/);
   });
   it("a model the service does not know is skipped, and the next one still runs", async () => {
     const gone = model("gone", () => new ProviderError("secret account detail org_123", 404));

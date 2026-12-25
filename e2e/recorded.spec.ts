@@ -14,7 +14,7 @@ test("results are there at once, with no key, no click and no call to a provider
   const section = recorded(page);
   await expect(section).toContainText("3 models on free plans, 40 questions, each asked 3 times. Recorded 26 to 29 December 2026.");
   await expect(section.locator('[data-testid^="row-"]')).toHaveCount(3);
-  await expect(section).toContainText("Still being recorded: Unfinished (20 of 120 answers).");
+  await expect(section).toContainText("Not finished yet: Unfinished (20 of 120 answers).");
   await expect(section.getByRole("link", { name: "run 1" })).toHaveAttribute("href", "https://example.test/runs/1");
   expect(elsewhere).toEqual([]);
 });
@@ -24,6 +24,20 @@ test("a model that is right only sometimes scores below its average", async ({ p
   const cells = recorded(page).getByTestId("row-test/shaky").getByRole("cell");
   const percent = async (n: number) => Number((await cells.nth(n).innerText()).match(/\d+/)![0]);
   expect(await percent(0)).toBeLessThan(await percent(2));
+});
+
+test("when another model answered than the one asked for, its name is shown", async ({ page }) => {
+  await page.goto("/");
+  await expect(recorded(page).getByTestId("row-test/guesser")).toContainText("answered by other-lab/guesser-2");
+  await expect(recorded(page).getByTestId("row-test/steady")).not.toContainText("answered by");
+});
+
+test("the keyboard keeps its place while the answers load", async ({ page }) => {
+  await page.goto("/");
+  await recorded(page).getByRole("button", { name: "See every answer" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(recorded(page).locator('[data-testid^="case-"]')).toHaveCount(40);
+  await expect(recorded(page).getByRole("button", { name: "Hide the answers" })).toBeFocused();
 });
 
 test("every answer can be opened, round by round", async ({ page }) => {

@@ -1,5 +1,5 @@
 import type { RunResult } from "@/runner";
-import { isFinished, left, summariseRecording, type RecordedRow, type Recording } from "./recording";
+import { answersOf, isFinished, left, summariseRecording, type RecordedRow, type Recording } from "./recording";
 
 /** What the page needs to show a recording before the answers themselves are asked for. */
 export interface RecordedView {
@@ -20,7 +20,8 @@ export interface RecordedView {
 export function viewOf(recording: Recording): RecordedView {
   const { suite, rounds, models } = recording;
   const finished = models.filter((m) => isFinished(recording, m));
-  const days = finished.flatMap((m) => m.rounds.flatMap((r) => Object.values(r).map((a) => a.at.slice(0, 10)))).sort();
+  const answers = finished.flatMap(answersOf);
+  const days = answers.map((a) => a.at.slice(0, 10)).sort();
   const of = suite.cases.length * rounds;
   return {
     id: suite.id,
@@ -32,7 +33,7 @@ export function viewOf(recording: Recording): RecordedView {
     to: days.at(-1) ?? "",
     rows: summariseRecording(recording),
     unfinished: models.filter((m) => !finished.includes(m)).map((m) => ({ label: m.label, done: of - left(recording, m).length, of })),
-    sources: [...new Set(finished.flatMap((m) => m.recordedBy))],
+    sources: [...new Set(answers.flatMap((a) => a.source ?? []))],
   };
 }
 
@@ -51,7 +52,7 @@ export function roundOf(recording: Recording, round: number): RunResult {
         m.id,
         Object.fromEntries(
           recording.suite.cases.map((c) => {
-            const { pass, detail, at: _at, ...answer } = m.rounds[round - 1][c.id];
+            const { pass, detail, at: _at, source: _source, ...answer } = m.rounds[round - 1][c.id];
             return [c.id, { ...answer, targetId: m.id, caseId: c.id, status: "done" as const, score: { pass, detail } }];
           }),
         ),

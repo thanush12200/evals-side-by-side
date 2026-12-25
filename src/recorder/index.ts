@@ -1,4 +1,4 @@
-import type { Provider } from "@/core/types";
+import type { Provider, StreamEvent } from "@/core/types";
 import { ProviderError } from "@/providers/sse";
 import { runSuite, type Cell, type Target } from "@/runner";
 import { Closed, Gate, type Clock } from "./gate";
@@ -34,7 +34,7 @@ interface Options {
   onAnswer?: (recording: Recording) => void;
 }
 
-/** A service that asks for a longer wait than this is done for the day. */
+/** A model whose service asks for a longer wait than this is done for the day. */
 const LONGEST_WAIT_MS = 2 * 60_000;
 /** Three waits of this length outlast any limit that counts by the minute. */
 const SHORTEST_WAIT_MS = 20_000;
@@ -59,6 +59,12 @@ function failedInARow(last: ProviderError | undefined): string {
   return `${what}, the last with ${last.status}${reason}`;
 }
 
+/** What a service says about a call is its own text, which can name the account. The recording is public. */
+function withoutIdsIn(event: StreamEvent): StreamEvent {
+  if (event.type !== "tool_call" || !event.call.unreadable) return event;
+  return { ...event, call: { ...event.call, unreadable: withoutIds(event.call.unreadable) } };
+}
+
 /** Make a provider wait its turn at a gate, and hear about each failed call. */
 function behind(gate: Gate, provider: Provider, onError: (err: unknown) => void): Provider {
   return {
@@ -66,7 +72,7 @@ function behind(gate: Gate, provider: Provider, onError: (err: unknown) => void)
     async *chat(req, key, signal) {
       await gate.pass(signal);
       try {
-        yield* provider.chat(req, key, signal);
+        for await (const event of provider.chat(req, key, signal)) yield withoutIdsIn(event);
       } catch (err) {
         onError(err);
         throw err;
@@ -75,9 +81,11 @@ function behind(gate: Gate, provider: Provider, onError: (err: unknown) => void)
   };
 }
 
-function toAnswer(cell: Cell, at: Date): Answer {
+function toAnswer(cell: Cell, at: Date, source: string | undefined): Answer {
   return {
     at: at.toISOString(),
+    source,
+    answeredBy: cell.answeredBy,
     pass: Boolean(cell.score?.pass),
     detail: cell.score?.detail ?? "",
     output: cell.output,
@@ -91,10 +99,6 @@ function toAnswer(cell: Cell, at: Date): Answer {
     totalMs: cell.totalMs === undefined ? undefined : Math.round(cell.totalMs),
     usage: cell.usage,
   };
-}
-
-function addOnce(list: string[], value: string | undefined): void {
-  if (value && !list.includes(value)) list.push(value);
 }
 
 async function recordModel(target: Target, gate: Gate, opts: Options): Promise<ReportRow> {
@@ -134,9 +138,10 @@ async function recordModel(target: Target, gate: Gate, opts: Options): Promise<R
       now: () => clock.now() - gate.waitedMs,
       sleep: async (ms, signal) => {
         if (ms > LONGEST_WAIT_MS) {
-          gate.closed = `was asked to wait ${Math.round(ms / 60_000)} minutes`;
-          stop(gate.closed);
-          throw new Closed(gate.closed);
+          // The limit can be this model's own, so the gate stays open for the others.
+          const why = `was asked to wait ${Math.round(ms / 60_000)} minutes`;
+          stop(why);
+          throw new Closed(why);
         }
         await gate.wait(Math.max(ms, SHORTEST_WAIT_MS), signal);
       },
@@ -146,9 +151,7 @@ async function recordModel(target: Target, gate: Gate, opts: Options): Promise<R
         failures = 0;
         added++;
         const at = clock.date();
-        model.rounds[round][cell.caseId] = toAnswer(cell, at);
-        addOnce(model.answeredBy, cell.answeredBy);
-        addOnce(model.recordedBy, opts.source);
+        model.rounds[round][cell.caseId] = toAnswer(cell, at, opts.source);
         recording.updatedAt = at.toISOString();
         opts.onAnswer?.(recording);
       },

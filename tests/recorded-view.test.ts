@@ -39,6 +39,20 @@ describe("what the page shows of a recording", () => {
       sources: ["https://example.test/run/1"],
     });
   });
+  it("names the model that answered only when it is not the one that was asked", () => {
+    // The scripted models all say they are "<name>-build-7".
+    expect(viewOf(rec).rows.map((r) => r.answeredBy)).toEqual([["shaky-build-7"], ["steady-build-7"]]);
+    const same = structuredClone(rec);
+    for (const round of same.models[1].rounds) for (const a of Object.values(round)) a.answeredBy = "steady";
+    expect(viewOf(same).rows.map((r) => r.answeredBy)).toEqual([["shaky-build-7"], []]);
+  });
+  it("forgets an old run once all its answers were replaced", async () => {
+    const steady = model("steady", right);
+    const edited: Suite = { ...suite, system: "One word." };
+    const next = await startRecording({ suite: edited, settings: { maxTokens: 100 }, rounds: 3, targets: [steady], previous: rec });
+    await record({ recordings: [next], groups: [{ perMinute: 60, targets: [steady] }], clock: fakeClock(), source: "https://example.test/run/2" });
+    expect(viewOf(next).sources).toEqual(["https://example.test/run/2"]);
+  });
   it("gives the answers of one round, for the finished models", () => {
     const second = roundOf(rec, 2);
     expect(Object.keys(second)).toEqual(["shaky", "steady"]);
@@ -105,8 +119,21 @@ describe("verdicts", () => {
     ]);
     expect(v.get("c")?.tone).toBe("tie");
   });
+  it("compares with every model that shares the top, whichever is listed first", () => {
+    const passing = (id: string, right: (i: number) => boolean) => ({ ...row(id, 0), passes: 30, rate: 30 / 40, byCase: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`c${i}`, right(i)])) });
+    // Both are right on 30 of 40. "c" is right on 21, all of them among the 30 of "a", and fewer among those of "b".
+    const a = passing("a", (i) => i < 30);
+    const b = passing("b", (i) => i >= 10);
+    const c = row("c", 21);
+    const forward = verdicts([a, b, c]).get("c");
+    expect(forward).toEqual(verdicts([b, a, c]).get("c"));
+    expect(forward).toEqual({ text: "No clear difference from the top", tone: "tie" });
+    // On its own at the top, "a" is clearly better.
+    expect(verdicts([a, c]).get("c")?.tone).toBe("behind");
+  });
   it("says when one model is clearly ahead, and nothing about a single model", () => {
     expect(headline([row("a", 40), row("b", 20)])).toBe("One model is clearly ahead on this test set.");
     expect(headline([row("a", 40)])).toBe("");
+    expect(verdicts([row("a", 0)]).size).toBe(0);
   });
 });

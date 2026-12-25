@@ -6,8 +6,10 @@ import { median, wilson } from "@/stats";
 import type { Case, Suite } from "@/suites/types";
 
 /** One kept answer, with all that is needed to score it again. */
-export interface Answer extends Pick<Cell, "output" | "toolCalls" | "stop" | "outOfTurns" | "cutOff" | "steps" | "firstTokenMs" | "totalMs" | "usage"> {
+export interface Answer extends Pick<Cell, "answeredBy" | "output" | "toolCalls" | "stop" | "outOfTurns" | "cutOff" | "steps" | "firstTokenMs" | "totalMs" | "usage"> {
   at: string;
+  /** Link to the public run that made this answer. */
+  source?: string;
   pass: boolean;
   detail: string;
 }
@@ -19,10 +21,6 @@ export interface RecordedModel {
   via: string;
   /** The name it was asked for by. */
   model: string;
-  /** The names the service gave for the model that answered. */
-  answeredBy: string[];
-  /** Links to the public runs that made these answers. */
-  recordedBy: string[];
   /** For each round, case id to answer. */
   rounds: Array<Record<string, Answer>>;
 }
@@ -42,7 +40,9 @@ export interface Recording {
 function fingerprint(suite: Suite, c: Case, settings: Settings): Promise<string> {
   // The check is left out on purpose: changing it needs a new score, not a new answer.
   const turns = c.kind === "agent" ? { mocks: c.mocks, maxSteps: c.maxSteps } : {};
-  return sha256({ kind: c.kind, system: suite.system, tools: suite.tools, input: c.input, ...turns, settings });
+  // So is `readOnly`, which only the check looks at.
+  const tools = suite.tools?.map(({ readOnly: _readOnly, ...shown }) => shown);
+  return sha256({ kind: c.kind, system: suite.system, tools, input: c.input, ...turns, settings });
 }
 
 export function left(recording: Recording, model: RecordedModel): Array<{ round: number; case: Case }> {
@@ -86,8 +86,6 @@ export async function startRecording({ suite, settings, rounds, targets, previou
       label: t.label,
       via: t.provider.label,
       model: t.model,
-      answeredBy: before?.answeredBy ?? [],
-      recordedBy: before?.recordedBy ?? [],
       rounds: keep(before),
     });
   }
@@ -105,6 +103,13 @@ export interface RecordedRow extends TargetSummary {
   average: number;
   via: string;
   model: string;
+  /** Names the service gave for the model that answered, other than the one it was asked for. */
+  answeredBy: string[];
+}
+
+/** Every answer of a model, over all rounds. */
+export function answersOf(model: RecordedModel): Answer[] {
+  return model.rounds.flatMap((r) => Object.values(r));
 }
 
 /** The finished models, scored on how often they were right in every round. */
@@ -116,13 +121,14 @@ export function summariseRecording(recording: Recording): RecordedRow[] {
       const byCase = Object.fromEntries(cases.map((c) => [c.id, m.rounds.every((r) => r[c.id].pass)]));
       const passes = Object.values(byCase).filter(Boolean).length;
       const [low, high] = wilson(passes, cases.length);
-      const answers = m.rounds.flatMap((r) => cases.map((c) => r[c.id]));
+      const answers = answersOf(m);
       const times = (key: "firstTokenMs" | "totalMs") => median(answers.map((a) => a[key]).filter((x): x is number => x !== undefined));
       return {
         targetId: m.id,
         label: m.label,
         via: m.via,
         model: m.model,
+        answeredBy: [...new Set(answers.flatMap((a) => a.answeredBy ?? []))].filter((name) => name !== m.model),
         scored: cases.length,
         passes,
         rate: passes / cases.length,

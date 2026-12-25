@@ -53,10 +53,16 @@ function Answers({ view }: { view: RecordedView }) {
     }
   };
 
+  const toggle = () => {
+    if (status === "open") setStatus("closed");
+    else if (status !== "loading") void open();
+  };
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" size="sm" aria-expanded={status === "open"} disabled={status === "loading"} onClick={() => (status === "open" ? setStatus("closed") : void open())}>
+        {/* Not `disabled` while loading: that would make someone who uses the keyboard lose their place. */}
+        <Button type="button" size="sm" className="aria-disabled:opacity-50" aria-expanded={status === "open"} aria-disabled={status === "loading"} onClick={toggle}>
           {status === "loading" ? "Loading…" : status === "open" ? "Hide the answers" : "See every answer"}
         </Button>
         <Button asChild variant="outline" size="sm">
@@ -105,7 +111,7 @@ export function Recorded({ views }: { views: RecordedView[] }) {
       <ScoreTable rows={view.rows} rounds={view.rounds} />
       {view.unfinished.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          Still being recorded: {view.unfinished.map((m) => `${m.label} (${m.done} of ${m.of} answers)`).join(", ")}.
+          Not finished yet: {view.unfinished.map((m) => `${m.label} (${m.done} of ${m.of} answers)`).join(", ")}.
         </p>
       )}
       <Answers key={view.id} view={view} />

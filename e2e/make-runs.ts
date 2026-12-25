@@ -20,7 +20,7 @@ const clock = {
 };
 
 /** A model with a level of skill for each round, that stops after a number of calls as if its day were over. */
-function scripted(levels: string[], calls = Infinity): Provider {
+function scripted(levels: string[], { calls = Infinity, answersAs }: { calls?: number; answersAs?: string } = {}): Provider {
   const asked = new Map<string, number>();
   let made = 0;
   return {
@@ -34,7 +34,9 @@ function scripted(levels: string[], calls = Infinity): Provider {
       const firstTurn = !req.messages.some((m) => m.role === "assistant");
       if (firstTurn) asked.set(question, (asked.get(question) ?? 0) + 1);
       clock.ms += 400;
-      yield* demo.chat({ ...req, model: levels[(asked.get(question)! - 1) % levels.length] }, key, signal);
+      for await (const event of demo.chat({ ...req, model: levels[(asked.get(question)! - 1) % levels.length] }, key, signal)) {
+        yield event.type === "done" ? { ...event, model: answersAs ?? req.model } : event;
+      }
       clock.ms += 300;
     },
   };
@@ -46,12 +48,12 @@ rmSync(dir, { recursive: true, force: true });
 const options = { env: { KEY: "made-up" }, dir, suites: BUILTIN_SUITES, clock };
 const steady = scripted(["demo-careful"]);
 const shaky = scripted(["demo-careful", "demo-careful", "demo-hasty"]);
-const guesser = scripted(["demo-guesser"]);
+const guesser = scripted(["demo-guesser"], { answersAs: "other-lab/guesser-2" });
 await runRecorder({ ...options, allowances: [allowance("Steady", steady), allowance("Shaky", shaky)], source: "https://example.test/runs/1" });
 clock.ms += 3 * DAY;
 const { report } = await runRecorder({
   ...options,
-  allowances: [allowance("Steady", steady), allowance("Shaky", shaky), allowance("Guesser", guesser), allowance("Unfinished", scripted(["demo-careful"], 70))],
+  allowances: [allowance("Steady", steady), allowance("Shaky", shaky), allowance("Guesser", guesser), allowance("Unfinished", scripted(["demo-careful"], { calls: 70 }))],
   source: "https://example.test/runs/2",
 });
 console.log(report);

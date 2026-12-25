@@ -113,7 +113,7 @@ describe("from a real service's answer to the saved file", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
 
     const file = readFileSync(path.join(dir, "one.json"), "utf8");
-    expect(readRecordings(dir)[0].models[0]).toMatchObject({ via: "Groq", answeredBy: ["openai/gpt-oss-20b"], rounds: [{ a: { pass: true, output: "a", usage: { inputTokens: 9, outputTokens: 1 } } }, {}, {}] });
+    expect(readRecordings(dir)[0].models[0]).toMatchObject({ via: "Groq", rounds: [{ a: { pass: true, output: "a", answeredBy: "openai/gpt-oss-20b", usage: { inputTokens: 9, outputTokens: 1 } } }, {}, {}] });
     for (const secret of [KEY, "org_01hx7abc99"]) expect(file + report).not.toContain(secret);
   });
 });
