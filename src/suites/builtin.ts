@@ -1,3 +1,4 @@
+import { ORDER_SUITES } from "./kannada";
 import { toolUse } from "./tool-use";
 import type { Check, Suite } from "./types";
 
@@ -45,4 +46,4 @@ export const basics: Suite = {
   ],
 };
 
-export const BUILTIN_SUITES: Suite[] = [basics, toolUse];
+export const BUILTIN_SUITES: Suite[] = [basics, toolUse, ...ORDER_SUITES];
