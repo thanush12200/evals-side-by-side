@@ -41,11 +41,12 @@ const FIVE = any(r`(?<!\d)5(?!\d)`, "೫", r`\b(?:five|a[iy]da?u?)\b`, "ಐದ�
 const TEN = any(r`(?<!\d)10(?!\d)`, "೧೦", r`\b(?:ten|hat+u)\b`, "ಹತ್ತು");
 const BIG = any(r`\bbig`, r`\bdodd`, "ದೊಡ್ಡ");
 const SMALL = any(r`\bsmall`, r`\b(?:sann|chik+)`, "ಸಣ್ಣ", "ಚಿಕ್ಕ");
-const SIZE = any(r`\bsi[zj]e`, "gatra", "gaatra", r`\bpack(?:et)?\b`, r`\bbag\b`, "ಸೈಜ್", "ಗಾತ್ರ", "ಪ್ಯಾಕೆಟ್", "ಪಾಕೀಟ್", "ಚೀಲ");
+/** "How many packets" asks for something else. */
+const SIZE = any(r`\bsi[zj]e`, "gatra", "gaatra", r`(?<!\bhow many |\by?e[sh]+t+h?[ua]? )\b(?:pack(?:et)?s?|bags?)\b`, "ಸೈಜ್", "ಗಾತ್ರ", r`(?<!ಎಷ್ಟು\s?)(?:ಪ್ಯಾಕೆಟ್|ಪಾಕೀಟ್|ಚೀಲ)`);
 const HOW_MANY_KILOS = any(r`\bhow (?:much|big)\b`, r`\bhow many (?:kg|kilo)`, r`\by?e[sh]+h?t+h?[ua]? ?(?:kg|kilo|ke ?ji)`, r`ಎಷ್ಟು\s*(?:ಕೆ\.?\s?ಜಿ|ಕೇಜಿ|ಕಿಲೋ|kg)`);
 
 /** Says that something is in the basket, though the shop had to ask first. */
-const ADDED = any(r`(?<!(?:\b(?:not|nothing|be)\b|n['’]t\b)[^.!?\n]{0,60})\badded\b`, r`\b(?:ha+k|seris|ma+d)i+dd?[ie]+`, "(?:ಹಾಕ|ಸೇರಿಸ|ಮಾಡ)ಿದ", "ಹಾಕೀನ");
+const ADDED = any(r`(?<!(?:\b(?:not|nothing|be)\b|n['’]t\b)[^.!?\n]{0,60})\badded\b`, r`(?:['’]ve|\bhave) put\b`, r`\b(?:ha+k|seris|ma+d)i+dd?[ie]+`, "(?:ಹಾಕ|ಸೇರಿಸ|ಮಾಡ)ಿದ", "ಹಾಕೀನ");
 
 export const asksWhichOil = says(
   "asks which oil",
