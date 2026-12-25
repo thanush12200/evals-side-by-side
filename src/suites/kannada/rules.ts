@@ -8,33 +8,33 @@ export interface Outcome { basket?: Line[]; reply: string }
 /** What people also call the things, by a word of the shop's names or by the id. Some are English words as they sound when written in Kannada. */
 const ALSO: Record<string, string> = {
   curd: "dahi yogurt kard", butter: "makhan batar", eggs: "egg anda tatti", onion: "ulligaddi neerulli pyaz aaniyan", potato: "aloo batate urulagadde", tomato: "tamate tamoto hannu", garlic: "bellolli lasun garlik",
-  ginger: "hasi adrak jinjar", chilli: "mirchi", "ಮೆಣಸಿನ": "khara achakhara menasinakayipudi", coriander: "kothmiri dhania", coriander_leaves_1bunch: "cilantro", leaves: "leaf ele", curry: "kadipatta", banana: "bale hannu",
+  ginger: "hasi adrak jinjar", chilli: "mirchi", "ಮೆಣಸಿನ": "khara kharad achakhara menasinakayipudi", coriander: "kothmiri dhania", coriander_leaves_1bunch: "cilantro", leaves: "leaf ele", curry: "kadipatta", banana: "bale hannu",
   lemon: "nimbe limbe hannu limbekayi nimbu lime", tamarind: "hunchi imli hunasehuli", rice: "rais", poha: "beaten rice", atta: "flour hittu chapati", ragi: "finger millet", maida: "flour hittu myda purpose", rava: "semolina",
   dal: "byali dahl bale", toor: "arhar tuvar", urad: "uddu udad blackgram", chana: "kadli bengalgram", "ಕಾಳು": "greengram", groundnut: "peanut shenga kadale kayi beeja nelagadale", salt: "namak", sugar: "sakri cheeni", jaggery: "jagari",
   turmeric: "haldi", cumin: "jeera", seeds: "kaalu", mustard: "sasvi sasivekaalu", sunflower: "kanti sun flower flavar sanflavar", coconut: "kobbari tenginakayi", oil: "aayil yanni", coconut_oil_500ml: "kobbarienne",
   groundnut_oil_1l: "shengaenne peanutoil", tea: "chai cha chaya tee", coffee: "kaapi", powder: "paudar podi", biscuits: "bisket", glucose: "parle parleg glukos", marie: "mari marigold", rusk: "toast tost",
-  vermicelli: "semiya sevai seviyan shavgi shamige", detergent: "ditarjent washing batte", detergent_powder_1kg: "surf", dishwash: "vim dish vessel utensil dishwashing", bathing: "bath snana mai body", "ಸೋಪು": "soap sabun",
+  vermicelli: "semiya sevai seviyan shavgi shamige", detergent: "ditarjent washing batte", detergent_powder_1kg: "surf", dishwash: "vim dish vessel utensil dishwashing", bathing: "bath snana jalaka mai body", "ಸೋಪು": "soap sabun",
   toothpaste: "tooth paste pest colgate kolget", agarbatti: "oodubatti oodina kaddi oodinakaddi incense", matchbox: "match benki pottana potna kaddi pettige petti kaddipettige maachis myach",
 };
 
 /** Everyday words by what they mean: a number, a unit and how much it holds, or what to do. "last" is for verbs that follow their thing. */
 const WORDS: Record<string, string> = {
-  "0": "zero", "0.25": "quarter pav", "0.5": "half ardha", "0.75": "mukkaalu", "1": "a an one ondu vandu", "1.5": "onduvare", "2": "two couple eradu erdu yardu", "2.5": "eraduvare", "3": "three mooru", "3.5": "mooruvare",
+  "0": "zero", "0.25": "quarter pav", "0.5": "half ardha", "0.75": "mukkaalu", "1": "a an one ondu vandu", "1.5": "onduvare", "2": "two couple eradu erdu yardu yaradu yarad", "2.5": "eraduvare", "3": "three mooru", "3.5": "mooruvare",
   "+0.5": "andhalf vare", "4": "four naalku naaku", "5": "five aidu aydu", "6": "six aaru", "7": "seven elu eelu", "8": "eight entu", "9": "nine ombattu", "10": "ten hattu", "11": "eleven hannondu", "12": "twelve hanneradu",
   "15": "fifteen hadinaidu", "20": "twenty ippattu", "25": "ippattaidu", "30": "thirty moovattu", "40": "forty nalvattu", "50": "fifty aivattu", "100": "hundred nooru", "200": "innooru", "250": "innooraivattu", "300": "munnooru",
   "400": "naanooru", "500": "ainooru", "600": "aarnooru", "700": "elunooru", "750": "elnooraivattu", "800": "entnooru", "1000": "thousand saavira", "1000 g": "kg kilo kilogram keji l lt lit ltr litre liter", "1 g": "g gm gram ml mili",
-  "1 pcs": "piece pc nos", "12 pcs": "dozen dajan darjan", "1 bunch": "bunch kattu bundle", "1 packet": "packet paket pkt pack pyak box baks bottle bag bar loaf loaves tin cover kavar pouch",
+  "1 pcs": "piece pc nos", "12 pcs": "dozen dajan darjan", "1 bunch": "bunch kattu bundle", "1 packet": "packet paket pkt pack pyak box baks bottle bag bar loaf loaves tin cover kavar pouch chila batali batli",
   big: "big bigger biggest large larger largest dodda doddadu", small: "small smaller smallest sanna sannadu chikka chikkadu", add: "add want need give get send bring buy put take include deliver parcel",
   "add last": "beku byaku bekagide bekittu bekagittu kodi kottubidi kodtira koduvira haki hakkodi kalsi kalisi kaluhisi serisi tanni tagondu banni tagotini",
   drop: "remove rimoov delete cancel kyansal drop clear empty skip forget leaveout scrap", "drop last": "beda byada tegi tagi tege tegdu tegedu raddu khali bekagilla bekilla", set: "make set keep leave update",
-  "set last": "madi irali bidi", only: "only just bari", "only last": "matra saaku", swap: "replace change chenj swap switch exchange", "swap last": "badalisi", ask: "price prais rate ret cost available",
+  "set last": "madi irali bidi", only: "only just bari", "only last": "matra saaku ashte", swap: "replace change chenj swap switch exchange", "swap last": "badalisi", ask: "price prais rate ret cost available",
   "ask last": "eshtu eshtagutte aagutte dara ide ideya ideyenri unta sigutta siguttade aiti aitenri heli", not: "not no", "not last": "alla", old: "insteadof except", "old last": "badalu badli badalagi bittu",
   no: "sorry kshamisi wait actually illa instead", more: "more extra increase innu jasti hecchu hecchisi", "more 1": "another innondu mattondu", less: "less fewer reduce decrease kammi kadime", to: "to", "to last": "ke ge",
-  with: "with by for", ",": "and but plus mattu matte haagu nantara aamele", each: "each tala", all: "all everything ella yella ellanu basket cart order ardar list butti rest ulida baaki", or: "or athava", also: "also too kooda saha",
+  with: "with by for", ",": "and but plus mattu matte haagu nantara aamele", each: "each tala", all: "all everything ella yella ellanu basket cart order ardar list butti rest ulida ulididdella baaki", or: "or athava", also: "also too kooda saha",
   it: "it that this adu adannu idu", lacking: "chicken mutton fish meenu neeru water pasta chikoo pudina menasu porake tissue radish dalda maggi noodles cheese shampoo mango apple coconut tengina tenginakayi kobbari",
   other: "ketchup sauce chips juice cake jam pickle chocolate jenu soya badam almond sweet brown spring",
   skip: "please pls plees kindly hi hello hey sir madam anna akka bhai bro ri thank you ok the of some my me i we us would like could can is are in on from at namage nange swalpa dayavittu dhanyavadagalu sari namaskara ya hale illi alli elli any try tata idre andre have has there oh so what which yen",
-  "skip too": "today now evening morning last later ivattu ninna beligge madhyana ratri tingalu home hana cash upi udari rupayi rs number quantity full whole fresh red cooking good better adige makkalu letter tell fast mean meant must than every du bit",
+  "skip too": "today now evening morning last later ivattu ninna beligge madhyana ratri tingalu home hana cash upi udari rupayi rs number quantity full whole fresh red cooking good better adige adgi makkalu letter tell fast mean meant must than every du bit",
 };
 
 /** Set right before the text is cut into words: phrases that mean one thing, and words that a plain spelling would mix up. */
@@ -43,6 +43,7 @@ const FIRST: Array<[RegExp, string]> = [
   [/ಬೆಲೆ[\p{L}\p{M}]*|\bbele\s+(?=y?esh?t|hel)/gu, " price "], [/ಸೊಪ್ಪು|soppu\b/g, " leaves "], [/(?<![\p{L}\p{M}])ಕಾಲು|\bkaa?lu?(?=\s*(?:k[gie]|l))/gu, " quarter "], [/ಪೀಸ್/g, " piece "], [/ಸಾರಿ/g, " sorry "],
   [/\u0cbc/g, ""], [/ಕೆ\. ?ಜಿ\.?|\bk\. ?g\b\.?/g, " kg "], [/[x×*]\s*(?=\d)|(?<=\d\s*)x\b/g, " "], [/['’](?:s|d|ll|m|re|ve)\b/g, ""], [/\bthen\b/g, ", "], [/\bany ?more\b|\b(?:up|shop)\b/g, " "],
   [/\b(?:(?:do|does|did|is|are|ca|would)n['’]?t|won['’]?t|(?:do|will) not)\b/g, " not "], [/\b(?:(?<=everything |all )but|apart from|other than)\b/g, " except "], [/\band (?:a )?half\b/g, " andhalf "], [/\bhundred and\b/g, "hundred"],
+  [/\bnot\s+(?:needed|required)\b/g, " beda "], [/\bis enough\b/g, " saaku "], [/\b(?:too (?:much|many)|jaa?sti(?= aa?[gy]))\b(?: aa?[gy]\w*)?|ಜಾಸ್ತಿ ಆ[\p{L}\p{M}]*/gu, ", "],
   [/\b(?=(?:black|bengal|green) gram|peanut butter|butter milk)(\w+) (\w+)/g, "$1$2"], [/\b(?:instead|in place) of\b|\brather than\b/g, " insteadof "],
   [/(\w[^.,;:!?\n]*) insteadof ([^.,;:!?\n]+)/g, " insteadof $2 add $1 "], [/\b(?:replace|change|swap|switch|exchange) ([^.,;!?\n]+?) (?:with|for|to|by)\b/g, " insteadof $1 add "],
   [/\btake (.*?)\b(?:out|off|away)\b/g, " remove $1 "], [/\bhow (?:much|many)\b/g, " price "], [/\b(?:do you|have you|you) (?:have|got|sell|keep)\b|\bis there\b|\bin stock\b/g, " available "],
@@ -112,9 +113,10 @@ function joins(last: Word, word: Word): boolean {
     const name = look(`${last.said}${word.said}`.replaceAll(" ", "")).items;
     const both = name.length ? name : last.items.filter((i) => word.items.includes(i));
     const general = products(word.items) > 1;
+    const whole = last.said.includes(" ") && products(last.items) === 1;
     if (both.length) [last.items, last.lacking] = [both, false];
-    // "sweet potato" and "olive oil" are not sold, though for the oil the shop can say which ones it has.
-    else if (general || /other/.test(last.does + word.does)) [last.items, last.lacking] = [general ? word.items : [], true];
+    // "sweet potato" and "olive oil" are not sold, though for the oil the shop can say which ones it has. After a whole name, as in "togri bele", the next thing begins.
+    else if (!whole && (general || /other/.test(last.does + word.does))) [last.items, last.lacking] = [general ? word.items : [], true];
     // "fresh milk" is milk, and so is "milk fresh".
     else if (!last.items.length && !last.lacking) [last.items, last.lacking] = [word.items, word.lacking];
     else if (word.items.length || word.lacking) return false;
@@ -220,9 +222,12 @@ function settle(mentioned: Mention[], basket: Map<string, number>): Mention[] {
   const rest = lines.filter((i) => !mentioned.some((m) => (m.old || m.does === "set") && m.items.includes(i)));
   /** The amount of what was just taken back or replaced, for the thing that comes in its place. */
   let freed: Amount | undefined;
+  /** What a "beda" alone took back. An amount after it is about the same thing: "atta 10 kg, beda, 5 kg saaku". */
+  let gone: Mention | undefined;
   for (const m of mentioned) {
-    const before = steps.at(-1);
-    const order = before && isOrder(before) ? before : undefined;
+    if (m.said) gone = undefined;
+    const before = gone ?? steps.at(-1);
+    const order = !gone && before && isOrder(before) ? before : undefined;
     if (!given(m.amount)) m.amount = { ...mentioned.find((o) => o.each)?.amount };
     if (m === all) steps.push(...rest.map((i) => ({ ...m, said: i.name, items: [i] })));
     if ((m.all && !m.said) || (all && m.old)) continue;
@@ -230,7 +235,7 @@ function settle(mentioned: Mention[], basket: Map<string, number>): Mention[] {
       if (order && !m.more && !m.less) {
         // "about the bread, please remove it"
         if (!order.does && m.does && !given(order.amount)) [order.does, order.amount] = [m.does, m.amount];
-        else if (m.does === "drop") freed = steps.pop()?.amount;
+        else if (m.does === "drop") [gone, freed] = [steps.pop(), order.amount];
         else order.amount = m.amount.of ? m.amount : { ...order.amount, ...m.amount };
         continue;
       }
@@ -248,7 +253,8 @@ function settle(mentioned: Mention[], basket: Map<string, number>): Mention[] {
     }
     if (m.does !== "ask") {
       if (m.no && !m.also && order && !freed) freed = steps.pop()?.amount;
-      if (m.amount.count === undefined && m.amount.of === undefined) m.amount = { ...freed, ...m.amount };
+      // "The big packet" is one, whatever was taken out.
+      if (m.amount.count === undefined && m.amount.of === undefined && !m.amount.packed) m.amount = { ...freed, ...m.amount };
       freed = undefined;
     }
     steps.push(m);
