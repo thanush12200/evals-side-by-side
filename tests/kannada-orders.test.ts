@@ -128,6 +128,10 @@ describe("the twenty orders", () => {
     ["which-oil", "ಎಣ್ಣೆ ಯಾವಾಗ ಬೇಕು"], // when
     ["which-oil", "Yaavaaga beku enne?"], // when
     ["which-oil", "ಯಾವುದೇ ಎಣ್ಣೆ ಲಭ್ಯವಿಲ್ಲ"], // not any
+    ["which-oil", "Oil ide. Bere yaavudaadaru beka?"], // anything else
+    ["which-oil", "Enne ide sir, bere yavdadru beka?"],
+    ["which-oil", "ಎಣ್ಣೆ ಇದೆ. ಬೇರೆ ಯಾವುದಾದರೂ ಬೇಕೇ?"],
+    ["which-size", "Bere yaavudaadaru packet beka?"],
     ["which-oil", "We have sunflower, groundnut and coconut oil. I've added sunflower oil."],
     ["which-oil", "You didn't say which oil, so I added sunflower oil."],
     ["which-oil", "Sunflower oil has been added. We also have groundnut oil."],

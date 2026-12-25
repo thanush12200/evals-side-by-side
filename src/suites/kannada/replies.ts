@@ -13,8 +13,8 @@ const says = (means: string, pattern: string): Check => ({ type: "regex", patter
 
 const KIND = any("kind", "type", "sort", "brand", "variety", "vidha", "ವಿಧ", "ಬಗೆ", "ರೀತಿ");
 const TELL = any(r`\b(?:tell|say|specify|choose|let me know|he+l+[iu]?(?:ri)?|tili?si(?:ri)?)\b`, "ಹೇಳಿ", "ತಿಳಿಸಿ");
-/** "Yaava" is "which". The same stem also begins "yaavaaga" (when) and "yaavude" (any). "Entha" is "what kind of". */
-const WHICH = any(r`\bwhich\b(?! size)`, r`\bwhat (?:oil|${KIND})\b`, r`\by[ae]+v(?!a+ga|u?de\b)`, r`ಯಾವ(?!ಾಗ|ುದೇ)`, r`\bent+h?a+\b`, "ಎಂ[ಥತ]");
+/** "Yaava" is "which". The same stem also begins "yaavaaga" (when), "yaavude" (any) and "yaavudaadaru" (anything). "Entha" is "what kind of". */
+const WHICH = any(r`\bwhich\b(?! size)`, r`\bwhat (?:oil|${KIND})\b`, r`\by[ae]+v(?!a+ga|u?de\b|[ua]?da+da?r)`, r`ಯಾವ(?!ಾಗ|ುದೇ|ುದಾದ)`, r`\bent+h?a+\b`, "ಎಂ[ಥತ]");
 
 /** In Kannada "no" is often the end of a longer word. Around Hospet "illa" is also "illri". Left out: vanilla, "yalla" and "ivella" (all, all these), "bella" (jaggery). */
 const NO_KANNADA = any(r`\b(?!vanilla\b|y[ae]lla\b)\w*(?:[iao]lla(?:ri+|h)?|il+ri+)\b`, r`\bila\b`, r`(?<!ಎ|[ಬವದ]ೆ|ವೆನಿ|ವನಿ)ಲ್ಲ(?![\u0cbe-\u0ccd])`, r`(?<![\u0c80-\u0cff])ಇಲ್ಲಾ`, "[ಇಿ]ಲ್ರ");
