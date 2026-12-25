@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { scoreText } from "@/scorers";
-import { listBasket } from "@/suites/orders";
+import { runRules } from "@/runner/rules";
+import { listBasket, SET_BASKET } from "@/suites/orders";
+import type { OrderCase, Suite } from "@/suites/types";
 import { ORDER_SUITES, ordersIn, type Messages } from "@/suites/kannada";
 import { linesOf, ORDERS } from "@/suites/kannada/orders";
 import { blankSheet, readSheet } from "@/suites/kannada/sheet";
@@ -167,6 +169,28 @@ describe("the test sets made of them", () => {
     const { "wrong-size": _last, ...rest } = messages;
     expect(ordersIn(rest)).toEqual([]);
     expect([0, 4]).toContain(ORDER_SUITES.length);
+  });
+});
+
+describe("the plain rules on the same orders", () => {
+  it("are scored like a model: by the basket, and by the reply where one is asked for", () => {
+    const orders = (...cases: Array<Partial<OrderCase>>): Suite => ({
+      id: "x", name: "x", description: "", tools: [SET_BASKET],
+      cases: cases.map((c, i) => ({ kind: "order", id: `${i}`, input: "", sample: "", expect: { basket: [] }, ...c })),
+    });
+    const milk = [{ item_id: "milk_500ml", quantity: 2 }];
+    const scores = runRules(
+      orders(
+        { input: "2 packets of milk", expect: { basket: milk } },
+        { input: "remove the milk", basket: milk, expect: { basket: [] } },
+        { input: "ok thank you", basket: milk, expect: { basket: milk } },
+        { input: "2 packets of milk", expect: { basket: [] } },
+        { input: "How much is 1 kg sugar?", expect: { basket: [], final: order("price-only").reply } },
+        { input: "How much is 1 kg salt?", expect: { basket: [], final: order("price-only").reply } },
+      ),
+    );
+    expect(scores.map((s) => s.pass)).toEqual([true, true, true, false, true, false]);
+    expect(scores[3]).toMatchObject({ detail: "The basket is wrong: milk_500ml should not be there", unasked: true });
   });
 });
 
