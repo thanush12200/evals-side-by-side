@@ -21,11 +21,15 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The branch as it is now. A job that waited or is run again would otherwise start from an older commit.
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # No package gets to run its own install script here, because this job is allowed to push.
+      - run: npm ci --ignore-scripts
       - run: npm run record:build
       # Only this step sees the keys, and it runs nothing but this repository's own code.
       - name: Record
@@ -35,8 +39,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       - name: Save the answers and publish them
-        # Answers from a run that broke halfway are worth keeping too.
-        if: ${{ !cancelled() }}
+        # Answers from a run that broke halfway or was cancelled are worth keeping too.
+        if: ${{ always() }}
         env:
           GH_TOKEN: ${{ github.token }}
           GIT_AUTHOR_NAME: github-actions[bot]
@@ -50,7 +54,11 @@ jobs:
             exit 0
           fi
           git commit --quiet --message "Record model answers, $(date -u +%F)"
-          git pull --rebase --quiet
-          git push --quiet
+          # Another push can land between these two, so they are tried again together.
+          for attempt in 1 2 3; do
+            if git pull --rebase --quiet && git push --quiet; then saved=yes; break; fi
+            sleep 10
+          done
+          test "${saved:-}" = yes
           # A push made with this token does not start other workflows, so the deploy is started by name.
           gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"
