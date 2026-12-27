@@ -19,6 +19,7 @@ jobs:
   todo:
     name: Which open models have answers missing
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 15
     outputs:
       models: ${{ steps.todo.outputs.models }}
@@ -80,11 +81,12 @@ jobs:
           # The type of processor changes from run to run, and the speed with it.
           lscpu | grep -E '^(Model name|CPU\(s\)):'
           read -ra options <<< "$MODEL_OPTIONS"
-          ~/files/server/llama-server -m ~/files/model.gguf --alias "$MODEL" --host 127.0.0.1 --port 8080 \
+          ~/files/server/llama-server -m ~/files/model.gguf --alias "$MODEL" --host 127.0.0.1 --port 8081 \
             -np 1 -t 4 -lm none --cache-ram 0 --no-ui --offline "${options[@]}" > server.log 2>&1 &
           echo $! > server.pid
+          node scripts/wire.mjs > wire.log 2>&1 &
           for _ in $(seq 600); do
-            if curl -fs http://127.0.0.1:8080/health; then exit 0; fi
+            if curl -fs http://127.0.0.1:8081/health; then exit 0; fi
             kill -0 "$(cat server.pid)"
             sleep 1
           done
@@ -99,6 +101,16 @@ jobs:
           tail -n 30 server.log
           grep VmHWM "/proc/$(cat server.pid)/status" || true
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: wire-${{ matrix.model.id }}
+          path: |
+            wire.jsonl
+            wire.log
+            server.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
         # Answers from a job that broke halfway or was cancelled are worth keeping too.
         if: ${{ always() }}
         with:
@@ -111,6 +123,7 @@ jobs:
   services:
     name: Services with a key
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -144,6 +157,7 @@ jobs:
     # Also when one of the jobs above failed or the run was cancelled.
     if: ${{ always() }}
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 15
     permissions:
       contents: write
