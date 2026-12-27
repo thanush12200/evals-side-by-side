@@ -37,6 +37,14 @@ export function viewOf(recording: Recording): RecordedView {
   };
 }
 
+/** For example "6 open models on GitHub's free machine and 3 models on free plans". */
+export function whoAnswered(rows: RecordedRow[]): string {
+  const open = rows.filter((r) => r.setup).length;
+  const hosted = rows.length - open;
+  const some = [open > 0 && `${open} open ${open === 1 ? "model" : "models"} on GitHub's free machine`, hosted > 0 && `${hosted} ${hosted === 1 ? "model" : "models"} on free plans`];
+  return some.filter(Boolean).join(" and ");
+}
+
 /** The test sets worth showing. The largest comes first, as long as it has models to compare. */
 export function arrange(views: RecordedView[]): RecordedView[] {
   const comparable = (v: RecordedView) => Number(v.rows.length > 1);
@@ -52,7 +60,7 @@ export function roundOf(recording: Recording, round: number): RunResult {
         m.id,
         Object.fromEntries(
           recording.suite.cases.map((c) => {
-            const { pass, detail, unasked, at: _at, source: _source, ...answer } = m.rounds[round - 1][c.id];
+            const { pass, detail, unasked, at: _at, source: _source, machine: _machine, ...answer } = m.rounds[round - 1][c.id];
             return [c.id, { ...answer, targetId: m.id, caseId: c.id, status: "done" as const, score: { pass, detail, unasked } }];
           }),
         ),

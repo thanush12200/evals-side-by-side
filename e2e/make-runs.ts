@@ -3,11 +3,13 @@ import { rmSync } from "node:fs";
 import type { Provider } from "@/core/types";
 import { demo, setDemoDelay } from "@/providers/demo";
 import { ProviderError } from "@/providers/sse";
-import { runRecorder, type Allowance } from "@/recorder/command";
+import { collect, hostedTargets, recordOne, runRecorder, type Allowance } from "@/recorder/command";
+import type { Recorded, Setup } from "@/recorder/recording";
 import { BUILTIN_SUITES } from "@/suites/builtin";
 import { toolUse } from "@/suites/tool-use";
 
 const dir = ".record/runs";
+const parts = ".record/made-up-parts";
 const DAY = 24 * 60 * 60_000;
 setDemoDelay(0);
 
@@ -44,19 +46,42 @@ function scripted(levels: string[], { calls = Infinity, answersAs = () => undefi
   };
 }
 
-const allowance = (label: string, provider: Provider): Allowance => ({ secret: "KEY", perMinute: 60, provider, models: [{ model: label.toLowerCase().replace(/ /g, "-"), label }] });
-
-rmSync(dir, { recursive: true, force: true });
-const options = { env: { KEY: "made-up" }, dir, suites: BUILTIN_SUITES, clock };
-const steady = scripted(["demo-careful"]);
-const oneQuestion = toolUse.cases[0].input;
-const shaky = scripted(["demo-careful", "demo-careful", "demo-hasty"], { answersAs: (question) => (question === oneQuestion ? "other-lab/spare" : undefined) });
-const guesser = scripted(["demo-guesser"], { answersAs: () => "other-lab/guesser-2" });
-await runRecorder({ ...options, allowances: [allowance("Steady", steady), allowance("Shaky", shaky)], source: "https://example.test/runs/1" });
-clock.ms += 3 * DAY;
-const { report } = await runRecorder({
-  ...options,
-  allowances: [allowance("Steady", steady), allowance("Shaky", shaky), allowance("Guesser", guesser), allowance("Unfinished", scripted(["demo-careful"], { calls: 70 }))],
-  source: "https://example.test/runs/2",
+const slug = (label: string) => label.toLowerCase().replace(/ /g, "-");
+const allowance = (label: string, provider: Provider): Allowance => ({ secret: "KEY", perMinute: 60, provider, models: [{ model: slug(label), label }] });
+const open = (label: string, provider: Provider, file: Partial<Setup>): Recorded => ({
+  id: `local/${slug(label)}`,
+  provider: { ...provider, id: "local", label: "llama.cpp" },
+  model: slug(label),
+  label,
+  setup: {
+    maker: "Acme",
+    licence: "Apache-2.0",
+    page: `https://example.test/${slug(label)}`,
+    url: `https://example.test/${slug(label)}/resolve/${"0f".repeat(20)}/${slug(label)}-with-a-long-name-Q4_K_M.gguf`,
+    bytes: 4_100_000_000,
+    sha256: "5e".repeat(32),
+    options: "--temp 1",
+    thinks: false,
+    server: "b1",
+    ...file,
+  },
 });
+
+for (const old of [dir, parts]) rmSync(old, { recursive: true, force: true });
+const oneQuestion = toolUse.cases[0].input;
+const steady = allowance("Steady", scripted(["demo-careful"]));
+const guesser = allowance("Guesser", scripted(["demo-guesser"], { answersAs: () => "other-lab/guesser-2" }));
+const shaky = open("Shaky", scripted(["demo-careful", "demo-careful", "demo-hasty"], { answersAs: (question) => (question === oneQuestion ? "other-lab/spare" : undefined) }), {});
+const unfinished = open("Unfinished", scripted(["demo-careful"], { calls: 70 }), { bytes: 12_100_000_000, thinks: true });
+
+/** One run of the workflow: a job for the services, one for each open model, and one that puts it all together. */
+async function run(number: number, allowances: Allowance[], models: Recorded[]) {
+  const work = { dir, suites: BUILTIN_SUITES, clock, source: `https://example.test/runs/${number}` };
+  await runRecorder({ ...work, out: `${parts}/services`, env: { KEY: "made-up" }, allowances, others: models });
+  for (const target of models) await recordOne({ ...work, out: `${parts}/${target.model}`, target, machine: `Made-up Processor ${number}` });
+  return collect({ ...work, parts, targets: models, others: hostedTargets(allowances) });
+}
+await run(1, [steady], [shaky]);
+clock.ms += 3 * DAY;
+const { report } = await run(2, [steady, guesser], [shaky, unfinished]);
 console.log(report);

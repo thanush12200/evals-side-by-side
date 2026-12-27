@@ -14,6 +14,10 @@ export function usd(x: number | undefined): string {
   return `$${x.toFixed(2)}`;
 }
 
+export function gb(bytes: number): string {
+  return `${(bytes / 1e9).toFixed(1)} GB`;
+}
+
 /** "1 case", "40 cases". */
 export function count(n: number, thing: string): string {
   return `${n} ${thing}${n === 1 ? "" : "s"}`;
