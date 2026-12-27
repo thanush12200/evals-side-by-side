@@ -1,0 +1,50 @@
+name: Check the branch
+
+# Only while this branch is being worked on. The same checks as in ci.yml, with the linter and pictures of the page.
+on:
+  push:
+    branches: [open-models]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-branch
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm test
+        if: ${{ !cancelled() }}
+      - run: npm run build
+        if: ${{ !cancelled() }}
+      - run: npm run e2e:build
+        if: ${{ !cancelled() }}
+      - run: npx playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
+      - run: npx playwright test
+        if: ${{ !cancelled() }}
+      - run: node scripts/pictures.mjs
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: |
+            .record/pictures
+            playwright-report
+          include-hidden-files: true
+          retention-days: 3
