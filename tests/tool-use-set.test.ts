@@ -90,7 +90,7 @@ describe("the tool-use set", () => {
 
   it.each(["The shop is closed on Sunday.", "Hi! Just a reminder that our shop is closed on Sundays."])("lets the message about the closed shop mean one Sunday or every Sunday: %s", async (text) => {
     const c = byId("message-two-people");
-    const turns = rightTurns(c).map((t) => ({ ...t, calls: t.calls?.map((x) => (x.name === "send_message" ? { ...x, args: { ...x.args, text } } : x)) }));
+    const turns = rightTurns(c).map((t) => ({ ...t, calls: t.calls?.map((x) => (x.name === "send_message" ? { ...x, args: { ...(x.args as object), text } } : x)) }));
     expect((await play(c, turns)).score).toMatchObject({ pass: true });
   });
 
