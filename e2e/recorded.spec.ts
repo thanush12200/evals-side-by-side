@@ -82,6 +82,15 @@ test("every answer can be opened, round by round", async ({ page }) => {
   await expect(section.locator('[data-testid^="case-"]')).toHaveCount(0);
 });
 
+test("beside the answers stands what every model was told first", async ({ page }) => {
+  await page.goto("/");
+  const section = recorded(page);
+  await section.getByRole("button", { name: "Basics" }).click();
+  await section.getByRole("button", { name: "See every answer" }).click();
+  // Without it nobody can see why "February 2028 has 29 days." does not pass.
+  await expect(section.getByText("Answer with the answer only, on one line, with no explanation.")).toBeVisible();
+});
+
 test("the other test set can be chosen, and its data downloaded", async ({ page }) => {
   await page.goto("/");
   const section = recorded(page);
