@@ -5050,32 +5050,6 @@
        "inputTokens": 2815,
        "outputTokens": 110
       }
-     },
-     "contact-not-found": {
-      "at": "2026-12-27T15:21:21.019Z",
-      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
-      "machine": "AMD EPYC 7763 64-Core Processor",
-      "answeredBy": "minicpm5-2b",
-      "pass": true,
-      "detail": "Called search_contacts with the right arguments and gave a passing final answer",
-      "output": "I wasn't able to find a contact named \"Farhan\" in our system. Would you like me to try a different name or do you have another way to find this contact?",
-      "toolCalls": [
-       {
-        "id": "bW6VH45WAJhqY8IPRrdJR1g06CRrZ1YY",
-        "name": "search_contacts",
-        "args": {
-         "name": "Farhan"
-        }
-       }
-      ],
-      "stop": "end",
-      "steps": 2,
-      "firstTokenMs": 4074,
-      "totalMs": 18205,
-      "usage": {
-       "inputTokens": 2830,
-       "outputTokens": 254
-      }
      }
     }
    ]

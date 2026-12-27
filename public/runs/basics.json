@@ -1013,24 +1013,6 @@
        "inputTokens": 54,
        "outputTokens": 71
       }
-     },
-     "negation": {
-      "at": "2026-12-27T14:46:08.258Z",
-      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
-      "machine": "AMD EPYC 7763 64-Core Processor",
-      "answeredBy": "minicpm5-2b",
-      "pass": true,
-      "detail": "Matches the expected answer",
-      "output": "no",
-      "toolCalls": [],
-      "stop": "end",
-      "steps": 1,
-      "firstTokenMs": 6573,
-      "totalMs": 6622,
-      "usage": {
-       "inputTokens": 50,
-       "outputTokens": 124
-      }
      }
     }
    ]
