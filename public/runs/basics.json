@@ -198,7 +198,7 @@
   "sort": "e3d42543092c92ae9b6f9866405bf82aa6c51d433fc6c22a8fccb3f87e8c0d6b",
   "negation": "163f29c70adc3d6c9d782388bb3088a84dc5397216cac10c997b5098b1c66176"
  },
- "updatedAt": "2026-12-27T16:17:52.987Z",
+ "updatedAt": "2026-12-27T14:51:33.373Z",
  "models": [
   {
    "id": "local/minicpm5-2b",
@@ -1015,9 +1015,9 @@
       }
      },
      "negation": {
-      "at": "2026-12-27T16:17:52.987Z",
-      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52136229963",
-      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "at": "2026-12-27T14:46:08.258Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
       "answeredBy": "minicpm5-2b",
       "pass": true,
       "detail": "Matches the expected answer",
@@ -1025,11 +1025,11 @@
       "toolCalls": [],
       "stop": "end",
       "steps": 1,
-      "firstTokenMs": 6906,
-      "totalMs": 6977,
+      "firstTokenMs": 6573,
+      "totalMs": 6622,
       "usage": {
        "inputTokens": 50,
-       "outputTokens": 87
+       "outputTokens": 124
       }
      }
     }
