@@ -19,7 +19,6 @@ jobs:
   todo:
     name: Which open models have answers missing
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 15
     outputs:
       models: ${{ steps.todo.outputs.models }}
@@ -112,7 +111,6 @@ jobs:
   services:
     name: Services with a key
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -146,7 +144,6 @@ jobs:
     # Also when one of the jobs above failed or the run was cancelled.
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 15
     permissions:
       contents: write
