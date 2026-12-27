@@ -13,7 +13,7 @@ import path from "node:path";
 import { collect, hostedTargets, recordOne, runRecorder, unfinished, type Result } from "@/recorder/command";
 import { RUNS_DIR } from "@/recorder/files";
 import { ALLOWANCES } from "@/recorder/models";
-import { OPEN_MODELS, openTarget, SERVER } from "@/recorder/open-models";
+import { jobOf, OPEN_MODELS, openTarget } from "@/recorder/open-models";
 import { defaultSleep } from "@/runner";
 import { BUILTIN_SUITES } from "@/suites/builtin";
 
@@ -35,7 +35,7 @@ const services = (out?: string) => runRecorder({ ...place, ...work(4), out, env:
 async function todo(): Promise<Result> {
   const missing = await unfinished({ ...place, targets: open });
   const models = OPEN_MODELS.filter((m) => missing.some((t) => t.model === m.id));
-  return { ok: true, report: JSON.stringify(models.map(({ id, label, url, sha256, options }) => ({ id, label, url, sha256, options, server: SERVER }))) };
+  return { ok: true, report: JSON.stringify(models.map(jobOf)) };
 }
 
 async function one(): Promise<Result> {

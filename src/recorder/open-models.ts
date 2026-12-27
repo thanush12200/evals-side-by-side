@@ -96,6 +96,9 @@ export const OPEN_MODELS: OpenModel[] = [
   },
 ];
 
+/** What the workflow is told about a model, to load it and its server and to check both files. */
+export const jobOf = ({ id, label, url, sha256, options }: OpenModel) => ({ id, label, url, sha256, options, server: SERVER });
+
 export function openTarget({ id, label, ...setup }: OpenModel): Recorded {
   return { id: `${local.id}/${id}`, provider: local, model: id, label, setup: { ...setup, server: SERVER.build } };
 }

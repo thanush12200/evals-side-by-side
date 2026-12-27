@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { ProviderError } from "@/providers/sse";
 import { collect, hostedTargets, recordOne, runRecorder, unfinished } from "@/recorder/command";
 import { readRecordings } from "@/recorder/files";
-import { OPEN_MODELS, openTarget } from "@/recorder/open-models";
+import { jobOf, OPEN_MODELS, openTarget, SERVER } from "@/recorder/open-models";
 import type { Suite } from "@/suites/types";
 import { fakeClock, model, setup } from "./fakes";
 
@@ -58,6 +58,11 @@ describe("recording open models, one job for each", () => {
     await recordOne({ target: b, dir, out: part("b"), suites: [suite], clock: fakeClock() });
     expect(readFileSync(path.join(dir, "one.json"), "utf8")).toBe(before);
     expect(readdirSync(parts).map((name) => answers(path.join(parts, name)))).toEqual([[["A", 6]], [["B", 6]]]);
+
+    // A model that is finished already is not copied into the part of another one either.
+    await recordOne({ target: own("a"), dir, out: dir, suites: [suite], clock: fakeClock() });
+    await recordOne({ target: b, dir, out: part("b"), suites: [suite], clock: fakeClock() });
+    expect(answers(part("b"))).toEqual([["B", 6]]);
   });
 
   it("puts the parts together in the order of the list", async () => {
@@ -119,6 +124,18 @@ describe("the list of open models", () => {
     // These words go to a shell as they are.
     expect(m.id).toMatch(/^[a-z0-9.-]+$/);
     expect(m.options).toMatch(/^[\w. -]+$/);
+  });
+  it("runs on one exact build of the server", () => {
+    expect(SERVER.url).toMatch(new RegExp(`^https://github\\.com/ggml-org/llama\\.cpp/releases/download/${SERVER.build}/llama-${SERVER.build}-bin-ubuntu-x64\\.tar\\.gz$`));
+    expect(SERVER.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it("tells the job of each model everything that the workflow reads, so that no checksum goes missing", () => {
+    const workflow = readFileSync(".github/workflows/record.yml", "utf8");
+    const read = [...workflow.matchAll(/matrix\.model\.([\w.]+)/g)].map(([, name]) => name);
+    expect(read).toEqual(expect.arrayContaining(["sha256", "server.sha256"]));
+    for (const m of OPEN_MODELS) {
+      for (const name of read) expect(name.split(".").reduce<unknown>((o, key) => (o as Record<string, unknown>)[key], jobOf(m)), `${m.id}: ${name}`).toMatch(/\S/);
+    }
   });
   it("is asked on this machine, under the name that the server is given", () => {
     const [first] = OPEN_MODELS;

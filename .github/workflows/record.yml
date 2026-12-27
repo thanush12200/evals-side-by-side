@@ -71,9 +71,12 @@ jobs:
         # A file of this size is loaded faster from its home than from GitHub's cache.
         run: |
           mkdir -p ~/files/server
-          curl -fsSL --retry 5 --retry-all-errors -o ~/files/server.tar.gz "$SERVER_URL"
-          curl -fsSL --retry 5 --retry-all-errors -o ~/files/model.gguf "$MODEL_URL"
-          printf '%s  %s\n' "$SERVER_SHA256" ~/files/server.tar.gz "$MODEL_SHA256" ~/files/model.gguf | sha256sum --check
+          # The last job waits for this one, so a download that stands still for a minute is started again.
+          load() { curl -fsSL --speed-time 60 --speed-limit 100000 --retry 5 --retry-all-errors -o "$1" "$2"; }
+          load ~/files/server.tar.gz "$SERVER_URL"
+          load ~/files/model.gguf "$MODEL_URL"
+          # "strict" makes a missing checksum fail as well. Without it that is only a warning.
+          printf '%s  %s\n' "$SERVER_SHA256" ~/files/server.tar.gz "$MODEL_SHA256" ~/files/model.gguf | sha256sum --check --strict
           tar xzf ~/files/server.tar.gz -C ~/files/server --strip-components 1
       - name: Start the server
         run: |
