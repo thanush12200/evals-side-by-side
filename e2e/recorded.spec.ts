@@ -27,6 +27,12 @@ test("a model that is right only sometimes scores below its average", async ({ p
   expect(await percent(0)).toBeLessThan(await percent(2));
 });
 
+test("a verdict stays on one line, so that it does not make every row of a phone twice as high", async ({ page }) => {
+  await page.goto("/");
+  const verdict = recorded(page).getByTestId("row-test/guesser").getByText(/^(Behind the top|No clear difference)/);
+  expect((await verdict.boundingBox())!.height).toBeLessThan(30);
+});
+
 test("when another model answered than the one asked for, its name is shown", async ({ page }) => {
   await page.goto("/");
   await expect(recorded(page).getByTestId("row-test/guesser")).toContainText("answered by other-lab/guesser-2");
