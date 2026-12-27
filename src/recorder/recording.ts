@@ -30,7 +30,7 @@ export interface Setup {
   sha256: string;
   /** What the server was started with, as far as it can change the answers. */
   options: string;
-  /** Whether it writes down its thoughts before it answers, as the options say. */
+  /** Whether the options let it write down thoughts before it answers. It decides itself when to do so. */
   thinks: boolean;
   /** The build of the server. */
   server: string;

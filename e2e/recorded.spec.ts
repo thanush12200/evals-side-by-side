@@ -47,7 +47,7 @@ test("an open model says whose it is, how large it is, and which file was used",
   await section.getByText("Which files, and how to run them yourself").click();
   const file = section.getByRole("listitem").filter({ hasText: "Unfinished" });
   await expect(file).toContainText("Apache-2.0");
-  await expect(file).toContainText("Thinks before it answers.");
+  await expect(file).toContainText("It may think before it answers.");
   await expect(file).toContainText("Ran on Made-up Processor 2");
   await expect(file).toContainText("5e".repeat(32));
   await expect(file.getByRole("link", { name: "unfinished-with-a-long-name-Q4_K_M.gguf" })).toHaveAttribute("href", /resolve\/(0f){20}\/unfinished/);

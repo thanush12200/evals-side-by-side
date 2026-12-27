@@ -130,12 +130,15 @@ Three things to know when you read the results:
 
 - These are 4-bit files. The numbers in a model are shortened to make it fit, which can cost it a
   few right answers.
-- Each model runs with the settings that its maker recommends. All six think before they answer,
-  because that is how they come. A thought is not part of the answer and is not saved.
+- Each model runs with the settings that its maker recommends. All six may think before they
+  answer, because that is how they come. The two Nemotron models mostly skipped it on the short
+  questions. A thought is not part of the answer and is not saved.
 - The times are those of a free machine, not of a paid service. The type of processor changes
   from run to run and decides the speed. Each answer says which one it was made on.
 
 To repeat it, fork the repository, delete `public/runs` and start the workflow "Record" by hand.
+The first full recording took 79 minutes. Every model has a machine of its own, the quickest was
+done after 20 minutes and the slowest after 78.
 To try another model, add it to the list with the checksum of its file, and the next run asks it.
 Another file, another build of llama.cpp or another option counts as another model, so it is asked
 everything again.
@@ -214,9 +217,11 @@ other questions of the same kind, not whether these questions match your own wor
 In the tool-use set the calls are checked exactly, and the wording of an answer by pattern.
 To see how often a pattern refuses a right answer, 1,160 right answers were written by
 language models that had not seen the patterns. 24 of them (2%) were refused. Those are fixed
-since, so the error on new wording should be about that or a little lower. In the other direction, an answer that
-contradicts calls that were right, such as naming the wrong date after setting the right
-one, can still pass.
+since. The recording of the six open models was the next test: 37 of its 990 answers were judged
+wrong, and when those were read one by one, 3 turned out to be right. The two checks behind them
+are repaired. In the other direction, an answer that contradicts calls that were right, such as
+naming the wrong date after setting the right one, can still pass. One of the recorded answers
+does just that.
 
 The interface components under `src/components` come from the Magic UI portfolio template
 (MIT). See `LICENSE`.

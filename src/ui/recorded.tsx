@@ -111,7 +111,7 @@ function OpenModels({ rows }: { rows: RecordedView["rows"] }) {
               <a className={cn(link, "wrap-anywhere")} href={m.page}>
                 {m.page.replace(/^https:\/\/(huggingface\.co\/)?/, "")}
               </a>
-              {m.thinks && ". Thinks before it answers."}
+              {m.thinks && ". It may think before it answers."}
               <div className="text-xs wrap-anywhere">
                 <a className={link} href={m.url}>
                   {m.url.split("/").at(-1)}

@@ -25,7 +25,7 @@ const COMMON = "-c 16384 -fa on --min-p 0";
 
 /**
  * The open models on the front page, smallest file first: 4-bit files that fit into the 16 GB of GitHub's free machine.
- * Each runs with the settings that its maker recommends, and thinks before it answers when that is how it comes.
+ * Each runs with the settings that its maker recommends, and may think before it answers when that is how it comes.
  */
 export const OPEN_MODELS: OpenModel[] = [
   {
