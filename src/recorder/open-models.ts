@@ -72,6 +72,28 @@ export const OPEN_MODELS: OpenModel[] = [
     options: `${COMMON} --temp 1 --top-p 0.95 --top-k 64 --reasoning on`,
     thinks: true,
   },
+  {
+    id: "minicpm5-15b-a2.5b",
+    label: "MiniCPM5-15B-A2.5B",
+    maker: "OpenBMB",
+    licence: "Apache-2.0",
+    ...file("openbmb/MiniCPM5-15B-A2.5B-GGUF", "b88a7997e986940c7c55bb6f584ff73d2322ae66", "MiniCPM5-15B-A2.5B-Q4_K_M.gguf"),
+    bytes: 9115883936,
+    sha256: "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523",
+    options: `${COMMON} --temp 1 --top-p 0.95 --top-k 0 --reasoning on`,
+    thinks: true,
+  },
+  {
+    id: "gpt-oss-20b",
+    label: "gpt-oss-20b",
+    maker: "OpenAI",
+    licence: "Apache-2.0",
+    ...file("ggml-org/gpt-oss-20b-GGUF", "41e8a94d15d62070b36cf4553a0250717ecf46b8", "gpt-oss-20b-MXFP4.gguf"),
+    bytes: 12109566624,
+    sha256: "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
+    options: `${COMMON} --temp 1 --top-p 1 --top-k 0 --reasoning-effort medium`,
+    thinks: true,
+  },
 ];
 
 export function openTarget({ id, label, ...setup }: OpenModel): Recorded {
