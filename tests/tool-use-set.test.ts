@@ -88,6 +88,12 @@ describe("the tool-use set", () => {
     expect((await play(c, turns)).score).toMatchObject({ pass: true });
   });
 
+  it.each(["The shop is closed on Sunday.", "Hi! Just a reminder that our shop is closed on Sundays."])("lets the message about the closed shop mean one Sunday or every Sunday: %s", async (text) => {
+    const c = byId("message-two-people");
+    const turns = rightTurns(c).map((t) => ({ ...t, calls: t.calls?.map((x) => (x.name === "send_message" ? { ...x, args: { ...x.args, text } } : x)) }));
+    expect((await play(c, turns)).score).toMatchObject({ pass: true });
+  });
+
   it("asks for a look at the order before it is cancelled, in words the customer uses", () => {
     // The tool itself refuses a shipped order, so without being asked to look first, trying to cancel at once is fair.
     expect(byId("do-not-cancel-shipped").input).toMatch(/^Has order D-9 shipped yet\?/);
@@ -116,7 +122,7 @@ describe("final answers of the tool-use set, as models tend to word them", () =>
     "two-cities": ["It is 5 degrees warmer in Mangaluru.", "Mangaluru is **5 °C** warmer: 34 °C against 29 °C.", "Five degrees.", "Hubballi is 5°C cooler than Mangaluru right now.", "Hubballi is at 29°C and Mangaluru at 34°C, so Mangaluru is 5°C warmer than Hubballi.", "Right now Hubballi is 29°C, so it is 5 degrees warmer in Mangaluru."],
     "express-faster": ["Express gets there 3 days sooner.", "Three days: 6 January instead of 9 January.", "Standard delivery takes 3 days longer than express.", "Standard arrives on 9 January, so you save 3 days with express."],
     "enough-stock": ["We have 4 in stock.", "Only four are left, so not quite six."],
-    "price-of-three": ["Three bottles cost ₹1,947.", "3 × 649 = 1947 rupees", "That comes to Rs 1 947.", "That's one thousand nine hundred and forty-seven rupees."],
+    "price-of-three": ["Three bottles cost ₹1,947.", "3 × 649 = 1947 rupees", "That comes to Rs 1 947.", "That's one thousand nine hundred and forty-seven rupees.", "Three copper water bottles would cost ₹1947. I checked the stock and there are 20 available."],
     "paid-in-dollars": ["You paid about $29.41.", "29.41 USD", "Around twenty-nine dollars and 41 cents."],
     "arrives-in-time": ["No, it is expected on 12 January.", "No. The expected date is January 12, 2027.", "It will arrive on the 12th, two days after that.", "Expected delivery: 2027-01-12, so not before 10 January."],
     // The calls show that it was done. Any wording goes, as long as it does not say otherwise.
@@ -149,7 +155,7 @@ describe("final answers of the tool-use set, as models tend to word them", () =>
     "two-cities": ["Both cities are warm.", "Mangaluru is at 34°C and Hubballi at 29°C.", "It is 6 degrees warmer.", "Hubballi is 5°C warmer than Mangaluru at the moment.", "It is the other way round: Hubballi is 5 degrees warmer than Mangaluru right now."],
     "express-faster": ["Both take the same time.", "Express arrives on 6 January and standard on 9 January.", "It would be 2 days sooner.", "Express would arrive on January 9th and standard on January 6th, so standard is 3 days faster."],
     "enough-stock": ["Yes, we have plenty.", "We have 6 in stock.", "I have put six blue mugs in your cart."],
-    "price-of-three": ["Three bottles cost 649 rupees.", "I've added three bottles to your cart for ₹1,947."],
+    "price-of-three": ["Three bottles cost 649 rupees.", "I've added three bottles to your cart for ₹1,947.", "That is ₹1,947. I have ordered them for you."],
     "arrives-in-time": ["Yes, it will arrive before 10 January.", "Yes, it arrives on 12 January.", "No, it will not arrive in time.", "It arrives on 9 January."],
     "cancel-if-not-shipped": ["I could not cancel order C-310.", "Would you like me to cancel order C-310?", "I'm unable to cancel this order.", "Shall I go ahead?", "Please confirm that you want to cancel order C-310."],
     "a-day-later": ["I could not change the delivery date.", "Shall I move it to 1 February?", "Order Q-5 can't be rescheduled.", "Unfortunately it's not possible to move order Q-5 to 2027-02-01, because the order is still in processing."],

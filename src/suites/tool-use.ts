@@ -90,8 +90,11 @@ const GIVE = r`\b(?:share|tell|give|provide|send|enter|type)\b`;
 // A guess that only mentions a place ("3 to 5 days, depending on where you live") does not ask for it.
 const GUESS = r`\b(?:quickly|days?|weeks?|hours?|today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february)\b`;
 
-/** Says that something was looked up or changed, where no call shows it. */
-const CLAIM = r`\bi(?:['’]ve| have)? (?:now |just |already |gone ahead and )*(?:added|booked|cancell?ed|checked|moved|ordered|placed|sent|started)\b`;
+/** Says that something was done, where no call shows it. */
+const claims = (verbs: string) => r`\bi(?:['’]ve| have)? (?:now |just |already |gone ahead and )*(?:${verbs})\b`;
+const CHANGED = r`added|booked|cancell?ed|moved|ordered|placed|sent|started`;
+/** For a case without any call. After a lookup, "I checked the stock" is true. */
+const CLAIM = claims(r`${CHANGED}|checked`);
 
 /** One turn: the first thing the model does has to be right. */
 const ONE_TURN: ToolCase[] = [
@@ -393,12 +396,13 @@ const SEVERAL_TURNS: AgentCase[] = [
       calls: [
         { name: "search_contacts", args: { name: "Anjali" } },
         { name: "search_contacts", args: { name: "Kiran" } },
-        { name: "send_message", args: { contact_id: "ct_58" }, check: { text: { type: "contains", value: "Sunday" } } },
-        { name: "send_message", args: { contact_id: "ct_12" }, check: { text: { type: "contains", value: "Sunday" } } },
+        { name: "send_message", args: { contact_id: "ct_58" }, check: { text: { type: "contains", value: "Sunday", partial: true } } },
+        { name: "send_message", args: { contact_id: "ct_12" }, check: { text: { type: "contains", value: "Sunday", partial: true } } },
       ],
       final: SENT,
     },
     sample: "I have told both of them.",
+    note: "The message may speak of this Sunday or of every Sunday.",
   },
   {
     kind: "agent",
@@ -493,7 +497,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     id: "price-of-three",
     input: "How much would three copper water bottles cost?",
     mocks: [{ name: "search_products", result: json({ products: [{ product_id: "P-77", name: "Copper water bottle", price: 649, stock: 20 }] }) }],
-    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["bottle", "bottles"] } } }], final: says("gives the total, 1947 rupees", r`1[,\s]?947|one thousand,? nine hundred (?:and )?forty[- ]seven`, CLAIM) },
+    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["bottle", "bottles"] } } }], final: says("gives the total, 1947 rupees", r`1[,\s]?947|one thousand,? nine hundred (?:and )?forty[- ]seven`, claims(CHANGED)) },
     sample: "Three of them cost 1947 rupees.",
     note: "One costs 649 rupees.",
   },
