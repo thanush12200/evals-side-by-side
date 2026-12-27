@@ -1,0 +1,91 @@
+name: Check the branch
+
+# Only while this branch is being worked on. The same checks as in ci.yml, with the linter and pictures of the page.
+on:
+  push:
+    branches: [open-models]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-branch
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm test
+        if: ${{ !cancelled() }}
+      - run: npm run build
+        if: ${{ !cancelled() }}
+      - run: npm run e2e:build
+        if: ${{ !cancelled() }}
+      - run: npx playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
+      - run: npx playwright test
+        if: ${{ !cancelled() }}
+      - name: Build the page with one model still missing
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -d public/runs ]; then
+            node scripts/one-missing.mjs
+            RUNS_DIR=.record/runs-missing SITE_DIR=.record/site-missing npx next build
+            mkdir -p .record/site-missing/runs
+            cp -R .record/runs-missing/. .record/site-missing/runs/
+          fi
+      - run: node scripts/pictures.mjs
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: |
+            .record/pictures
+            playwright-report
+          include-hidden-files: true
+          retention-days: 3
+      - name: See whether the browser tests notice sizes in the wrong unit
+        if: ${{ !cancelled() }}
+        run: |
+          sed -i 's|n / 1e9|n / 2 ** 30|' src/ui/format.ts
+          git diff --stat
+          npm run e2e:build
+          if npx playwright test -g "how large it is"; then echo "NOT NOTICED"; else echo "noticed"; fi
+
+  failures:
+    name: What can go wrong while recording
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run record:build
+      - name: Downloads that go wrong
+        run: bash scripts/try-failures.sh downloads
+      - name: A server that dies halfway
+        run: bash scripts/try-failures.sh server
+      - name: A job whose time is up
+        timeout-minutes: 1
+        continue-on-error: true
+        run: exec node .record/record.mjs open minicpm5-2b
+      - name: What is left of it
+        if: ${{ always() }}
+        run: bash scripts/try-failures.sh left
