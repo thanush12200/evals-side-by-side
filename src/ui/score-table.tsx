@@ -86,7 +86,7 @@ export function ScoreTable({ rows, rounds }: Props) {
                   <td className="px-4 py-3 tabular-nums">{ms(s.medianFirstTokenMs)}</td>
                   <td className="px-4 py-3 tabular-nums">{ms(s.medianTotalMs)}</td>
                   {!rounds && <td className="px-4 py-3 tabular-nums">{usd(s.cost)}</td>}
-                  <td className="px-4 py-3">{v && <span className={TONE[v.tone]}>{v.text}</span>}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{v && <span className={TONE[v.tone]}>{v.text}</span>}</td>
                 </tr>
               );
             })}
