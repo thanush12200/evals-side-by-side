@@ -108,7 +108,7 @@ export function ScoreTable({ rows, rounds }: Props) {
           </li>
           <li>
             <b>Verdict</b> compares each model with the top one, case by case, and allows for the number of models compared.
-            "No clear difference" means the gap could be luck.
+            &quot;No clear difference&quot; means the gap could be luck.
           </li>
           {!rounds && <li>Each case is run once. A model can answer differently on another run, and the range does not cover that.</li>}
           <li>
@@ -117,7 +117,7 @@ export function ScoreTable({ rows, rounds }: Props) {
             {rows.some((r) => r.setup) &&
               " Open models were timed on GitHub's free machine. Its type of processor changes from run to run and decides the speed, so small differences between models say nothing."}
           </li>
-          {rows.some((r) => r.errors > 0) && <li>Cases that failed to run are left out of that model's score. Use "Retry failed cases" to fill them in.</li>}
+          {rows.some((r) => r.errors > 0) && <li>Cases that failed to run are left out of that model&apos;s score. Use &quot;Retry failed cases&quot; to fill them in.</li>}
         </ul>
       </details>
     </>
