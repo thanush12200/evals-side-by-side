@@ -48,7 +48,8 @@ test("an open model says whose it is, how large it is, and which file was used",
   await expect(section.getByTestId("row-local/unfinished")).toContainText("Acme, 12.1 GB");
   await expect(section.getByTestId("row-test/steady")).toContainText("on Test service");
 
-  await expect(section).toContainText("shortened 4-bit files of 4.1 to 12.1 GB");
+  // Not all of them: gpt-oss-20b was made in 4 bits by its maker.
+  await expect(section).toContainText("The open models are 4-bit files of 4.1 to 12.1 GB. Most of them were shortened to fit");
 
   await section.getByText("Which files, and how to run them yourself").click();
   const file = section.getByRole("listitem").filter({ hasText: "Unfinished" });

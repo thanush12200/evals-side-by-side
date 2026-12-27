@@ -97,7 +97,7 @@ function OpenModels({ rows }: { rows: RecordedView["rows"] }) {
   return (
     <div className="grid gap-2 text-sm text-muted-foreground">
       <p>
-        The open models are shortened 4-bit files of {gb(...open.map((m) => m.bytes))}. Shortening makes them fit, and can cost a model a few right
+        The open models are 4-bit files of {gb(...open.map((m) => m.bytes))}. Most of them were shortened to fit, which can cost a model a few right
         answers. They ran on the machine that GitHub gives to public projects for nothing: 4 processors, 16 GB of memory, no graphics card. So this
         cost nothing, and the times are those of a free machine, not of a paid service.
       </p>
