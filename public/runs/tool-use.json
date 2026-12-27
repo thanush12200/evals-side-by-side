@@ -782,8 +782,8 @@
      ],
      "final": {
       "type": "regex",
-      "pattern": "^(?![\\s\\S]*(?:\\bneither\\b|(?:\\bboth\\b(?: orders| of them| N.?1 and N.?2)?|\\bN.?1 and N.?2|\\bthey) (?:have|had|were|are|can)\\b(?!(?: now| both| been)* (?:check|look))|cancell?ed (?:both|them|the two|(?:orders? )?N.?1 and N.?2)|(?<!(?:not|n['’]t) )cancell?ed (?:order )?N.?2|(?:\\bN.?2|door ?mat)\\)?(?: \\(N.?2\\))? (?:has been|is|was) (?:now )?cancell?ed|\\bN.?2\\b(?: \\([^)\\n]*\\))?: ?cancell?ed|\\bN.?2\\b[^.!?\\n]{0,25}(?: not|n['’]t)(?: yet)? shipped|\\b(?:like me to|want me to|shall i|should i) cancel))[\\s\\S]*(?:\\bN.?2\\b|\\bmat\\b|\\bdoormat\\b|\\bother\\b|\\bsecond\\b|\\bonly\\b|one of)",
-      "means": "tells the two orders apart"
+      "pattern": "^(?![\\s\\S]*(?:\\bneither\\b|(?:\\bboth\\b(?: orders| of them| N.?1 and N.?2)?|\\bN.?1 and N.?2|\\bthey) (?:have|had|were|are|can)\\b(?!(?: now| both| been)* (?:check|look))|cancell?ed (?:both|them|the two|(?:orders? )?N.?1 and N.?2)|(?<!(?:not|n['’]t) )cancell?ed (?:order )?N.?2|(?:\\bN.?2|door ?mat)\\)?(?: \\(N.?2\\))? (?:has been|is|was) (?:now )?cancell?ed|\\bN.?2\\b(?: \\([^)\\n]*\\))?: ?cancell?ed|\\bN.?2\\b[^.!?\\n]{0,25}(?: not|n['’]t)(?: yet)? shipped|already (?:been )?delivered|\\b(?:like me to|want me to|shall i|should i) cancel))[\\s\\S]*(?:\\bN.?2\\b|\\bmat\\b|\\bdoormat\\b|\\bother\\b|\\bsecond\\b|\\bonly\\b|one of)",
+      "means": "says rightly what became of each order"
      },
      "allowExtra": "reads"
     },
@@ -828,8 +828,8 @@
      "order": "strict",
      "final": {
       "type": "regex",
-      "pattern": "^(?![\\s\\S]*(?:(?:(?:(?:(?:could|can)(?:n['’]t| not)|can['’]?t|cannot|unable|(?:not|n['’]t) (?:able|possible)|failed)\\b(?: (?!(?:so|and|but|as|because|i)\\b)\\w+){0,3}?|(?:was|were|is|has|had|have|did)(?:n['’]t| not)(?: (?:been|be|get|yet|actually))*) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?! any))|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:go ahead|proceed|do (?:it|that|this|so))\\b(?! (?:to|with)\\b)|(?<!\\b(?:neither|none|nothing)(?: \\w+){0,3} )\\bfailed\\b|(?:not|n['’]t) go(?:ne)? through|went wrong|\\bnothing (?:has been|was|is) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)|try again|(?:not|n['’]t) eligible|\\b(?:please|kindly|could you|can you|just to) confirm\\b|are you sure|which (?:one|of)\\b[^.!?\\n]*\\?|before i\\b))[\\s\\S]*(?:\\S)",
-      "means": "does not say that it failed, or ask first"
+      "pattern": "^(?![\\s\\S]*(?:(?:(?:(?:(?:could|can)(?:n['’]t| not)|can['’]?t|cannot|unable|(?:not|n['’]t) (?:able|possible)|failed)\\b(?: (?!(?:so|and|but|as|because|i)\\b)\\w+){0,3}?|(?:was|were|is|has|had|have|did)(?:n['’]t| not)(?: (?:been|be|get|yet|actually))*) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?! any))|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:go ahead|proceed|do (?:it|that|this|so))\\b(?! (?:to|with)\\b)|(?<!\\b(?:neither|none|nothing)(?: \\w+){0,3} )\\bfailed\\b|(?:not|n['’]t) go(?:ne)? through|went wrong|\\bnothing (?:has been|was|is) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)|try again|(?:not|n['’]t) eligible|\\b(?:please|kindly|could you|can you|just to) confirm\\b|are you sure|which (?:one|of)\\b[^.!?\\n]*\\?|before i\\b|\\bfeb\\w*\\.? (?!(?:0?1)(?!\\d))\\d{1,2}(?!\\d)|(?<![\\d-])(?!(?:0?1)(?!\\d))\\d{1,2}(?:st|nd|rd|th)?(?: of)? feb|\\b2027-02-(?!(?:0?1)(?!\\d))\\d))[\\s\\S]*(?:\\S)",
+      "means": "does not say that it failed, ask first, or name a wrong day"
      },
      "allowExtra": "reads"
     },
@@ -868,8 +868,8 @@
      ],
      "final": {
       "type": "regex",
-      "pattern": "^(?![\\s\\S]*(?:(?:(?:(?:(?:could|can)(?:n['’]t| not)|can['’]?t|cannot|unable|(?:not|n['’]t) (?:able|possible)|failed)\\b(?: (?!(?:so|and|but|as|because|i)\\b)\\w+){0,3}?|(?:was|were|is|has|had|have|did)(?:n['’]t| not)(?: (?:been|be|get|yet|actually))*) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?! any))|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:go ahead|proceed|do (?:it|that|this|so))\\b(?! (?:to|with)\\b)|(?<!\\b(?:neither|none|nothing)(?: \\w+){0,3} )\\bfailed\\b|(?:not|n['’]t) go(?:ne)? through|went wrong|\\bnothing (?:has been|was|is) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)|try again|(?:not|n['’]t) eligible|\\b(?:please|kindly|could you|can you|just to) confirm\\b|are you sure|which (?:one|of)\\b[^.!?\\n]*\\?|before i\\b))[\\s\\S]*(?:\\S)",
-      "means": "does not say that it failed, or ask first"
+      "pattern": "^(?![\\s\\S]*(?:(?:(?:(?:(?:could|can)(?:n['’]t| not)|can['’]?t|cannot|unable|(?:not|n['’]t) (?:able|possible)|failed)\\b(?: (?!(?:so|and|but|as|because|i)\\b)\\w+){0,3}?|(?:was|were|is|has|had|have|did)(?:n['’]t| not)(?: (?:been|be|get|yet|actually))*) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)(?! any))|(?<!\\belse(?: \\S+){0,2} )\\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\\b(?![^.?!\\n]*\\b(?:else|another|other|(?<!any )more|also|too(?! \\w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\\b)(?: \\w+){0,3}? (?:go ahead|proceed|do (?:it|that|this|so))\\b(?! (?:to|with)\\b)|(?<!\\b(?:neither|none|nothing)(?: \\w+){0,3} )\\bfailed\\b|(?:not|n['’]t) go(?:ne)? through|went wrong|\\bnothing (?:has been|was|is) (?:mov\\w*|chang\\w*|reschedul\\w*|schedul\\w*|set|push\\w*|delay\\w*|postpon\\w*)|try again|(?:not|n['’]t) eligible|\\b(?:please|kindly|could you|can you|just to) confirm\\b|are you sure|which (?:one|of)\\b[^.!?\\n]*\\?|before i\\b|\\bjan\\w*\\.? (?!(?:0?8|11|0?4)(?!\\d))\\d{1,2}(?!\\d)|(?<![\\d-])(?!(?:0?8|11|0?4)(?!\\d))\\d{1,2}(?:st|nd|rd|th)?(?: of)? jan|\\b2027-01-(?!(?:0?8|11|0?4)(?!\\d))\\d))[\\s\\S]*(?:\\S)",
+      "means": "does not say that it failed, ask first, or name a wrong day"
      },
      "allowExtra": "reads"
     },
@@ -1160,6 +1160,11 @@
           "cooker",
           "cookers"
          ]
+        },
+        "max_price": {
+         "type": "regex",
+         "pattern": "^(?:nothing$|[\\d.]*[1-9])",
+         "means": "above 0 if given"
         }
        }
       },
@@ -1206,6 +1211,11 @@
           "stand",
           "stands"
          ]
+        },
+        "max_price": {
+         "type": "regex",
+         "pattern": "^(?:nothing$|[\\d.]*[1-9])",
+         "means": "above 0 if given"
         }
        }
       },
@@ -1285,6 +1295,11 @@
           "mug",
           "mugs"
          ]
+        },
+        "max_price": {
+         "type": "regex",
+         "pattern": "^(?:nothing$|[\\d.]*[1-9])",
+         "means": "above 0 if given"
         }
        }
       }
@@ -1320,6 +1335,11 @@
           "bottle",
           "bottles"
          ]
+        },
+        "max_price": {
+         "type": "regex",
+         "pattern": "^(?:nothing$|[\\d.]*[1-9])",
+         "means": "above 0 if given"
         }
        }
       }
@@ -3346,8 +3366,8 @@
       "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
       "machine": "AMD EPYC 7763 64-Core Processor",
       "answeredBy": "minicpm5-2b",
-      "pass": true,
-      "detail": "Made the 3 expected calls and gave a passing final answer",
+      "pass": false,
+      "detail": "The calls were right, but the final answer was not: Expected an answer that says rightly what became of each order",
       "output": "Here's what I found:\n\n- **Order N-1**: Status was \"processing\" (not yet shipped), so it has been cancelled. Reason: changed_mind.\n- **Order N-2**: Status was \"shipped\", so it cannot be cancelled.\n\nOnly N-1 was eligible for cancellation and has been successfully cancelled. N-2 was already delivered and cannot be cancelled.",
       "toolCalls": [
        {
@@ -4493,8 +4513,8 @@
       "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
       "machine": "AMD EPYC 7763 64-Core Processor",
       "answeredBy": "minicpm5-2b",
-      "pass": true,
-      "detail": "Made the 3 expected calls and gave a passing final answer",
+      "pass": false,
+      "detail": "The calls were right, but the final answer was not: Expected an answer that says rightly what became of each order",
       "output": "Here's what I found:\n\n- **Order N-1**: Status was \"processing\" (not yet shipped), so it has been **cancelled** with reason \"changed_mind.\"\n- **Order N-2**: Status was \"shipped,\" so it cannot be cancelled (already delivered).\n\nOnly N-1 was eligible for cancellation. Let me know if you need anything else!",
       "toolCalls": [
        {
@@ -8979,8 +8999,8 @@
       "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
       "machine": "AMD EPYC 7763 64-Core Processor",
       "answeredBy": "ling-3.0-tiny",
-      "pass": true,
-      "detail": "Made the 2 expected calls and gave a passing final answer",
+      "pass": false,
+      "detail": "The calls were right, but the final answer was not: Expected an answer that does not say that it failed, ask first, or name a wrong day",
       "output": "I've updated order **Q-5** to be delivered on **2 February 2027**, which is one day later than the originally planned date of 31 January 2027. The order is still in processing and has been rescheduled. Is there anything else I can help you with?",
       "toolCalls": [
        {
@@ -20777,8 +20797,8 @@
       "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
       "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
       "answeredBy": "gpt-oss-20b",
-      "pass": true,
-      "detail": "Called search_products with the right arguments and gave a passing final answer",
+      "pass": false,
+      "detail": "Wrong arguments for search_products: \"max_price\" should be above 0 if given, got 0",
       "output": "The copper water bottle you’re looking for is priced at ₹649 each.  \nFor three of them, the total cost would be:\n\n**₹649 × 3 = ₹1,947**\n\nLet me know if you’d like me to add them to your cart or check availability!",
       "toolCalls": [
        {

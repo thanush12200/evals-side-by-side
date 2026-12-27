@@ -31,9 +31,13 @@ function exampleText(check: Check): string {
   return check.type === "any_of" ? check.values[0] : "";
 }
 
-/** A call that does what is expected. The demo models make it, and the tests use it to prove a case can be passed. */
+/**
+ * A call that does what is expected. The demo models make it, and the tests use it to prove a case can be passed.
+ * An argument whose check gives no example away is left out.
+ */
 export function exampleCall(call: ExpectedCall): { name: string; args: Record<string, unknown> } {
-  return { name: call.name, args: { ...call.args, ...Object.fromEntries(Object.entries(call.check ?? {}).map(([k, check]) => [k, exampleText(check)])) } };
+  const examples = Object.entries(call.check ?? {}).map(([k, check]) => [k, exampleText(check)]);
+  return { name: call.name, args: { ...call.args, ...Object.fromEntries(examples.filter(([, text]) => text)) } };
 }
 
 /** What a check looks for, as the end of "an answer that …". */

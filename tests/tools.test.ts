@@ -91,6 +91,11 @@ describe("scoreCalls", () => {
     expect(scoreCalls([call("send_message", { to: "Meera", text: "It comes soon." })], say, tools).detail).toBe('Wrong arguments for send_message: "text" was "It comes soon.". Does not contain "tomorrow"');
     expect(scoreCalls([call("send_message", { to: "Ravi", text: "tomorrow" })], say, tools).detail).toBe('Wrong arguments for send_message: "to" should be "Meera", got "Ravi"');
   });
+  it("says in words what a pattern wants of an argument, also of one that may be left out", () => {
+    const celsius = { calls: [{ name: "get_weather", args: { city: "Hospet" }, check: { unit: { type: "regex" as const, pattern: "^(?:nothing|celsius)$", means: "celsius if given" } } }] };
+    expect(scoreCalls([call("get_weather", { city: "Hospet" })], celsius, tools).pass).toBe(true);
+    expect(scoreCalls([call("get_weather", { city: "Hospet", unit: "fahrenheit" })], celsius, tools).detail).toBe('Wrong arguments for get_weather: "unit" should be celsius if given, got "fahrenheit"');
+  });
   it("accepts parallel calls in any order by default, and checks order when asked", () => {
     const both = { calls: [{ name: "get_weather", args: { city: "Hospet" } }, { name: "get_weather", args: { city: "Mysuru" } }] };
     const swapped = [call("get_weather", { city: "Mysuru" }, "a"), call("get_weather", { city: "Hospet" }, "b")];
@@ -202,6 +207,22 @@ describe("runner with tools", () => {
     expect(result.t.two.output).toBe("");
     // The clock is read at the start of the case, at the start of the turn and at the first piece of the answer, which is the call.
     expect(result.t.two.firstTokenMs).toBe(10);
+  });
+
+  it("forgets what a model thought in a try that broke off", async () => {
+    const seen: Msg[][] = [];
+    const p = scripted([{ thoughts: "First the weather.", calls: [call("get_weather", { city: "Hospet" }, "a")] }, { text: "sent" }], seen);
+    let tries = 0;
+    const breaksOff: Provider = {
+      ...p,
+      async *chat(...request) {
+        if (++tries > 1) return yield* p.chat(...request);
+        yield { type: "thoughts", text: "Let me" };
+        throw new TypeError("terminated");
+      },
+    };
+    await runSuite({ suite: { ...suite, cases: [suite.cases[1]] }, targets: [target(breaksOff)], sleep: async () => {} });
+    expect(seen[1].at(-2)).toMatchObject({ role: "assistant", thoughts: "First the weather." });
   });
 
   it("tells the model when it calls a tool with arguments no mock covers", async () => {
