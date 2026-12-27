@@ -217,11 +217,12 @@ The interval reflects how many cases there are. It says how far the score could 
 other questions of the same kind, not whether these questions match your own work.
 
 In the tool-use set a call needs the right tool and the right arguments, and the wording of an
-answer is checked by pattern. To see how often a pattern refuses a right answer, 1,160 right answers were written by
-language models that had not seen the patterns. 24 of them (2%) were refused. Those are fixed
-since. The recording of the six open models was the next test. A language model read all 990
-answers and judged them again. The checks had refused 3 right ones and let 4 wrong ones pass, so
-they were repaired and the answers scored again. The models were too close to call before and after.
+answer is checked by pattern. To see how often a pattern refuses a right answer, 1,160 right
+answers were written by language models that had not seen the patterns. 24 of them (2%) were
+refused. Those are fixed since. The recording of the six open models was the next test. A language
+model read all 990 answers and judged them again. The checks had refused 3 right ones and let 4
+wrong ones pass, so they were repaired and the answers scored again. The models were too close to
+call before and after.
 
 An answer that does the right thing can still say something wrong beside it and pass. About 20 of
 the recorded ones do, such as "one short of the six you need" when 4 are in stock.

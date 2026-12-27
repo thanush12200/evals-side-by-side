@@ -280,6 +280,10 @@ describe("a llama.cpp server on this machine", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: 503, message: "Loading model", type: "unavailable_error" } }, { status: 503 })));
     await expect(ask()).rejects.toThrow(/503/);
   });
+  it("does not take half an answer for a whole one when the server dies in the middle", async () => {
+    answering(line({ choices: [{ delta: { content: "The capital of" } }] }));
+    await expect(ask()).rejects.toThrow(/stopped before the answer was finished/);
+  });
 });
 
 it("a hosted service is never sent thoughts, which it may not know", async () => {
