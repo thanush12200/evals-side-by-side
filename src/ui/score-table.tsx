@@ -48,7 +48,7 @@ export function ScoreTable({ rows, rounds }: Props) {
                     <span className="whitespace-nowrap">{s.label}</span>
                     {s.via && (
                       <div className="text-xs font-normal text-muted-foreground">
-                        {s.setup ? `${s.setup.maker}, ${gb(s.setup.bytes)}${s.setup.thinks ? ", thinks first" : ""}` : `on ${s.via}`}
+                        {s.setup ? `${s.setup.maker}, ${gb(s.setup.bytes)}` : `on ${s.via}`}
                       </div>
                     )}
                     {s.answeredBy?.map(({ name, answers, of }) => (

@@ -39,14 +39,15 @@ test("an open model says whose it is, how large it is, and which file was used",
   const section = recorded(page);
   await section.getByRole("button", { name: "Basics" }).click();
   await expect(section.getByTestId("row-local/shaky")).toContainText("Acme, 4.1 GB");
-  await expect(section.getByTestId("row-local/unfinished")).toContainText("Acme, 12.1 GB, thinks first");
+  await expect(section.getByTestId("row-local/unfinished")).toContainText("Acme, 12.1 GB");
   await expect(section.getByTestId("row-test/steady")).toContainText("on Test service");
 
-  await expect(section).toContainText("files of 4.1 GB to 12.1 GB, shortened to about 4 bits a number");
+  await expect(section).toContainText("shortened 4-bit files of 4.1 to 12.1 GB");
 
   await section.getByText("Which files, and how to run them yourself").click();
   const file = section.getByRole("listitem").filter({ hasText: "Unfinished" });
   await expect(file).toContainText("Apache-2.0");
+  await expect(file).toContainText("Thinks before it answers.");
   await expect(file).toContainText("Ran on Made-up Processor 2");
   await expect(file).toContainText("5e".repeat(32));
   await expect(file.getByRole("link", { name: "unfinished-with-a-long-name-Q4_K_M.gguf" })).toHaveAttribute("href", /resolve\/(0f){20}\/unfinished/);

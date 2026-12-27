@@ -14,8 +14,10 @@ export function usd(x: number | undefined): string {
   return `$${x.toFixed(2)}`;
 }
 
-export function gb(bytes: number): string {
-  return `${(bytes / 1e9).toFixed(1)} GB`;
+/** The size of one file, or of the smallest and the largest of several. A number stays on one line with its unit. */
+export function gb(...bytes: number[]): string {
+  const sizes = [Math.min(...bytes), Math.max(...bytes)].map((n) => (n / 1e9).toFixed(1));
+  return `${[...new Set(sizes)].join(" to ")}\u00a0GB`;
 }
 
 /** "1 case", "40 cases". */

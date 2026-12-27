@@ -94,14 +94,12 @@ function Answers({ view }: { view: RecordedView }) {
 function OpenModels({ rows }: { rows: RecordedView["rows"] }) {
   const open = byScore(rows).flatMap((r) => (r.setup ? [{ id: r.targetId, label: r.label, machines: r.machines, ...r.setup }] : []));
   if (open.length === 0) return null;
-  const bytes = open.map((m) => m.bytes);
-  const sizes = [...new Set([Math.min(...bytes), Math.max(...bytes)].map(gb))].join(" to ");
   return (
     <div className="grid gap-2 text-sm text-muted-foreground">
       <p>
-        The open models are files of {sizes}, shortened to about 4 bits a number so that they fit. That can cost a model a few right answers. They
-        ran on the machine that GitHub gives to public projects for nothing: 4 processors, 16 GB of memory, no graphics card. So this cost nothing,
-        and the times are those of a free machine, not of a paid service.
+        The open models are shortened 4-bit files of {gb(...open.map((m) => m.bytes))}. Shortening makes them fit, and can cost a model a few right
+        answers. They ran on the machine that GitHub gives to public projects for nothing: 4 processors, 16 GB of memory, no graphics card. So this
+        cost nothing, and the times are those of a free machine, not of a paid service.
       </p>
       <details>
         <summary className="cursor-pointer select-none hover:text-foreground">Which files, and how to run them yourself</summary>
@@ -113,6 +111,7 @@ function OpenModels({ rows }: { rows: RecordedView["rows"] }) {
               <a className={cn(link, "wrap-anywhere")} href={m.page}>
                 {m.page.replace(/^https:\/\/(huggingface\.co\/)?/, "")}
               </a>
+              {m.thinks && ". Thinks before it answers."}
               <div className="text-xs wrap-anywhere">
                 <a className={link} href={m.url}>
                   {m.url.split("/").at(-1)}
