@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ProviderError } from "@/providers/sse";
 import { record } from "@/recorder";
 import { startRecording, type Recording } from "@/recorder/recording";
-import { arrange, dayRange, roundOf, timesRight, viewOf } from "@/recorder/view";
+import { arrange, dayRange, roundOf, timesRight, viewOf, whoAnswered } from "@/recorder/view";
 import type { TargetSummary } from "@/runner/summary";
 import { headline, verdicts } from "@/runner/verdicts";
 import type { Suite } from "@/suites/types";
-import { fakeClock, model } from "./fakes";
+import { fakeClock, model, setup } from "./fakes";
 
 const suite: Suite = {
   id: "tiny",
@@ -68,6 +68,17 @@ describe("what the page shows of a recording", () => {
   });
   it("counts how many rounds a model got a case right", () => {
     expect([timesRight(rec, "shaky", "two"), timesRight(rec, "shaky", "one"), timesRight(rec, "steady", "two")]).toEqual([2, 3, 3]);
+  });
+});
+
+describe("who answered", () => {
+  it.each([
+    [6, 0, "6 open models on GitHub's free machine"],
+    [0, 3, "3 models on free plans"],
+    [1, 1, "1 open model on GitHub's free machine and 1 model on free plans"],
+  ])("%d open and %d hosted models: %s", (open, hosted, text) => {
+    const [row] = viewOf(rec).rows;
+    expect(whoAnswered([...Array(hosted).fill(row), ...Array(open).fill({ ...row, setup })])).toBe(text);
   });
 });
 

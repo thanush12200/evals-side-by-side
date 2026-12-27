@@ -56,11 +56,11 @@ export function Bench({ recorded }: { recorded: RecordedView[] }) {
   }, []);
 
   useEffect(() => {
-    setHistory(loadHistory());
     // Start with the scripted demo models so Run works before any key is pasted.
-    demo.listModels(undefined).then((models) =>
-      setTargets(models.map((m) => ({ id: `demo/${m.id}`, provider: demo, model: m.id, label: m.label, price: m.price, settings: DEFAULT_SETTINGS }))),
-    );
+    demo.listModels(undefined).then((models) => {
+      setHistory(loadHistory());
+      setTargets(models.map((m) => ({ id: `demo/${m.id}`, provider: demo, model: m.id, label: m.label, price: m.price, settings: DEFAULT_SETTINGS })));
+    });
   }, []);
 
   const summary = useMemo(
@@ -187,7 +187,7 @@ export function Bench({ recorded }: { recorded: RecordedView[] }) {
                     disabled={running}
                     onChange={(e) => setShared({ ...shared, temperature: e.target.value === "" ? undefined : Number(e.target.value) })}
                   />
-                  <span className="text-xs text-muted-foreground">Leave empty for each model's default. Some models ignore or reject it.</span>
+                  <span className="text-xs text-muted-foreground">Leave empty for each model&apos;s default. Some models ignore or reject it.</span>
                 </label>
               </div>
             </details>

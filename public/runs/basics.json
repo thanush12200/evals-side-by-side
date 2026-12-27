@@ -1,0 +1,5214 @@
+{
+ "format": "evals-recording/1",
+ "suite": {
+  "id": "basics",
+  "name": "Basics",
+  "description": "Short questions with one right answer: facts, arithmetic, dates and pulling fields out of text.",
+  "language": "English",
+  "system": "Answer with the answer only, on one line, with no explanation.",
+  "cases": [
+   {
+    "kind": "text",
+    "id": "capital-karnataka",
+    "input": "What is the capital of Karnataka?",
+    "check": {
+     "type": "any_of",
+     "values": [
+      "Bengaluru",
+      "Bangalore"
+     ]
+    },
+    "sample": "Bengaluru"
+   },
+   {
+    "kind": "text",
+    "id": "sum",
+    "input": "What is 17 + 26?",
+    "check": {
+     "type": "exact",
+     "value": "43"
+    },
+    "sample": "43"
+   },
+   {
+    "kind": "text",
+    "id": "product",
+    "input": "What is 12 times 12?",
+    "check": {
+     "type": "exact",
+     "value": "144"
+    },
+    "sample": "144"
+   },
+   {
+    "kind": "text",
+    "id": "percent",
+    "input": "What is 15% of 200?",
+    "check": {
+     "type": "exact",
+     "value": "30"
+    },
+    "sample": "30"
+   },
+   {
+    "kind": "text",
+    "id": "leap",
+    "input": "How many days does February have in the year 2028?",
+    "check": {
+     "type": "regex",
+     "pattern": "^(29( days)?)\\.?$",
+     "flags": "im",
+     "means": "is 29"
+    },
+    "sample": "29"
+   },
+   {
+    "kind": "text",
+    "id": "weekday",
+    "input": "If today is Friday, what day is it three days from now?",
+    "check": {
+     "type": "exact",
+     "value": "Monday"
+    },
+    "sample": "Monday"
+   },
+   {
+    "kind": "text",
+    "id": "reverse",
+    "input": "Write the word 'stream' backwards.",
+    "check": {
+     "type": "exact",
+     "value": "maerts"
+    },
+    "sample": "maerts"
+   },
+   {
+    "kind": "text",
+    "id": "count-letters",
+    "input": "How many times does the letter 'a' appear in 'banana'?",
+    "check": {
+     "type": "regex",
+     "pattern": "^((3|three)( times)?)\\.?$",
+     "flags": "im",
+     "means": "is 3"
+    },
+    "sample": "3"
+   },
+   {
+    "kind": "text",
+    "id": "iso-date",
+    "input": "Write 5 March 2027 as an ISO 8601 date.",
+    "check": {
+     "type": "exact",
+     "value": "2027-03-05"
+    },
+    "sample": "2027-03-05"
+   },
+   {
+    "kind": "text",
+    "id": "unit",
+    "input": "How many metres are in 2.5 kilometres?",
+    "check": {
+     "type": "regex",
+     "pattern": "^(2[, ]?500( ?(m|metres|meters))?)\\.?$",
+     "flags": "im",
+     "means": "is 2500, with or without the unit"
+    },
+    "sample": "2500"
+   },
+   {
+    "kind": "text",
+    "id": "extract-json",
+    "input": "Return JSON with keys \"name\" and \"age\" for this sentence: \"Meera is 34 and lives in Hospet.\"",
+    "check": {
+     "type": "json",
+     "value": {
+      "name": "Meera",
+      "age": 34
+     }
+    },
+    "sample": "{\"name\": \"Meera\", \"age\": 34}"
+   },
+   {
+    "kind": "text",
+    "id": "extract-list",
+    "input": "Return a JSON array of the fruits in this sentence, in the order they appear: \"She bought mangoes, then bananas, then guavas.\"",
+    "check": {
+     "type": "json",
+     "value": [
+      "mangoes",
+      "bananas",
+      "guavas"
+     ]
+    },
+    "sample": "[\"mangoes\", \"bananas\", \"guavas\"]"
+   },
+   {
+    "kind": "text",
+    "id": "odd-one",
+    "input": "Which of these is not a prime number: 11, 13, 15, 17?",
+    "check": {
+     "type": "exact",
+     "value": "15"
+    },
+    "sample": "15"
+   },
+   {
+    "kind": "text",
+    "id": "sort",
+    "input": "Sort these numbers from smallest to largest, separated by commas: 9, 2, 14, 5.",
+    "check": {
+     "type": "regex",
+     "pattern": "^(2 ?, ?5 ?, ?9 ?, ?14)\\.?$",
+     "flags": "im",
+     "means": "is 2, 5, 9, 14"
+    },
+    "sample": "2, 5, 9, 14"
+   },
+   {
+    "kind": "text",
+    "id": "negation",
+    "input": "A shop is open every day except Sunday. Is it open on Sunday? Answer yes or no.",
+    "check": {
+     "type": "exact",
+     "value": "no"
+    },
+    "sample": "No"
+   }
+  ]
+ },
+ "settings": {
+  "maxTokens": 4096
+ },
+ "rounds": 3,
+ "asked": {
+  "capital-karnataka": "25cecb3985513d8e96b62febbe01b7cbb140c27dd683e7ce6de637c0d0a114e0",
+  "sum": "29ea2cf3e80aacb362cd9871b56a891603d74c519a530f11f5982c430a0c8fba",
+  "product": "b0b42f0743f53f7321b773c3d6c8b31c2f50c1f8be00cc0762714a9c3e445bc7",
+  "percent": "9e7d494359b145b8386e32086a256b36867f25f3bb4c208887b3d27d59f92929",
+  "leap": "115d342475039977f760e41b77c128141834e50c89df4f4e0c63c3289fa29539",
+  "weekday": "19063482e093b6508f950f98f981c2e976f2c9a09ff2b87e3dab974903868f34",
+  "reverse": "b38cdc57909f63340674df6c867dc8e8b5d82daf2e5d26f87ce17f9cd473099e",
+  "count-letters": "9d66ad10b87489280efe9912d8dded45f076ee78fe91a765fee16274e76f4b09",
+  "iso-date": "8d7a71c65aa03871a75262d069bcbf74f6aae2e8a587e8225a75c2c136252e0c",
+  "unit": "0a71e75cdea3b716b2a781876d9abfa0b2af8bc7fb1b80f5b6a5d4ce31b18e18",
+  "extract-json": "0e1d0754e41c34bdb1af34ad53167fb4f2f3906180bb8c7734e1813f5e1b3bee",
+  "extract-list": "90ec33da27d750f81b283f5eb4850616297df5b9a2874a7e9ed7decfe9ddc82c",
+  "odd-one": "236ed55e886486d10e2c357840ce0e9de7437f5e5832a86384076cdec50874df",
+  "sort": "e3d42543092c92ae9b6f9866405bf82aa6c51d433fc6c22a8fccb3f87e8c0d6b",
+  "negation": "163f29c70adc3d6c9d782388bb3088a84dc5397216cac10c997b5098b1c66176"
+ },
+ "updatedAt": "2026-12-27T14:51:33.373Z",
+ "models": [
+  {
+   "id": "local/minicpm5-2b",
+   "label": "MiniCPM5-2B",
+   "via": "llama.cpp",
+   "model": "minicpm5-2b",
+   "setup": {
+    "maker": "OpenBMB",
+    "licence": "Apache-2.0",
+    "page": "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF",
+    "url": "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF/resolve/8ad02b786ab81e33d465e1c80562640c55ab2877/MiniCPM5-2B-Q4_K_M.gguf",
+    "bytes": 1561318368,
+    "sha256": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+    "options": "-c 16384 -fa on --min-p 0 --temp 1 --top-p 0.95 --top-k 0 --reasoning on",
+    "thinks": true,
+    "server": "b13368"
+   },
+   "rounds": [
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:41:53.673Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4443,
+      "totalMs": 4633,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 73
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:41:56.607Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2883,
+      "totalMs": 2931,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 53
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:41:58.959Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2303,
+      "totalMs": 2350,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 41
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:42:01.827Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2820,
+      "totalMs": 2867,
+      "usage": {
+       "inputTokens": 39,
+       "outputTokens": 52
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:42:09.169Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7264,
+      "totalMs": 7341,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 140
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:42:11.844Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2623,
+      "totalMs": 2674,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 45
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:42:16.807Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4774,
+      "totalMs": 4957,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 93
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:42:22.363Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5507,
+      "totalMs": 5556,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 103
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:42:25.824Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3176,
+      "totalMs": 3460,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 60
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:42:30.715Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4795,
+      "totalMs": 4890,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 90
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:42:34.731Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3399,
+      "totalMs": 4015,
+      "usage": {
+       "inputTokens": 57,
+       "outputTokens": 67
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:42:38.880Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3501,
+      "totalMs": 4147,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 69
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:42:45.757Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6830,
+      "totalMs": 6876,
+      "usage": {
+       "inputTokens": 51,
+       "outputTokens": 97
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:42:49.261Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2996,
+      "totalMs": 3504,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 57
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:42:53.029Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3720,
+      "totalMs": 3767,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 65
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:56.708Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3491,
+      "totalMs": 3677,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 69
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:59.423Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2667,
+      "totalMs": 2715,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 49
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:43:02.401Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2930,
+      "totalMs": 2977,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 55
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:43:05.696Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3250,
+      "totalMs": 3295,
+      "usage": {
+       "inputTokens": 39,
+       "outputTokens": 61
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:43:11.551Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5806,
+      "totalMs": 5854,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 112
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:43:15.036Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3437,
+      "totalMs": 3485,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 62
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:43:52.961Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": false,
+      "detail": "Expected \"maerts\"",
+      "output": "maerets",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 37763,
+      "totalMs": 37925,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 684
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:44:00.808Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7793,
+      "totalMs": 7843,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 150
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:44:04.399Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3309,
+      "totalMs": 3591,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 64
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:44:08.123Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3629,
+      "totalMs": 3723,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 69
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:44:13.820Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5042,
+      "totalMs": 5696,
+      "usage": {
+       "inputTokens": 57,
+       "outputTokens": 101
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:44:19.754Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5279,
+      "totalMs": 5932,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 106
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:44:26.766Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6920,
+      "totalMs": 7012,
+      "usage": {
+       "inputTokens": 51,
+       "outputTokens": 130
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:44:31.034Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3785,
+      "totalMs": 4267,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 73
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:44:35.491Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4410,
+      "totalMs": 4455,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 78
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:44:41.335Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5655,
+      "totalMs": 5844,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 112
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:44:45.202Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3819,
+      "totalMs": 3866,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 42
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:44:47.445Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2193,
+      "totalMs": 2242,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 40
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:44:51.668Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4175,
+      "totalMs": 4223,
+      "usage": {
+       "inputTokens": 39,
+       "outputTokens": 80
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:44:59.751Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 8034,
+      "totalMs": 8081,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 155
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:45:05.935Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6135,
+      "totalMs": 6183,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 117
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:45:08.284Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": false,
+      "detail": "Expected \"maerts\"",
+      "output": "trames",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2257,
+      "totalMs": 2348,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 40
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:45:12.386Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4053,
+      "totalMs": 4101,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 71
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:45:17.825Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5107,
+      "totalMs": 5438,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 97
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:45:21.611Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3687,
+      "totalMs": 3786,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 67
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:45:41.597Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 19285,
+      "totalMs": 19986,
+      "usage": {
+       "inputTokens": 57,
+       "outputTokens": 375
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:45:51.714Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9459,
+      "totalMs": 10116,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 162
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:45:57.474Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5711,
+      "totalMs": 5760,
+      "usage": {
+       "inputTokens": 51,
+       "outputTokens": 106
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:46:01.635Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3690,
+      "totalMs": 4160,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 71
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:46:08.258Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6573,
+      "totalMs": 6622,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 124
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "local/nemotron-3.5-bolt-e2b",
+   "label": "Nemotron 3.5 Bolt E2B",
+   "via": "llama.cpp",
+   "model": "nemotron-3.5-bolt-e2b",
+   "setup": {
+    "maker": "NVIDIA",
+    "licence": "OpenMDW-1.1",
+    "page": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+    "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB/resolve/2d9e14bfc11f514814d65fd3c1f7126ded6cc524/Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
+    "bytes": 4094252352,
+    "sha256": "ca72b685d193c997f7a118aa00d95bf82b6ca69de7b91e540b4b602ac570c014",
+    "options": "-c 16384 -fa on --min-p 0 --temp 1 --top-p 0.95 --top-k 64 --reasoning on",
+    "thinks": true,
+    "server": "b13368"
+   },
+   "rounds": [
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:41:56.755Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 315,
+      "totalMs": 424,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 3
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:41:57.011Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 114,
+      "totalMs": 247,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 3
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:41:57.257Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 112,
+      "totalMs": 244,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 4
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:41:57.461Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 110,
+      "totalMs": 195,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 3
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:41:57.735Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 118,
+      "totalMs": 211,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 3
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:41:57.947Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 143,
+      "totalMs": 182,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:41:58.191Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 101,
+      "totalMs": 185,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 3
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:41:58.403Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 115,
+      "totalMs": 158,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:41:59.080Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 127,
+      "totalMs": 594,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 11
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:41:59.360Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 116,
+      "totalMs": 279,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 5
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:42:00.121Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 132,
+      "totalMs": 758,
+      "usage": {
+       "inputTokens": 58,
+       "outputTokens": 15
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:42:00.748Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 141,
+      "totalMs": 626,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 13
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:42:00.964Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 132,
+      "totalMs": 215,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 3
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:42:01.612Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 163,
+      "totalMs": 647,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 12
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:42:01.818Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 129,
+      "totalMs": 179,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 2
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:02.005Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 104,
+      "totalMs": 186,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 3
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:02.205Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 113,
+      "totalMs": 198,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 3
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:42:02.487Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 160,
+      "totalMs": 281,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 4
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:42:02.669Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 103,
+      "totalMs": 182,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 3
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:42:02.868Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 116,
+      "totalMs": 197,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 3
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:42:03.024Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 116,
+      "totalMs": 155,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:42:03.213Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 105,
+      "totalMs": 189,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 3
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:42:03.408Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 127,
+      "totalMs": 195,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:42:03.972Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 143,
+      "totalMs": 562,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 11
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:42:04.258Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 112,
+      "totalMs": 285,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 5
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:42:05.209Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 219,
+      "totalMs": 873,
+      "usage": {
+       "inputTokens": 58,
+       "outputTokens": 15
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:42:06.013Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 146,
+      "totalMs": 717,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 13
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:42:06.355Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 141,
+      "totalMs": 227,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 3
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:42:07.042Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 144,
+      "totalMs": 674,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 12
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:42:07.258Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 127,
+      "totalMs": 169,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 2
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:07.523Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 105,
+      "totalMs": 193,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 3
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:07.769Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 110,
+      "totalMs": 198,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 3
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:42:08.128Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 185,
+      "totalMs": 317,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 4
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:42:08.375Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 108,
+      "totalMs": 193,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 3
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:42:08.628Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 124,
+      "totalMs": 206,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 3
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:42:08.818Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 112,
+      "totalMs": 156,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:42:09.119Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 138,
+      "totalMs": 216,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 3
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:42:09.272Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 111,
+      "totalMs": 152,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:42:09.800Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 125,
+      "totalMs": 528,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 11
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:42:14.151Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4182,
+      "totalMs": 4349,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 96
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:42:21.335Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6537,
+      "totalMs": 7183,
+      "usage": {
+       "inputTokens": 58,
+       "outputTokens": 161
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:42:22.017Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 178,
+      "totalMs": 680,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 13
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:42:22.243Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 143,
+      "totalMs": 226,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 3
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:42:22.883Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 147,
+      "totalMs": 639,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 12
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:42:23.053Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e2b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 126,
+      "totalMs": 169,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "local/ling-3.0-tiny",
+   "label": "Ling-3.0-tiny",
+   "via": "llama.cpp",
+   "model": "ling-3.0-tiny",
+   "setup": {
+    "maker": "inclusionAI",
+    "licence": "MIT",
+    "page": "https://huggingface.co/inclusionAI/Ling-3.0-tiny-GGUF",
+    "url": "https://huggingface.co/inclusionAI/Ling-3.0-tiny-GGUF/resolve/01b850e29ed5b44e2b810160ff980a9bb353296f/Ling-3.0-tiny-Q4_K_M.gguf",
+    "bytes": 4823894944,
+    "sha256": "246d67d45f5b0c7447ca0ce0bdb8b46b8a47b593c5068635dc16422c051d7be9",
+    "options": "-c 16384 -fa on --min-p 0 --temp 1 --top-p 0.95 --top-k 20 --reasoning on",
+    "thinks": true,
+    "server": "b13368"
+   },
+   "rounds": [
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:08.786Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2018,
+      "totalMs": 2226,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 35
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:10.841Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1991,
+      "totalMs": 2052,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 52
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:42:12.380Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1444,
+      "totalMs": 1538,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 33
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:42:13.682Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1239,
+      "totalMs": 1301,
+      "usage": {
+       "inputTokens": 47,
+       "outputTokens": 27
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:42:15.541Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1796,
+      "totalMs": 1858,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 43
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:42:16.374Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 802,
+      "totalMs": 831,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 11
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:42:30.062Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": false,
+      "detail": "Expected \"maerts\"",
+      "output": "maers",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 13619,
+      "totalMs": 13687,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 387
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:42:31.722Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1628,
+      "totalMs": 1659,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 37
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:42:34.791Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2750,
+      "totalMs": 3068,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 76
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:42:36.413Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1468,
+      "totalMs": 1620,
+      "usage": {
+       "inputTokens": 46,
+       "outputTokens": 38
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:42:38.451Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1605,
+      "totalMs": 2037,
+      "usage": {
+       "inputTokens": 63,
+       "outputTokens": 43
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:42:41.412Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2473,
+      "totalMs": 2958,
+      "usage": {
+       "inputTokens": 65,
+       "outputTokens": 64
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:42:43.879Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2403,
+      "totalMs": 2466,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 58
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:42:45.237Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1022,
+      "totalMs": 1357,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 24
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:42:47.140Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "No",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1871,
+      "totalMs": 1902,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 41
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:49.005Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1381,
+      "totalMs": 1864,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 35
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:51.377Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2312,
+      "totalMs": 2371,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 29
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:42:53.503Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2034,
+      "totalMs": 2125,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 53
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:42:54.802Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1238,
+      "totalMs": 1299,
+      "usage": {
+       "inputTokens": 47,
+       "outputTokens": 28
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:43:01.163Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6297,
+      "totalMs": 6360,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 177
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:43:02.226Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1030,
+      "totalMs": 1061,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 19
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:43:03.488Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1202,
+      "totalMs": 1261,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 29
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:43:06.280Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2761,
+      "totalMs": 2792,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 72
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:43:08.629Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": false,
+      "detail": "Expected \"2027-03-05\"",
+      "output": "2027-03-02",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2034,
+      "totalMs": 2348,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 56
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:43:10.442Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1687,
+      "totalMs": 1812,
+      "usage": {
+       "inputTokens": 46,
+       "outputTokens": 41
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:43:13.211Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2342,
+      "totalMs": 2768,
+      "usage": {
+       "inputTokens": 63,
+       "outputTokens": 66
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:43:16.072Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2383,
+      "totalMs": 2861,
+      "usage": {
+       "inputTokens": 65,
+       "outputTokens": 66
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:43:18.764Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2627,
+      "totalMs": 2691,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 65
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:43:21.036Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1936,
+      "totalMs": 2272,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 51
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:43:22.781Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "No",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1688,
+      "totalMs": 1744,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 38
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:43:24.279Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1369,
+      "totalMs": 1494,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 34
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:43:26.478Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2140,
+      "totalMs": 2198,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 55
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:43:27.895Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1323,
+      "totalMs": 1416,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 33
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:43:29.198Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1238,
+      "totalMs": 1302,
+      "usage": {
+       "inputTokens": 47,
+       "outputTokens": 28
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:43:31.247Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1987,
+      "totalMs": 2048,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 48
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:43:32.354Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1074,
+      "totalMs": 1106,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 21
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:43:33.109Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": false,
+      "detail": "Expected \"maerts\"",
+      "output": "melurts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 693,
+      "totalMs": 754,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 15
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:43:35.493Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2352,
+      "totalMs": 2383,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 59
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:43:38.522Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2723,
+      "totalMs": 3029,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 76
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:43:40.183Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1537,
+      "totalMs": 1660,
+      "usage": {
+       "inputTokens": 46,
+       "outputTokens": 40
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:43:43.371Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2758,
+      "totalMs": 3187,
+      "usage": {
+       "inputTokens": 63,
+       "outputTokens": 78
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:43:46.311Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2462,
+      "totalMs": 2939,
+      "usage": {
+       "inputTokens": 65,
+       "outputTokens": 68
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:43:48.825Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2429,
+      "totalMs": 2512,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 59
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:43:51.562Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2396,
+      "totalMs": 2737,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 24
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:43:53.471Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 7763 64-Core Processor",
+      "answeredBy": "ling-3.0-tiny",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "No",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1878,
+      "totalMs": 1908,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 41
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "local/nemotron-3.5-bolt-e4b",
+   "label": "Nemotron 3.5 Bolt E4B",
+   "via": "llama.cpp",
+   "model": "nemotron-3.5-bolt-e4b",
+   "setup": {
+    "maker": "NVIDIA",
+    "licence": "OpenMDW-1.1",
+    "page": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+    "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/resolve/f42033d1f1cbbb6c01610ee05d33644e7a611f49/Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+    "bytes": 6180446624,
+    "sha256": "813360d24b7a366bd376f6ad479d4064d33c00568a9ca69eee514832f31f6514",
+    "options": "-c 16384 -fa on --min-p 0 --temp 1 --top-p 0.95 --top-k 64 --reasoning on",
+    "thinks": true,
+    "server": "b13368"
+   },
+   "rounds": [
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:11.193Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 642,
+      "totalMs": 781,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 3
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:11.736Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 336,
+      "totalMs": 542,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 3
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:42:12.382Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 326,
+      "totalMs": 566,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 4
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:42:12.820Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 279,
+      "totalMs": 437,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 3
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:42:13.312Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 341,
+      "totalMs": 492,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 3
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:42:17.818Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4425,
+      "totalMs": 4505,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 53
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:42:18.397Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 385,
+      "totalMs": 547,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 3
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:42:18.868Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 339,
+      "totalMs": 422,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:42:20.203Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 472,
+      "totalMs": 1276,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 11
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:42:20.969Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 409,
+      "totalMs": 731,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 5
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:42:22.663Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 413,
+      "totalMs": 1586,
+      "usage": {
+       "inputTokens": 58,
+       "outputTokens": 15
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:42:24.215Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 525,
+      "totalMs": 1551,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 13
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:42:39.032Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 14662,
+      "totalMs": 14816,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 172
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:42:40.493Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 512,
+      "totalMs": 1460,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 12
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:42:40.927Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 358,
+      "totalMs": 434,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 2
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:41.370Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 289,
+      "totalMs": 442,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 3
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:41.927Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 400,
+      "totalMs": 557,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 3
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:42:42.468Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 314,
+      "totalMs": 540,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 4
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:42:42.991Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 368,
+      "totalMs": 522,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 3
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:42:57.844Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 14697,
+      "totalMs": 14853,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 173
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:43:01.917Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3940,
+      "totalMs": 4071,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 45
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:43:02.347Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 275,
+      "totalMs": 429,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 3
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:43:02.743Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 319,
+      "totalMs": 396,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:43:03.967Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 451,
+      "totalMs": 1224,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 11
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:43:04.719Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 436,
+      "totalMs": 750,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 5
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:43:06.313Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 407,
+      "totalMs": 1594,
+      "usage": {
+       "inputTokens": 58,
+       "outputTokens": 15
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:43:07.767Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 522,
+      "totalMs": 1453,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 13
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:43:08.409Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 486,
+      "totalMs": 642,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 3
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:43:09.754Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 404,
+      "totalMs": 1343,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 12
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:43:10.222Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 361,
+      "totalMs": 467,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 2
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:43:10.731Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 356,
+      "totalMs": 509,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 3
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:43:11.192Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 306,
+      "totalMs": 460,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 3
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:43:11.827Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 401,
+      "totalMs": 634,
+      "usage": {
+       "inputTokens": 40,
+       "outputTokens": 4
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:43:12.264Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 278,
+      "totalMs": 435,
+      "usage": {
+       "inputTokens": 42,
+       "outputTokens": 3
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:43:12.852Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 434,
+      "totalMs": 585,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 3
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:43:18.708Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5777,
+      "totalMs": 5856,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 66
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:43:19.139Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 275,
+      "totalMs": 431,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 3
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:43:19.542Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 323,
+      "totalMs": 402,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 2
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:43:20.916Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 480,
+      "totalMs": 1373,
+      "usage": {
+       "inputTokens": 49,
+       "outputTokens": 11
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:43:21.563Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 336,
+      "totalMs": 647,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 5
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:43:23.187Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 470,
+      "totalMs": 1623,
+      "usage": {
+       "inputTokens": 58,
+       "outputTokens": 15
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:43:31.975Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7767,
+      "totalMs": 8787,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 100
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:43:32.562Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 409,
+      "totalMs": 587,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 3
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:43:33.975Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 471,
+      "totalMs": 1411,
+      "usage": {
+       "inputTokens": 55,
+       "outputTokens": 12
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:43:34.414Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "AMD EPYC 9V45 96-Core Processor",
+      "answeredBy": "nemotron-3.5-bolt-e4b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 358,
+      "totalMs": 438,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "local/minicpm5-15b-a2.5b",
+   "label": "MiniCPM5-15B-A2.5B",
+   "via": "llama.cpp",
+   "model": "minicpm5-15b-a2.5b",
+   "setup": {
+    "maker": "OpenBMB",
+    "licence": "Apache-2.0",
+    "page": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF",
+    "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/resolve/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+    "bytes": 9115883936,
+    "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523",
+    "options": "-c 16384 -fa on --min-p 0 --temp 1 --top-p 0.95 --top-k 0 --reasoning on",
+    "thinks": true,
+    "server": "b13368"
+   },
+   "rounds": [
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:42:52.342Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3682,
+      "totalMs": 4036,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 36
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:42:56.271Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3855,
+      "totalMs": 3928,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 47
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:42:58.081Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1734,
+      "totalMs": 1809,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 19
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:43:03.230Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5076,
+      "totalMs": 5148,
+      "usage": {
+       "inputTokens": 39,
+       "outputTokens": 63
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:43:08.439Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": false,
+      "detail": "Expected an answer that is 29",
+      "output": "February 2028 has 29 days.",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4557,
+      "totalMs": 5207,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 61
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:43:11.711Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3200,
+      "totalMs": 3272,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 36
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:43:16.179Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4321,
+      "totalMs": 4467,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 53
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:43:22.225Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5971,
+      "totalMs": 6045,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 70
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:43:26.665Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3933,
+      "totalMs": 4439,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 50
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:43:30.046Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3235,
+      "totalMs": 3380,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 38
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:43:35.743Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4680,
+      "totalMs": 5696,
+      "usage": {
+       "inputTokens": 57,
+       "outputTokens": 62
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:43:41.690Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4917,
+      "totalMs": 5946,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 65
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:43:46.272Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4509,
+      "totalMs": 4582,
+      "usage": {
+       "inputTokens": 51,
+       "outputTokens": 51
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:43:50.361Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3300,
+      "totalMs": 4088,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 44
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:43:54.710Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4276,
+      "totalMs": 4348,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 48
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:43:57.616Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bangalore (Bengaluru)",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2251,
+      "totalMs": 2904,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 33
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:44:00.892Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3202,
+      "totalMs": 3275,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 38
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:44:04.657Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3694,
+      "totalMs": 3765,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 45
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:44:08.309Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3579,
+      "totalMs": 3652,
+      "usage": {
+       "inputTokens": 39,
+       "outputTokens": 43
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:44:13.134Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29 days",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4651,
+      "totalMs": 4824,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 55
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:44:15.935Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2726,
+      "totalMs": 2800,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 30
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:44:23.773Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7689,
+      "totalMs": 7838,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 95
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:44:27.021Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3174,
+      "totalMs": 3247,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 35
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:44:32.220Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4687,
+      "totalMs": 5199,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 60
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:44:33.509Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500 metres",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 1068,
+      "totalMs": 1289,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 11
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:44:38.950Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\": \"Meera\", \"age\": 34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4406,
+      "totalMs": 5439,
+      "usage": {
+       "inputTokens": 57,
+       "outputTokens": 58
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:44:45.659Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\",\"bananas\",\"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5789,
+      "totalMs": 6709,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 73
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:44:49.201Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3465,
+      "totalMs": 3541,
+      "usage": {
+       "inputTokens": 51,
+       "outputTokens": 36
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:44:52.947Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2920,
+      "totalMs": 3745,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 37
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:44:56.006Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "No",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2982,
+      "totalMs": 3058,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 30
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:44:58.747Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru (Bangalore)",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 2067,
+      "totalMs": 2740,
+      "usage": {
+       "inputTokens": 37,
+       "outputTokens": 30
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:45:02.863Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4009,
+      "totalMs": 4116,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 48
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:45:05.981Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3042,
+      "totalMs": 3117,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 36
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:45:07.007Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 953,
+      "totalMs": 1025,
+      "usage": {
+       "inputTokens": 39,
+       "outputTokens": 9
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:45:12.304Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5224,
+      "totalMs": 5297,
+      "usage": {
+       "inputTokens": 43,
+       "outputTokens": 60
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:45:15.783Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3406,
+      "totalMs": 3479,
+      "usage": {
+       "inputTokens": 44,
+       "outputTokens": 39
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:45:20.061Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": false,
+      "detail": "Expected \"maerts\"",
+      "output": "mearts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4132,
+      "totalMs": 4277,
+      "usage": {
+       "inputTokens": 38,
+       "outputTokens": 50
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:45:23.305Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3170,
+      "totalMs": 3244,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 34
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:45:28.525Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4705,
+      "totalMs": 5220,
+      "usage": {
+       "inputTokens": 45,
+       "outputTokens": 60
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:45:32.812Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4057,
+      "totalMs": 4286,
+      "usage": {
+       "inputTokens": 41,
+       "outputTokens": 49
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:45:37.761Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\":\"Meera\",\"age\":34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4105,
+      "totalMs": 4948,
+      "usage": {
+       "inputTokens": 57,
+       "outputTokens": 52
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:45:43.416Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\", \"bananas\", \"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4619,
+      "totalMs": 5654,
+      "usage": {
+       "inputTokens": 60,
+       "outputTokens": 61
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:45:46.806Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 3315,
+      "totalMs": 3389,
+      "usage": {
+       "inputTokens": 51,
+       "outputTokens": 35
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:45:51.705Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2,5,9,14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4320,
+      "totalMs": 4898,
+      "usage": {
+       "inputTokens": 54,
+       "outputTokens": 53
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:45:56.198Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "Intel(R) Xeon(R) 6975P-C",
+      "answeredBy": "minicpm5-15b-a2.5b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "No.",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4344,
+      "totalMs": 4492,
+      "usage": {
+       "inputTokens": 50,
+       "outputTokens": 49
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "local/gpt-oss-20b",
+   "label": "gpt-oss-20b",
+   "via": "llama.cpp",
+   "model": "gpt-oss-20b",
+   "setup": {
+    "maker": "OpenAI",
+    "licence": "Apache-2.0",
+    "page": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF",
+    "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf",
+    "bytes": 12109566624,
+    "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
+    "options": "-c 16384 -fa on --min-p 0 --temp 1 --top-p 1 --top-k 0 --reasoning-effort medium",
+    "thinks": true,
+    "server": "b13368"
+   },
+   "rounds": [
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:43:34.757Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 13213,
+      "totalMs": 13819,
+      "usage": {
+       "inputTokens": 95,
+       "outputTokens": 55
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:43:41.762Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6871,
+      "totalMs": 7002,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 43
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:43:49.020Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7125,
+      "totalMs": 7257,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 45
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:44:00.501Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 11343,
+      "totalMs": 11479,
+      "usage": {
+       "inputTokens": 97,
+       "outputTokens": 74
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:44:10.101Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9467,
+      "totalMs": 9599,
+      "usage": {
+       "inputTokens": 101,
+       "outputTokens": 57
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:44:18.292Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 8061,
+      "totalMs": 8190,
+      "usage": {
+       "inputTokens": 102,
+       "outputTokens": 49
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:44:31.780Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 13227,
+      "totalMs": 13486,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 89
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:44:38.878Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6966,
+      "totalMs": 7097,
+      "usage": {
+       "inputTokens": 102,
+       "outputTokens": 41
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:44:54.512Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 14772,
+      "totalMs": 15633,
+      "usage": {
+       "inputTokens": 103,
+       "outputTokens": 102
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:45:02.345Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500 metres",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7448,
+      "totalMs": 7832,
+      "usage": {
+       "inputTokens": 99,
+       "outputTokens": 48
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:45:21.099Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\":\"Meera\",\"age\":34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 17316,
+      "totalMs": 18753,
+      "usage": {
+       "inputTokens": 115,
+       "outputTokens": 117
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:45:37.222Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\",\"bananas\",\"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 14548,
+      "totalMs": 16121,
+      "usage": {
+       "inputTokens": 118,
+       "outputTokens": 100
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:45:44.758Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7403,
+      "totalMs": 7536,
+      "usage": {
+       "inputTokens": 109,
+       "outputTokens": 42
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:45:56.540Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 10437,
+      "totalMs": 11780,
+      "usage": {
+       "inputTokens": 112,
+       "outputTokens": 71
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:46:06.421Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9751,
+      "totalMs": 9880,
+      "usage": {
+       "inputTokens": 108,
+       "outputTokens": 57
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:46:14.959Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru (formerly Bangalore)",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7446,
+      "totalMs": 8536,
+      "usage": {
+       "inputTokens": 95,
+       "outputTokens": 55
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:46:24.129Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9031,
+      "totalMs": 9170,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 57
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:46:32.256Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7997,
+      "totalMs": 8126,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 51
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:46:39.846Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7462,
+      "totalMs": 7589,
+      "usage": {
+       "inputTokens": 97,
+       "outputTokens": 48
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:46:44.293Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29 days",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 4191,
+      "totalMs": 4446,
+      "usage": {
+       "inputTokens": 101,
+       "outputTokens": 23
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:46:56.893Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 12472,
+      "totalMs": 12598,
+      "usage": {
+       "inputTokens": 102,
+       "outputTokens": 82
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:47:06.720Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9482,
+      "totalMs": 9826,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 63
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:47:23.397Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 16478,
+      "totalMs": 16676,
+      "usage": {
+       "inputTokens": 102,
+       "outputTokens": 111
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:47:36.201Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 11966,
+      "totalMs": 12802,
+      "usage": {
+       "inputTokens": 103,
+       "outputTokens": 83
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:47:47.999Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 11540,
+      "totalMs": 11797,
+      "usage": {
+       "inputTokens": 99,
+       "outputTokens": 77
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:48:04.963Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\":\"Meera\",\"age\":34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 15592,
+      "totalMs": 16963,
+      "usage": {
+       "inputTokens": 115,
+       "outputTokens": 105
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:48:21.899Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\",\"bananas\",\"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 15449,
+      "totalMs": 16935,
+      "usage": {
+       "inputTokens": 118,
+       "outputTokens": 106
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:48:31.836Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9800,
+      "totalMs": 9937,
+      "usage": {
+       "inputTokens": 109,
+       "outputTokens": 59
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:48:39.584Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2, 5, 9, 14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6394,
+      "totalMs": 7745,
+      "usage": {
+       "inputTokens": 112,
+       "outputTokens": 42
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:48:47.399Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7687,
+      "totalMs": 7814,
+      "usage": {
+       "inputTokens": 108,
+       "outputTokens": 44
+      }
+     }
+    },
+    {
+     "capital-karnataka": {
+      "at": "2026-12-27T14:48:54.389Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Contains \"Bengaluru\"",
+      "output": "Bengaluru (Bangalore)",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5920,
+      "totalMs": 6987,
+      "usage": {
+       "inputTokens": 95,
+       "outputTokens": 44
+      }
+     },
+     "sum": {
+      "at": "2026-12-27T14:49:00.951Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "43",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 6430,
+      "totalMs": 6561,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 41
+      }
+     },
+     "product": {
+      "at": "2026-12-27T14:49:08.416Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "144",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 7335,
+      "totalMs": 7464,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 45
+      }
+     },
+     "percent": {
+      "at": "2026-12-27T14:49:17.899Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "30",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9352,
+      "totalMs": 9482,
+      "usage": {
+       "inputTokens": 97,
+       "outputTokens": 61
+      }
+     },
+     "leap": {
+      "at": "2026-12-27T14:49:36.414Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 29",
+      "output": "29",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 18377,
+      "totalMs": 18514,
+      "usage": {
+       "inputTokens": 101,
+       "outputTokens": 124
+      }
+     },
+     "weekday": {
+      "at": "2026-12-27T14:49:46.518Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "Monday",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9973,
+      "totalMs": 10103,
+      "usage": {
+       "inputTokens": 102,
+       "outputTokens": 63
+      }
+     },
+     "reverse": {
+      "at": "2026-12-27T14:49:58.407Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "maerts",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 11552,
+      "totalMs": 11887,
+      "usage": {
+       "inputTokens": 96,
+       "outputTokens": 78
+      }
+     },
+     "count-letters": {
+      "at": "2026-12-27T14:50:09.761Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 3",
+      "output": "3",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 11223,
+      "totalMs": 11354,
+      "usage": {
+       "inputTokens": 102,
+       "outputTokens": 70
+      }
+     },
+     "iso-date": {
+      "at": "2026-12-27T14:50:19.343Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "2027-03-05",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 8721,
+      "totalMs": 9580,
+      "usage": {
+       "inputTokens": 103,
+       "outputTokens": 59
+      }
+     },
+     "unit": {
+      "at": "2026-12-27T14:50:25.600Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 2500, with or without the unit",
+      "output": "2500 metres",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 5800,
+      "totalMs": 6256,
+      "usage": {
+       "inputTokens": 99,
+       "outputTokens": 36
+      }
+     },
+     "extract-json": {
+      "at": "2026-12-27T14:50:43.388Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "{\"name\":\"Meera\",\"age\":34}",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 16409,
+      "totalMs": 17787,
+      "usage": {
+       "inputTokens": 115,
+       "outputTokens": 113
+      }
+     },
+     "extract-list": {
+      "at": "2026-12-27T14:50:58.464Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "JSON has the expected values",
+      "output": "[\"mangoes\",\"bananas\",\"guavas\"]",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 13571,
+      "totalMs": 15075,
+      "usage": {
+       "inputTokens": 118,
+       "outputTokens": 92
+      }
+     },
+     "odd-one": {
+      "at": "2026-12-27T14:51:12.490Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "15",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 13893,
+      "totalMs": 14025,
+      "usage": {
+       "inputTokens": 109,
+       "outputTokens": 86
+      }
+     },
+     "sort": {
+      "at": "2026-12-27T14:51:23.008Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "The answer is 2, 5, 9, 14",
+      "output": "2,5,9,14",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 9545,
+      "totalMs": 10517,
+      "usage": {
+       "inputTokens": 112,
+       "outputTokens": 61
+      }
+     },
+     "negation": {
+      "at": "2026-12-27T14:51:33.373Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52124344669",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "gpt-oss-20b",
+      "pass": true,
+      "detail": "Matches the expected answer",
+      "output": "no",
+      "toolCalls": [],
+      "stop": "end",
+      "steps": 1,
+      "firstTokenMs": 10234,
+      "totalMs": 10364,
+      "usage": {
+       "inputTokens": 108,
+       "outputTokens": 62
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

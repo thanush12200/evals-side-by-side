@@ -81,7 +81,8 @@ function firstDifference(call: ToolCall, want: ExpectedCall): string | undefined
   for (const [key, check] of Object.entries(want.check ?? {})) {
     const v = got[key];
     const score = scoreText(typeof v === "string" ? v : show(v), check);
-    if (!score.pass) return `"${key}" was ${show(v)}. ${score.detail}`;
+    if (score.pass) continue;
+    return check.type === "regex" && check.means ? `"${key}" should be ${check.means}, got ${show(v)}` : `"${key}" was ${show(v)}. ${score.detail}`;
   }
   return undefined;
 }

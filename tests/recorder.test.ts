@@ -3,10 +3,10 @@ import type { Provider } from "@/core/types";
 import { ProviderError } from "@/providers/sse";
 import { record, type Group } from "@/recorder";
 import { Gate } from "@/recorder/gate";
-import { isFinished, left, startRecording, summariseRecording, type Recording } from "@/recorder/recording";
+import { isFinished, left, startRecording, summariseRecording, type Recorded, type Recording } from "@/recorder/recording";
 import type { Target } from "@/runner";
 import type { Suite } from "@/suites/types";
-import { fakeClock, model } from "./fakes";
+import { fakeClock, model, setup } from "./fakes";
 
 const settings = { maxTokens: 500 };
 const suite: Suite = {
@@ -22,7 +22,7 @@ const suite: Suite = {
 
 const right = (q: string) => q.replace("Say ", "");
 const group = (...targets: Target[]): Group => ({ perMinute: 60, targets });
-const start = (targets: Target[], previous?: Recording, s = suite) => startRecording({ suite: s, settings, rounds: 3, targets, previous });
+const start = (targets: Recorded[], previous?: Recording, s = suite) => startRecording({ suite: s, settings, rounds: 3, targets, previous });
 
 describe("a recording", () => {
   it("asks every case in every round and keeps who answered, when, and in which run", async () => {
@@ -108,6 +108,90 @@ describe("what is kept when the test set changes", () => {
     expect(both.models.map((m) => m.id)).toEqual(["b", "a"]);
     const next = await start([], both);
     expect(next.models.map((m) => m.id)).toEqual(["a"]);
+  });
+});
+
+describe("a model that we run ourselves", () => {
+  const recorded = async () => {
+    const own = { ...model("own", right), setup };
+    const hosted = model("hosted", right);
+    const rec = await start([own, hosted]);
+    await record({ recordings: [rec], groups: [group(own, hosted)], clock: fakeClock() });
+    return { own, hosted, rec };
+  };
+  it("is recorded with its file and the way it was started", async () => {
+    const { rec } = await recorded();
+    expect(rec.models.map((m) => m.setup)).toEqual([setup, undefined]);
+    expect(summariseRecording(rec).map((r) => r.setup)).toEqual([setup, undefined]);
+  });
+  it.each([
+    ["the file", { sha256: "b2".repeat(32) }],
+    ["the server", { server: "b2" }],
+    ["an option that changes answers", { options: "--temp 1 --reasoning on" }],
+  ])("is asked everything again when %s is another one, and the other models are not", async (_what, change) => {
+    const { own, hosted, rec } = await recorded();
+    const next = await start([{ ...own, setup: { ...setup, ...change } }, hosted], rec);
+    expect(next.models.map((m) => left(next, m).length)).toEqual([6, 0]);
+  });
+  it("keeps its answers when the file is only described in other words", async () => {
+    const { own, rec } = await recorded();
+    const changed = { ...setup, maker: "Acme Labs", licence: "Apache-2.0", page: "https://example.test/moved", url: "https://example.test/moved.gguf" };
+    const next = await start([{ ...own, setup: changed }], rec);
+    expect(left(next, next.models[0])).toEqual([]);
+    expect(next.models[0].setup).toEqual(changed);
+  });
+  it("says which processors its answers were made on, because they decide how long an answer takes", async () => {
+    const own = { ...model("own", right), setup };
+    let rec = await start([own]);
+    const day = async (machine: string, answers: number) => {
+      const time = new AbortController();
+      const done = () => 6 - left(rec, rec.models[0]).length;
+      const until = done() + answers;
+      await record({ recordings: [rec], groups: [group(own)], clock: fakeClock(), machine, signal: time.signal, onAnswer: () => done() === until && time.abort() });
+      rec = await start([own], rec);
+    };
+    await day("Slow 1", 2);
+    await day("Fast 2", 3);
+    await day("Slow 1", 1);
+    expect(summariseRecording(rec)[0].machines).toEqual(["Slow 1", "Fast 2"]);
+    const hosted = await recorded();
+    expect(summariseRecording(hosted.rec).map((r) => r.machines)).toEqual([[], []]);
+  });
+  it("keeps its place after it leaves the list", async () => {
+    const { rec } = await recorded();
+    expect((await start([], rec)).models.map((m) => [m.id, m.setup])).toEqual([["own", setup], ["hosted", undefined]]);
+  });
+});
+
+describe("answers that several jobs recorded at the same time", () => {
+  /** What a job has that asked only one model and stopped after some answers. */
+  const job = async (id: string, answers: number, s = suite) => {
+    const time = new AbortController();
+    const m = model(id, (q) => right(q));
+    const rec = await start([m], undefined, s);
+    await record({ recordings: [rec], groups: [group(m)], clock: fakeClock(), signal: time.signal, onAnswer: (r) => 6 - left(r, r.models[0]).length === answers && time.abort() });
+    return { m, rec };
+  };
+  const together = (targets: Recorded[], previous: Recording | undefined, ...parts: Recording[]) => startRecording({ suite, settings, rounds: 3, targets, previous, parts });
+
+  it("are put together in one recording", async () => {
+    const [a, b] = [await job("a", 6), await job("b", 2)];
+    const all = await together([a.m, b.m], undefined, b.rec, a.rec);
+    expect(all.models.map((m) => [m.id, left(all, m).length])).toEqual([["a", 0], ["b", 4]]);
+    expect(all.updatedAt).toBe(a.rec.updatedAt);
+  });
+  it("add to what was there, and never replace it", async () => {
+    const before = await job("a", 2);
+    const after = await job("a", 6);
+    for (const round of after.rec.models[0].rounds) for (const answer of Object.values(round)) answer.source = "https://example.test/run/2";
+    const all = await together([before.m], before.rec, after.rec);
+    expect(left(all, all.models[0])).toEqual([]);
+    expect(all.models[0].rounds.map((r) => [r.one.source, r.two.source])).toEqual([[undefined, undefined], ...Array(2).fill(Array(2).fill("https://example.test/run/2"))]);
+  });
+  it("do not count when the question has changed in the meantime", async () => {
+    const old = await job("a", 6, { ...suite, cases: [suite.cases[0], { ...suite.cases[1], input: "Say two, please" }] });
+    const all = await together([old.m], undefined, old.rec);
+    expect(left(all, all.models[0]).map((l) => l.case.id)).toEqual(["two", "two", "two"]);
   });
 });
 

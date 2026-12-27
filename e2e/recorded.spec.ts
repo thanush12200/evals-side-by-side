@@ -13,7 +13,7 @@ test("results are there at once, with no key, no click and no call to a provider
   });
   await page.goto("/");
   const section = recorded(page);
-  await expect(section).toContainText("3 models on free plans, 40 questions, each asked 3 times. Recorded 26 to 29 December 2026.");
+  await expect(section).toContainText("1 open model on GitHub's free machine and 2 models on free plans, 40 questions, each asked 3 times. Recorded 26 to 29 December 2026.");
   await expect(section.locator('[data-testid^="row-"]')).toHaveCount(3);
   await expect(section).toContainText("Not finished yet: Unfinished (20 of 120 answers).");
   await expect(section.getByRole("link", { name: "run 1" })).toHaveAttribute("href", "https://example.test/runs/1");
@@ -22,16 +22,43 @@ test("results are there at once, with no key, no click and no call to a provider
 
 test("a model that is right only sometimes scores below its average", async ({ page }) => {
   await page.goto("/");
-  const cells = recorded(page).getByTestId("row-test/shaky").getByRole("cell");
+  const cells = recorded(page).getByTestId("row-local/shaky").getByRole("cell");
   const percent = async (n: number) => Number((await cells.nth(n).innerText()).match(/\d+/)![0]);
   expect(await percent(0)).toBeLessThan(await percent(2));
+});
+
+test("a verdict stays on one line, so that it does not make every row of a phone twice as high", async ({ page }) => {
+  await page.goto("/");
+  const verdict = recorded(page).getByTestId("row-test/guesser").getByText(/^(Behind the top|No clear difference)/);
+  expect((await verdict.boundingBox())!.height).toBeLessThan(30);
 });
 
 test("when another model answered than the one asked for, its name is shown", async ({ page }) => {
   await page.goto("/");
   await expect(recorded(page).getByTestId("row-test/guesser")).toContainText("answered by other-lab/guesser-2");
-  await expect(recorded(page).getByTestId("row-test/shaky")).toContainText("3 of 120 answers by other-lab/spare");
+  await expect(recorded(page).getByTestId("row-local/shaky")).toContainText("3 of 120 answers by other-lab/spare");
   await expect(recorded(page).getByTestId("row-test/steady")).not.toContainText("answered by");
+});
+
+test("an open model says whose it is, how large it is, and which file was used", async ({ page }) => {
+  await page.goto("/");
+  const section = recorded(page);
+  await section.getByRole("button", { name: "Basics" }).click();
+  await expect(section.getByTestId("row-local/shaky")).toContainText("Acme, 4.1 GB");
+  await expect(section.getByTestId("row-local/unfinished")).toContainText("Acme, 12.1 GB");
+  await expect(section.getByTestId("row-test/steady")).toContainText("on Test service");
+
+  // Not all of them: gpt-oss-20b was made in 4 bits by its maker.
+  await expect(section).toContainText("The open models are 4-bit files of 4.1 to 12.1 GB. Most of them were shortened to fit");
+
+  await section.getByText("Which files, and how to run them yourself").click();
+  const file = section.getByRole("listitem").filter({ hasText: "Unfinished" });
+  await expect(file).toContainText("Apache-2.0");
+  await expect(file).toContainText("It may think before it answers.");
+  await expect(file).toContainText("Ran on Made-up Processor 2");
+  await expect(file).toContainText("5e".repeat(32));
+  await expect(file.getByRole("link", { name: "unfinished-with-a-long-name-Q4_K_M.gguf" })).toHaveAttribute("href", /resolve\/(0f){20}\/unfinished/);
+  expect(await sideways(page)).toBeLessThanOrEqual(1);
 });
 
 test("the keyboard keeps its place while the answers load", async ({ page }) => {
@@ -62,11 +89,20 @@ test("every answer can be opened, round by round", async ({ page }) => {
   await expect(section.locator('[data-testid^="case-"]')).toHaveCount(0);
 });
 
+test("beside the answers stands what every model was told first", async ({ page }) => {
+  await page.goto("/");
+  const section = recorded(page);
+  await section.getByRole("button", { name: "Basics" }).click();
+  await section.getByRole("button", { name: "See every answer" }).click();
+  // Without it nobody can see why "February 2028 has 29 days." does not pass.
+  await expect(section.getByText("Answer with the answer only, on one line, with no explanation.")).toBeVisible();
+});
+
 test("the other test set can be chosen, and its data downloaded", async ({ page }) => {
   await page.goto("/");
   const section = recorded(page);
   await section.getByRole("button", { name: "Basics" }).click();
-  await expect(section).toContainText("4 models on free plans, 15 questions");
+  await expect(section).toContainText("2 open models on GitHub's free machine and 2 models on free plans, 15 questions");
   const download = page.waitForEvent("download");
   await section.getByRole("link", { name: "Download the data" }).click();
   expect((await download).suggestedFilename()).toBe("basics.json");

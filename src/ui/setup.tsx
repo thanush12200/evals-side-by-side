@@ -61,18 +61,21 @@ export function Setup({ suite, onSuite, targets, onTargets, shared, disabled }: 
   const builtin = BUILTIN_SUITES.some((s) => s.id === suite.id);
 
   useEffect(() => {
+    if (provider.needsKey) return;
+    provider.listModels(undefined).then((m) => {
+      setModels(m);
+      setModelId(m[0]?.id ?? "");
+    });
+  }, [provider]);
+
+  const chooseProvider = (id: string) => {
+    setProviderId(id);
     setModels([]);
     setModelId("");
     setModelError(null);
     setEffort("");
-    setKey(window.sessionStorage.getItem(keyName(providerId)) ?? "");
-    if (!provider.needsKey) {
-      provider.listModels(undefined).then((m) => {
-        setModels(m);
-        setModelId(m[0]?.id ?? "");
-      });
-    }
-  }, [providerId, provider]);
+    setKey(window.sessionStorage.getItem(keyName(id)) ?? "");
+  };
 
   const connect = async () => {
     setLoading(true);
@@ -231,7 +234,7 @@ export function Setup({ suite, onSuite, targets, onTargets, shared, disabled }: 
           <label className="sr-only" htmlFor="provider">
             Provider
           </label>
-          <select id="provider" className={field} disabled={disabled} value={providerId} onChange={(e) => setProviderId(e.target.value)}>
+          <select id="provider" className={field} disabled={disabled} value={providerId} onChange={(e) => chooseProvider(e.target.value)}>
             {PROVIDERS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}

@@ -78,6 +78,13 @@ export function Arena({ suite, models, result, rounds, controls }: Props) {
         </label>
       </div>
       <p className="text-sm text-muted-foreground">Select a case to see the full answers and why each passed or failed.</p>
+      {suite.system && (
+        // A right answer in the wrong form does not pass, and this is where the form is asked for. A long text stays closed.
+        <details className="text-sm text-muted-foreground" open={suite.system.length < 500}>
+          <summary className="cursor-pointer select-none hover:text-foreground">What every model is told first</summary>
+          <p className="mt-1 whitespace-pre-line">{suite.system}</p>
+        </details>
+      )}
       <div className="overflow-x-auto rounded-xl border">
         <table className="w-full table-fixed text-sm">
           <thead className="text-left text-xs text-muted-foreground">

@@ -1,5 +1,6 @@
 import type { ChatRequest, Provider, StreamEvent } from "@/core/types";
 import type { Clock } from "@/recorder";
+import type { Setup } from "@/recorder/recording";
 import type { Target } from "@/runner";
 
 /** Time that moves only when something sleeps, or when a test moves it. */
@@ -16,6 +17,19 @@ export function fakeClock(): Clock & { ms: number; slept: number[] } {
   };
   return c;
 }
+
+/** A model file that does not exist, for models that we would run ourselves. */
+export const setup: Setup = {
+  maker: "Acme",
+  licence: "MIT",
+  page: "https://example.test/small",
+  url: "https://example.test/small/small-Q4.gguf",
+  bytes: 1_500_000_000,
+  sha256: "a1".repeat(32),
+  options: "--temp 1 --reasoning off",
+  thinks: false,
+  server: "b1",
+};
 
 type Reply = string | Error;
 /** A model whose answers come from a function of the question and how many times it was asked. */

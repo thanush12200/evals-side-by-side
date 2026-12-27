@@ -11,15 +11,19 @@ interface Options {
   baseUrl: string;
   /** Name of the max-output-tokens field this service expects. */
   maxTokensField?: "max_tokens" | "max_completion_tokens";
+  needsKey?: boolean;
+  /** The service sends what a model thinks as `reasoning_content`, and takes it back with the calls it led to. */
+  thoughts?: boolean;
 }
 
-function toWire(messages: Msg[]) {
+function toWire(messages: Msg[], thoughts: boolean | undefined) {
   return messages.map((m) => {
     if (m.role === "tool") return { role: "tool", tool_call_id: m.toolCallId, content: m.content };
     if (m.role === "assistant" && m.toolCalls?.length) {
       return {
         role: "assistant",
         content: m.content || null,
+        ...(thoughts && m.thoughts ? { reasoning_content: m.thoughts } : {}),
         tool_calls: m.toolCalls.map((c) => ({
           ...c.extra,
           id: c.id,
@@ -50,13 +54,16 @@ function parseArgs(raw: string): unknown {
   }
 }
 
+/** What llama.cpp says when it cannot take an answer apart. It does not send the answer along. */
+const LLAMA_UNREADABLE = /^The model produced output that does not match the expected/;
+
 /**
- * A tool call the service would not pass on because the model wrote it badly. Groq reports these as
- * failed requests. The model did answer, so it has to count as a wrong answer and not as a failed call.
+ * A tool call the service would not pass on because the model wrote it badly. Groq and llama.cpp report these
+ * as failed requests. The model did answer, so it has to count as a wrong answer and not as a failed call.
  */
 function unreadableCall(error: unknown): ToolCall | undefined {
   const e = (error && typeof error === "object" ? error : {}) as { message?: string; failed_generation?: unknown };
-  const failed = e.failed_generation;
+  const failed = e.failed_generation ?? (LLAMA_UNREADABLE.test(e.message ?? "") ? {} : undefined);
   if (!failed) return undefined;
   const f = (typeof failed === "object" ? failed : {}) as { reason?: string; tool_call_id?: string; attempted_arguments?: string };
   const raw = typeof failed === "string" ? failed : (f.attempted_arguments ?? "");
@@ -120,7 +127,7 @@ export function openAICompat(opts: Options): Provider {
   return {
     id: opts.id,
     label: opts.label,
-    needsKey: true,
+    needsKey: opts.needsKey ?? true,
     host,
 
     async listModels(key) {
@@ -146,7 +153,7 @@ export function openAICompat(opts: Options): Provider {
     async *chat(req: ChatRequest, key, signal): AsyncIterable<StreamEvent> {
       const body: Record<string, unknown> = {
         model: req.model,
-        messages: toWire(req.messages),
+        messages: toWire(req.messages, opts.thoughts),
         stream: true,
         stream_options: { include_usage: true },
         [opts.maxTokensField ?? "max_tokens"]: req.maxTokens ?? DEFAULT_SETTINGS.maxTokens,
@@ -166,7 +173,7 @@ export function openAICompat(opts: Options): Provider {
         signal,
       });
       if (!res.ok) {
-        const refused = res.status === 400 ? ((await res.clone().json().catch(() => undefined)) as { error?: unknown } | undefined) : undefined;
+        const refused = res.status === 400 || res.status === 500 ? ((await res.clone().json().catch(() => undefined)) as { error?: unknown } | undefined) : undefined;
         const call = unreadableCall(refused?.error);
         if (!call) throw await httpError(res, opts.label);
         yield { type: "tool_call", call };
@@ -190,6 +197,7 @@ export function openAICompat(opts: Options): Provider {
           choices?: Array<{
             delta?: {
               content?: string | null;
+              reasoning_content?: string | null;
               tool_calls?: Array<{ index?: number; id?: string; type?: string; function?: { name?: string; arguments?: string } }>;
             };
             finish_reason?: string | null;
@@ -217,6 +225,7 @@ export function openAICompat(opts: Options): Provider {
         }
         if (chunk.model) model = chunk.model;
         const choice = chunk.choices?.[0];
+        if (opts.thoughts && choice?.delta?.reasoning_content) yield { type: "thoughts", text: choice.delta.reasoning_content };
         if (choice?.delta?.content) yield { type: "text", text: choice.delta.content };
         for (const tc of choice?.delta?.tool_calls ?? []) {
           const { index, id, type: _type, function: fn, ...extra } = tc;

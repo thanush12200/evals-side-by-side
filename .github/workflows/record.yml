@@ -1,24 +1,27 @@
 name: Record
 
-# Asks the models in src/recorder/models.ts the built-in test sets, saves the answers and publishes the site.
-# Free plans allow a limited number of calls a day, so it goes on where it stopped until everything is recorded.
+# Asks real models the built-in test sets, saves the answers and publishes the site.
+# Open models run on the machine of the job itself, so they need no key. Services are asked when their key is there.
+# A job may last six hours and a free plan allows so many calls a day, so each run goes on where the last one stopped.
 on:
   schedule:
     - cron: "17 1 * * *"
   workflow_dispatch:
 
-# Two jobs at once would use up each other's allowance and overwrite each other's answers.
+# Two runs at once would use up each other's allowance and overwrite each other's answers.
 concurrency:
-  group: record
+  group: record-${{ github.ref }}
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 jobs:
-  record:
+  todo:
+    name: Which open models have answers missing
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 15
+    outputs:
+      models: ${{ steps.todo.outputs.models }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,20 +31,148 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # No package gets to run its own install script here, because this job is allowed to push.
+      - run: npm ci --ignore-scripts
+      - run: npm run record:build
+      - id: todo
+        run: |
+          models="$(node .record/record.mjs todo)"
+          echo "models=$models" | tee -a "$GITHUB_OUTPUT"
+
+  open:
+    name: ${{ matrix.model.label }}
+    needs: todo
+    if: ${{ needs.todo.outputs.models != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    # The last job says whether something is broken. One model that could not run today is tried again tomorrow.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.todo.outputs.models) }}
+    env:
+      MODEL: ${{ matrix.model.id }}
+      MODEL_URL: ${{ matrix.model.url }}
+      MODEL_SHA256: ${{ matrix.model.sha256 }}
+      MODEL_OPTIONS: ${{ matrix.model.options }}
+      SERVER_URL: ${{ matrix.model.server.url }}
+      SERVER_SHA256: ${{ matrix.model.server.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run record:build
+      - name: Load llama.cpp and the model
+        # A file of this size is loaded faster from its home than from GitHub's cache.
+        run: |
+          mkdir -p ~/files/server
+          # The last job waits for this one, so a download that stands still for a minute is started again.
+          load() { curl -fsSL --speed-time 60 --speed-limit 100000 --retry 5 --retry-all-errors -o "$1" "$2"; }
+          load ~/files/server.tar.gz "$SERVER_URL"
+          load ~/files/model.gguf "$MODEL_URL"
+          # "strict" makes a missing checksum fail as well. Without it that is only a warning.
+          printf '%s  %s\n' "$SERVER_SHA256" ~/files/server.tar.gz "$MODEL_SHA256" ~/files/model.gguf | sha256sum --check --strict
+          tar xzf ~/files/server.tar.gz -C ~/files/server --strip-components 1
+      - name: Start the server
+        run: |
+          # The type of processor changes from run to run, and the speed with it.
+          lscpu | grep -E '^(Model name|CPU\(s\)):'
+          read -ra options <<< "$MODEL_OPTIONS"
+          ~/files/server/llama-server -m ~/files/model.gguf --alias "$MODEL" --host 127.0.0.1 --port 8080 \
+            -np 1 -t 4 -lm none --cache-ram 0 --no-ui --offline "${options[@]}" > server.log 2>&1 &
+          echo $! > server.pid
+          for _ in $(seq 600); do
+            if curl -fs http://127.0.0.1:8080/health; then exit 0; fi
+            kill -0 "$(cat server.pid)"
+            sleep 1
+          done
+          exit 1
+      - name: Ask
+        # "exec" lets a cancelled job stop the recorder itself. Without it only the shell stops, and the recorder goes on
+        # writing answers while a later step is handing them over.
+        run: exec node .record/record.mjs open "$MODEL"
+      - name: Show how the server did
+        if: ${{ always() }}
+        run: |
+          tail -n 30 server.log
+          grep VmHWM "/proc/$(cat server.pid)/status" || true
+      - uses: actions/upload-artifact@v4
+        # Answers from a job that broke halfway or was cancelled are worth keeping too.
+        if: ${{ always() }}
+        with:
+          name: answers-${{ matrix.model.id }}
+          path: .record/parts
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
+
+  services:
+    name: Services with a key
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run record:build
       # Only this step sees the keys, and it runs nothing but this repository's own code.
-      - name: Record
-        # "exec" lets a cancelled job stop the recorder itself. Without it only the shell stops, and the recorder goes on
-        # writing answers while the next step is saving them.
-        run: exec node .record/record.mjs
+      - name: Ask
+        run: exec node .record/record.mjs services
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      - name: Save the answers and publish them
-        # Answers from a run that broke halfway or was cancelled are worth keeping too.
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: answers-services
+          path: .record/parts
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
+
+  save:
+    name: Save the answers and publish them
+    needs: [todo, open, services]
+    # Also when one of the jobs above failed or the run was cancelled.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # No package gets to run its own install script here, because this job is allowed to push.
+      - run: npm ci --ignore-scripts
+      - run: npm run record:build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: answers-*
+          path: .record/parts
+          merge-multiple: true
+      - name: Put the answers together
+        run: |
+          mkdir -p .record/parts
+          node .record/record.mjs collect
+      - name: Save them
+        # What did come is saved, also when it was not enough.
         if: ${{ always() }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,4 +194,7 @@ jobs:
           done
           test "${saved:-}" = yes
           # A push made with this token does not start other workflows, so the deploy is started by name.
-          gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"
+          # The site shows the main branch only. These are the branches in deploy.yml.
+          case "$GITHUB_REF_NAME" in
+            arena | main) gh workflow run deploy.yml --ref "$GITHUB_REF_NAME" ;;
+          esac

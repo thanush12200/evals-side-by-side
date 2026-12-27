@@ -3,7 +3,7 @@
 import type { RecordedRow } from "@/recorder/recording";
 import type { TargetSummary } from "@/runner/summary";
 import { byScore, verdicts, type Verdict } from "@/runner/verdicts";
-import { ms, pct, usd } from "./format";
+import { gb, ms, pct, usd } from "./format";
 
 interface Props {
   rows: Array<TargetSummary & Partial<RecordedRow>>;
@@ -46,7 +46,11 @@ export function ScoreTable({ rows, rounds }: Props) {
                 <tr key={s.targetId} className="border-b last:border-0" data-testid={`row-${s.targetId}`}>
                   <th scope="row" className="px-4 py-3 text-left font-medium">
                     <span className="whitespace-nowrap">{s.label}</span>
-                    {s.via && <div className="text-xs font-normal text-muted-foreground">on {s.via}</div>}
+                    {s.via && (
+                      <div className="text-xs font-normal text-muted-foreground">
+                        {s.setup ? `${s.setup.maker}, ${gb(s.setup.bytes)}` : `on ${s.via}`}
+                      </div>
+                    )}
                     {s.answeredBy?.map(({ name, answers, of }) => (
                       <div key={name} className="text-xs font-normal wrap-anywhere text-muted-foreground">
                         {answers === of ? "answered by" : `${answers} of ${of} answers by`} {name}
@@ -82,7 +86,7 @@ export function ScoreTable({ rows, rounds }: Props) {
                   <td className="px-4 py-3 tabular-nums">{ms(s.medianFirstTokenMs)}</td>
                   <td className="px-4 py-3 tabular-nums">{ms(s.medianTotalMs)}</td>
                   {!rounds && <td className="px-4 py-3 tabular-nums">{usd(s.cost)}</td>}
-                  <td className="px-4 py-3">{v && <span className={TONE[v.tone]}>{v.text}</span>}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{v && <span className={TONE[v.tone]}>{v.text}</span>}</td>
                 </tr>
               );
             })}
@@ -104,14 +108,16 @@ export function ScoreTable({ rows, rounds }: Props) {
           </li>
           <li>
             <b>Verdict</b> compares each model with the top one, case by case, and allows for the number of models compared.
-            "No clear difference" means the gap could be luck.
+            &quot;No clear difference&quot; means the gap could be luck.
           </li>
           {!rounds && <li>Each case is run once. A model can answer differently on another run, and the range does not cover that.</li>}
           <li>
-            Times are medians{rounds ? ", measured from GitHub's servers on each service's free plan" : " and depend on your connection"}. First
-            word includes any time the model spent reasoning.
+            Times are medians{rounds ? "" : " and depend on your connection"}. First word includes any time the model spent reasoning.
+            {rounds && rows.some((r) => !r.setup) && " Services were asked from GitHub's servers, each on its free plan."}
+            {rows.some((r) => r.setup) &&
+              " Open models were timed on GitHub's free machine. Its type of processor changes from run to run and decides the speed, so small differences between models say nothing."}
           </li>
-          {rows.some((r) => r.errors > 0) && <li>Cases that failed to run are left out of that model's score. Use "Retry failed cases" to fill them in.</li>}
+          {rows.some((r) => r.errors > 0) && <li>Cases that failed to run are left out of that model&apos;s score. Use &quot;Retry failed cases&quot; to fill them in.</li>}
         </ul>
       </details>
     </>

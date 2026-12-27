@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Recording } from "@/recorder/recording";
-import { dayRange, roundOf, timesRight, type RecordedView } from "@/recorder/view";
+import { dayRange, roundOf, timesRight, whoAnswered, type RecordedView } from "@/recorder/view";
 import { byScore, headline } from "@/runner/verdicts";
 import { Arena } from "./arena";
+import { gb } from "./format";
 import { ScoreTable } from "./score-table";
 
 const link = "underline underline-offset-4 hover:text-foreground";
@@ -89,6 +90,51 @@ function Answers({ view }: { view: RecordedView }) {
   );
 }
 
+/** What the open models ran on, and what exactly was used, for whoever wants to do the same. */
+function OpenModels({ rows }: { rows: RecordedView["rows"] }) {
+  const open = byScore(rows).flatMap((r) => (r.setup ? [{ id: r.targetId, label: r.label, machines: r.machines, ...r.setup }] : []));
+  if (open.length === 0) return null;
+  return (
+    <div className="grid gap-2 text-sm text-muted-foreground">
+      <p>
+        The open models are 4-bit files of {gb(...open.map((m) => m.bytes))}. Most of them were shortened to fit, which can cost a model a few right
+        answers. They ran on the machine that GitHub gives to public projects for nothing: 4 processors, 16 GB of memory, no graphics card. So this
+        cost nothing, and the times are those of a free machine, not of a paid service.
+      </p>
+      <details>
+        <summary className="cursor-pointer select-none hover:text-foreground">Which files, and how to run them yourself</summary>
+        <p className="mt-2">Load a file, check that its SHA-256 is the same, and start it with the llama.cpp server and the options shown.</p>
+        <ul className="mt-2 grid list-disc gap-3 pl-5">
+          {open.map((m) => (
+            <li key={m.id}>
+              <b>{m.label}</b> by {m.maker}, {gb(m.bytes)}, licence {m.licence}, from{" "}
+              <a className={cn(link, "wrap-anywhere")} href={m.page}>
+                {m.page.replace(/^https:\/\/(huggingface\.co\/)?/, "")}
+              </a>
+              {m.thinks && ". It may think before it answers."}
+              <div className="text-xs wrap-anywhere">
+                <a className={link} href={m.url}>
+                  {m.url.split("/").at(-1)}
+                </a>
+                <br />
+                SHA-256 {m.sha256}
+                <br />
+                llama.cpp {m.server}, {m.options}
+                {m.machines.length > 0 && (
+                  <>
+                    <br />
+                    Ran on {m.machines.join(", then on ")}
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
 /** Real models, recorded ahead of time, so a visitor sees results without a key. */
 export function Recorded({ views }: { views: RecordedView[] }) {
   const [id, setId] = useState(views[0].id);
@@ -104,11 +150,12 @@ export function Recorded({ views }: { views: RecordedView[] }) {
       <div className="grid gap-1 text-sm">
         <p>{view.description}</p>
         <p className="text-muted-foreground">
-          {view.rows.length} {view.rows.length === 1 ? "model" : "models"} on free plans, {view.cases} questions, each asked {view.rounds} times.
-          Recorded {dayRange(view.from, view.to)}. {headline(view.rows)}
+          {whoAnswered(view.rows)}, {view.cases} questions, each asked {view.rounds} times. Recorded {dayRange(view.from, view.to)}.{" "}
+          {headline(view.rows)}
         </p>
       </div>
       <ScoreTable rows={view.rows} rounds={view.rounds} />
+      <OpenModels rows={view.rows} />
       {view.unfinished.length > 0 && (
         <p className="text-sm text-muted-foreground">
           Not finished yet: {view.unfinished.map((m) => `${m.label} (${m.done} of ${m.of} answers)`).join(", ")}.

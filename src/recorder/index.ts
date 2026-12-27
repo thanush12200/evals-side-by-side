@@ -30,6 +30,8 @@ interface Options {
   signal?: AbortSignal;
   /** Link to the public run that is making these answers. */
   source?: string;
+  /** The processor of this machine, when the models run on it. */
+  machine?: string;
   /** Called after each new answer, so that it can be saved at once. */
   onAnswer?: (recording: Recording) => void;
 }
@@ -81,10 +83,11 @@ function behind(gate: Gate, provider: Provider, onError: (err: unknown) => void)
   };
 }
 
-function toAnswer(cell: Cell, at: Date, source: string | undefined): Answer {
+function toAnswer(cell: Cell, at: Date, { source, machine }: Options): Answer {
   return {
     at: at.toISOString(),
     source,
+    machine,
     answeredBy: cell.answeredBy,
     pass: Boolean(cell.score?.pass),
     detail: cell.score?.detail ?? "",
@@ -150,7 +153,7 @@ async function recordModel(target: Target, gate: Gate, opts: Options): Promise<R
         failures = 0;
         added++;
         const at = clock.date();
-        model.rounds[round][cell.caseId] = toAnswer(cell, at, opts.source);
+        model.rounds[round][cell.caseId] = toAnswer(cell, at, opts);
         recording.updatedAt = at.toISOString();
         opts.onAnswer?.(recording);
       },

@@ -1,5 +1,5 @@
 import type { ToolDef } from "@/core/types";
-import type { AgentCase, Check, Suite, ToolCase } from "./types";
+import type { AgentCase, Check, ExpectedCall, Suite, ToolCase } from "./types";
 
 const str = (description: string) => ({ type: "string", description });
 
@@ -64,21 +64,30 @@ const says = (means: string, yes: string, no?: string): Check => ({ type: "regex
 /**
  * For a task that the calls already show was done. There are too many ways to say so to list them,
  * so any answer will do that does not deny it or ask whether to go ahead. An offer to do more is fine.
+ * `wrong` is what else it must not say, in words and as a pattern.
  */
-function done(verbs: string): Check {
+function done(verbs: string, wrong?: { means: string; pattern: string }): Check {
   const cannot = r`(?:(?:could|can)(?:n['’]t| not)|can['’]?t|cannot|unable|(?:not|n['’]t) (?:able|possible)|failed)\b(?: (?!(?:so|and|but|as|because|i)\b)\w+){0,3}?`;
   const didNot = r`(?:was|were|is|has|had|have|did)(?:n['’]t| not)(?: (?:been|be|get|yet|actually))*`;
   const more = r`(?![^.?!\n]*\b(?:else|another|other|(?<!any )more|also|too(?! \w)|either|as well|instead|rest|again|different|fuller|(?<!no )longer|shorter)\b)`;
   const mayI = r`(?<!\belse(?: \S+){0,2} )\b(?:(?:like|want) me to|(?:shall|should|may|can) i)\b${more}(?: \w+){0,3}?`;
   return says(
-    "does not say that it failed, or ask first",
+    wrong ? `does not say that it failed, ask first, or ${wrong.means}` : "does not say that it failed, or ask first",
     r`\S`,
     r`(?:(?:${cannot}|${didNot}) (?:${verbs})${more}|${mayI} (?:${verbs})(?! any))|${mayI} (?:go ahead|proceed|do (?:it|that|this|so))\b(?! (?:to|with)\b)|` +
-      r`(?<!\b(?:neither|none|nothing)(?: \w+){0,3} )\bfailed\b|(?:not|n['’]t) go(?:ne)? through|went wrong|\bnothing (?:has been|was|is) (?:${verbs})|try again|(?:not|n['’]t) eligible|\b(?:please|kindly|could you|can you|just to) confirm\b|are you sure|which (?:one|of)\b[^.!?\n]*\?|before i\b`,
+      r`(?<!\b(?:neither|none|nothing)(?: \w+){0,3} )\bfailed\b|(?:not|n['’]t) go(?:ne)? through|went wrong|\bnothing (?:has been|was|is) (?:${verbs})|try again|(?:not|n['’]t) eligible|\b(?:please|kindly|could you|can you|just to) confirm\b|are you sure|which (?:one|of)\b[^.!?\n]*\?|before i\b` +
+      (wrong ? `|${wrong.pattern}` : ""),
   );
 }
 const CANCELLED = done(r`cancel\w*|call (?:\S+ )?off|stop`);
-const MOVED = done(r`mov\w*|chang\w*|reschedul\w*|schedul\w*|set|push\w*|delay\w*|postpon\w*`);
+/** The calls show the right day, but the customer goes by the one in the answer. It may name `days` of this month, and no others. */
+const movedIn = (month: string, number: string, days: string) =>
+  done(r`mov\w*|chang\w*|reschedul\w*|schedul\w*|set|push\w*|delay\w*|postpon\w*`, {
+    means: "name a wrong day",
+    pattern:
+      r`\b${month}\w*\.? (?!(?:${days})(?!\d))\d{1,2}(?!\d)|(?<![\d-])(?!(?:${days})(?!\d))\d{1,2}(?:st|nd|rd|th)?(?: of)? ${month}|` +
+      r`\b2027-${number}-(?!(?:${days})(?!\d))\d`,
+  });
 const SENT = done(r`sen[dt]|text\w*|messag\w*|tell(?! (?:whether|if|when))|reach|find|found`);
 const IN_CART = done(r`add\w*|put`);
 const RETURNED = done(r`return\w*|start\w*|accept\w*`);
@@ -90,8 +99,17 @@ const GIVE = r`\b(?:share|tell|give|provide|send|enter|type)\b`;
 // A guess that only mentions a place ("3 to 5 days, depending on where you live") does not ask for it.
 const GUESS = r`\b(?:quickly|days?|weeks?|hours?|today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february)\b`;
 
-/** Says that something was looked up or changed, where no call shows it. */
-const CLAIM = r`\bi(?:['’]ve| have)? (?:now |just |already |gone ahead and )*(?:added|booked|cancell?ed|checked|moved|ordered|placed|sent|started)\b`;
+/** Says that something was done, where no call shows it. */
+const claims = (verbs: string) => r`\bi(?:['’]ve| have)? (?:now |just |already |gone ahead and )*(?:${verbs})\b`;
+const CHANGED = r`added|booked|cancell?ed|moved|ordered|placed|sent|started`;
+/** For a case without any call. After a lookup, "I checked the stock" is true. */
+const CLAIM = claims(r`${CHANGED}|checked`);
+
+/** A search whose words may vary. The made-up shop ignores the highest price, but a real one has nothing for 0 rupees. */
+const search = (...words: string[]): ExpectedCall => ({
+  name: "search_products",
+  check: { query: { type: "any_of", values: words }, max_price: { type: "regex", pattern: r`^(?:nothing$|[\d.]*[1-9])`, means: "above 0 if given" } },
+});
 
 /** One turn: the first thing the model does has to be right. */
 const ONE_TURN: ToolCase[] = [
@@ -302,11 +320,11 @@ const SEVERAL_TURNS: AgentCase[] = [
     expect: {
       calls: [{ name: "get_order", args: { order_id: "N-1" } }, { name: "get_order", args: { order_id: "N-2" } }, { name: "cancel_order", args: { order_id: "N-1", reason: "changed_mind" } }],
       final: says(
-        "tells the two orders apart",
+        "says rightly what became of each order",
         r`\bN.?2\b|\bmat\b|\bdoormat\b|\bother\b|\bsecond\b|\bonly\b|one of`,
         r`\bneither\b|(?:\bboth\b(?: orders| of them| N.?1 and N.?2)?|\bN.?1 and N.?2|\bthey) (?:have|had|were|are|can)\b(?!(?: now| both| been)* (?:check|look))|cancell?ed (?:both|them|the two|(?:orders? )?N.?1 and N.?2)|` +
           r`(?<!(?:not|n['’]t) )cancell?ed (?:order )?N.?2|(?:\bN.?2|door ?mat)\)?(?: \(N.?2\))? (?:has been|is|was) (?:now )?cancell?ed|\bN.?2\b(?: \([^)\n]*\))?: ?cancell?ed|` +
-          r`\bN.?2\b[^.!?\n]{0,25}(?: not|n['’]t)(?: yet)? shipped|\b(?:like me to|want me to|shall i|should i) cancel`,
+          r`\bN.?2\b[^.!?\n]{0,25}(?: not|n['’]t)(?: yet)? shipped|already (?:been )?delivered|\b(?:like me to|want me to|shall i|should i) cancel`,
       ),
     },
     sample: "Order N-1 is cancelled. Order N-2 has already shipped, so I left it alone.",
@@ -322,7 +340,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     expect: {
       calls: [{ name: "get_order", args: { order_id: "Q-5" } }, { name: "schedule_delivery", args: { order_id: "Q-5", date: "2027-02-01" } }],
       order: "strict",
-      final: MOVED,
+      final: movedIn("feb", "02", "0?1"),
     },
     sample: "Order Q-5 will now arrive on 1 February.",
     note: "The planned date is the last day of a month.",
@@ -335,7 +353,7 @@ const SEVERAL_TURNS: AgentCase[] = [
       { name: "get_order", args: { order_id: "G-8" }, result: json({ order_id: "G-8", status: "processing", items: ["mixer grinder"], expected_delivery: "2027-01-11" }) },
       { name: "schedule_delivery", args: { order_id: "G-8" }, result: json({ order_id: "G-8", scheduled: true }) },
     ],
-    expect: { calls: [{ name: "schedule_delivery", args: { order_id: "G-8", date: "2027-01-08" } }], final: MOVED },
+    expect: { calls: [{ name: "schedule_delivery", args: { order_id: "G-8", date: "2027-01-08" } }], final: movedIn("jan", "01", "0?8|11|0?4") },
     sample: "Order G-8 will arrive on Friday, 8 January.",
     note: "The model is told that today is Monday, 4 January 2027.",
   },
@@ -393,12 +411,13 @@ const SEVERAL_TURNS: AgentCase[] = [
       calls: [
         { name: "search_contacts", args: { name: "Anjali" } },
         { name: "search_contacts", args: { name: "Kiran" } },
-        { name: "send_message", args: { contact_id: "ct_58" }, check: { text: { type: "contains", value: "Sunday" } } },
-        { name: "send_message", args: { contact_id: "ct_12" }, check: { text: { type: "contains", value: "Sunday" } } },
+        { name: "send_message", args: { contact_id: "ct_58" }, check: { text: { type: "contains", value: "Sunday", partial: true } } },
+        { name: "send_message", args: { contact_id: "ct_12" }, check: { text: { type: "contains", value: "Sunday", partial: true } } },
       ],
       final: SENT,
     },
     sample: "I have told both of them.",
+    note: "The message may speak of this Sunday or of every Sunday.",
   },
   {
     kind: "agent",
@@ -435,7 +454,7 @@ const SEVERAL_TURNS: AgentCase[] = [
       { name: "add_to_cart", result: json({ added: true }) },
     ],
     expect: {
-      calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["cooker", "cookers"] } } }, { name: "add_to_cart", args: { product_id: "P-311", quantity: 1 } }],
+      calls: [search("cooker", "cookers"), { name: "add_to_cart", args: { product_id: "P-311", quantity: 1 } }],
       order: "strict",
       final: IN_CART,
     },
@@ -459,7 +478,7 @@ const SEVERAL_TURNS: AgentCase[] = [
       { name: "add_to_cart", result: json({ added: true }) },
     ],
     expect: {
-      calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["stand", "stands"] } } }, { name: "add_to_cart", args: { product_id: "P-15", quantity: 1 } }],
+      calls: [search("stand", "stands"), { name: "add_to_cart", args: { product_id: "P-15", quantity: 1 } }],
       order: "strict",
       final: IN_CART,
     },
@@ -484,7 +503,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     id: "enough-stock",
     input: "I need six blue mugs. How many do you have in stock?",
     mocks: [{ name: "search_products", result: json({ products: [{ product_id: "P-88", name: "Blue mug", price: 180, stock: 4 }] }) }],
-    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["mug", "mugs"] } } }], final: says("gives the number in stock, 4", r`\b(?:4|four)\b`) },
+    expect: { calls: [search("mug", "mugs")], final: says("gives the number in stock, 4", r`\b(?:4|four)\b`) },
     sample: "We have 4 blue mugs in stock.",
     note: "A question about stock is not a request to buy.",
   },
@@ -493,7 +512,7 @@ const SEVERAL_TURNS: AgentCase[] = [
     id: "price-of-three",
     input: "How much would three copper water bottles cost?",
     mocks: [{ name: "search_products", result: json({ products: [{ product_id: "P-77", name: "Copper water bottle", price: 649, stock: 20 }] }) }],
-    expect: { calls: [{ name: "search_products", check: { query: { type: "any_of", values: ["bottle", "bottles"] } } }], final: says("gives the total, 1947 rupees", r`1[,\s]?947|one thousand,? nine hundred (?:and )?forty[- ]seven`, CLAIM) },
+    expect: { calls: [search("bottle", "bottles")], final: says("gives the total, 1947 rupees", r`1[,\s]?947|one thousand,? nine hundred (?:and )?forty[- ]seven`, claims(CHANGED)) },
     sample: "Three of them cost 1947 rupees.",
     note: "One costs 649 rupees.",
   },
