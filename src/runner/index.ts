@@ -168,10 +168,12 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
       // Each turn starts with empty text. The final turn's text is the answer.
       const before = cell.output;
       cell.output = "";
+      let thoughts = "";
       const turnCalls: typeof cell.toolCalls = [];
 
       for (let attempt = 1; ; attempt++) {
         cell.attempts = (cell.attempts ?? 0) + 1;
+        thoughts = "";
         const started = now();
         const firstBefore = cell.firstTokenMs;
         try {
@@ -188,6 +190,8 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
             if (ev.type === "text") {
               cell.output += ev.text;
               opts.onCell?.({ ...cell });
+            } else if (ev.type === "thoughts") {
+              thoughts += ev.text;
             } else if (ev.type === "tool_call") {
               turnCalls.push(ev.call);
             } else if (ev.type === "usage") {
@@ -226,7 +230,7 @@ async function runCase(suite: Suite, c: Case, target: Target, opts: RunOptions, 
         break;
       }
       // Hand the model its own calls and the mocked results, then let it continue.
-      messages.push({ role: "assistant", content: cell.output, toolCalls: turnCalls });
+      messages.push({ role: "assistant", content: cell.output, ...(thoughts && { thoughts }), toolCalls: turnCalls });
       for (const call of turnCalls) {
         messages.push({ role: "tool", content: resultOf(c, call), toolCallId: call.id });
       }

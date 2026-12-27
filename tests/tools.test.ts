@@ -104,7 +104,7 @@ describe("scoreCalls", () => {
 });
 
 /** A provider that plays a fixed list of turns and records the conversation it was sent each time. */
-function scripted(turns: Array<{ text?: string; calls?: ToolCall[] }>, seen: Msg[][] = []): Provider {
+function scripted(turns: Array<{ thoughts?: string; text?: string; calls?: ToolCall[] }>, seen: Msg[][] = []): Provider {
   let i = 0;
   return {
     id: "s",
@@ -114,6 +114,7 @@ function scripted(turns: Array<{ text?: string; calls?: ToolCall[] }>, seen: Msg
     async *chat(req): AsyncIterable<StreamEvent> {
       seen.push(req.messages.map((m) => ({ ...m })));
       const turn = turns[Math.min(i++, turns.length - 1)];
+      if (turn.thoughts) yield { type: "thoughts", text: turn.thoughts };
       if (turn.text) yield { type: "text", text: turn.text };
       for (const c of turn.calls ?? []) yield { type: "tool_call", call: c };
       yield { type: "usage", usage: { inputTokens: 10, outputTokens: 5 } };
@@ -189,6 +190,18 @@ describe("runner with tools", () => {
     // Tokens and cost add up across the three turns.
     expect(cell.usage).toEqual({ inputTokens: 30, outputTokens: 15 });
     expect(cell.cost).toBeCloseTo(45 / 1_000_000, 12);
+  });
+
+  it("hands a model its thoughts back with its calls, and never takes them for its answer", async () => {
+    const seen: Msg[][] = [];
+    const p = scripted([{ thoughts: "First the weather.", calls: [call("get_weather", { city: "Hospet" }, "a")] }, { thoughts: "It was sent." }], seen);
+    let time = 0;
+    const now = () => (time += 10);
+    const result = await runSuite({ suite: { ...suite, cases: [suite.cases[1]] }, targets: [target(p)], now });
+    expect(seen[1].at(-2)).toMatchObject({ role: "assistant", content: "", thoughts: "First the weather." });
+    expect(result.t.two.output).toBe("");
+    // The clock is read at the start of the case, at the start of the turn and at the first piece of the answer, which is the call.
+    expect(result.t.two.firstTokenMs).toBe(10);
   });
 
   it("tells the model when it calls a tool with arguments no mock covers", async () => {

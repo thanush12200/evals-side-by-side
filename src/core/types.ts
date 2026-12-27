@@ -24,6 +24,8 @@ export interface ToolCall {
 export interface Msg {
   role: Role;
   content: string;
+  /** What the assistant thought in this turn, when the service sends it. */
+  thoughts?: string;
   /** Tool calls the assistant made in this turn. */
   toolCalls?: ToolCall[];
   /** For role "tool": which call this result answers. */
@@ -39,6 +41,8 @@ export type StopReason = "end" | "tool_use" | "length" | "refusal" | "error";
 
 export type StreamEvent =
   | { type: "text"; text: string }
+  /** What the model thinks before it answers. It is no part of the answer. */
+  | { type: "thoughts"; text: string }
   /** The first piece of a tool call arrived. The call itself follows when it is complete. */
   | { type: "tool_start" }
   | { type: "tool_call"; call: ToolCall }

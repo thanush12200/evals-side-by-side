@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { StreamEvent } from "@/core/types";
+import type { Msg, StreamEvent } from "@/core/types";
+import { PROVIDERS } from "@/providers";
+import { local } from "@/providers/local";
 import { openAICompat } from "@/providers/openai-compat";
 import { sseData } from "@/providers/sse";
 
@@ -217,4 +219,73 @@ describe("openAICompat", () => {
     expect(models[1].price?.output).toBeCloseTo(10, 9);
     expect(models[0].price).toBeUndefined();
   });
+});
+
+describe("a llama.cpp server on this machine", () => {
+  const ask = (messages: Msg[] = [{ role: "user", content: "hi" }]) => collect(local.chat({ model: "small-1b", messages }, undefined, new AbortController().signal));
+  const answering = (...chunks: string[]) => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => sse(chunks));
+    vi.stubGlobal("fetch", fetchMock);
+    return { url: () => fetchMock.mock.calls[0][0], headers: () => fetchMock.mock.calls[0][1].headers, body: () => JSON.parse(fetchMock.mock.calls[0][1].body as string) };
+  };
+  const end = line({ choices: [{ delta: {}, finish_reason: "stop" }] });
+
+  it("is asked on this machine and without a key", async () => {
+    const sent = answering(line({ choices: [{ delta: { content: "Hello" } }] }), end);
+    await ask();
+    expect(sent.url()).toBe("http://127.0.0.1:8080/v1/chat/completions");
+    expect(sent.headers()).not.toHaveProperty("authorization");
+    expect(local.needsKey).toBe(false);
+  });
+
+  it("is not offered to visitors, whose browsers have no such server", () => {
+    expect(PROVIDERS.map((provider) => provider.id)).not.toContain(local.id);
+  });
+
+  it("keeps what the model thought apart from its answer", async () => {
+    answering(line({ choices: [{ delta: { reasoning_content: "Five plus " } }] }), line({ choices: [{ delta: { reasoning_content: "two." } }] }), line({ choices: [{ delta: { content: "7" } }] }), end);
+    expect(await ask()).toEqual([
+      { type: "thoughts", text: "Five plus " },
+      { type: "thoughts", text: "two." },
+      { type: "text", text: "7" },
+      { type: "done", stop: "end" },
+    ]);
+  });
+
+  it("is given the thoughts of an earlier turn together with the calls they led to", async () => {
+    const sent = answering(end);
+    await ask([
+      { role: "user", content: "weather?" },
+      { role: "assistant", content: "", thoughts: "I have to look.", toolCalls: [{ id: "c1", name: "get_weather", args: {} }] },
+      { role: "tool", content: "31 C", toolCallId: "c1" },
+    ]);
+    expect(sent.body().messages[1]).toMatchObject({ role: "assistant", content: null, reasoning_content: "I have to look.", tool_calls: [{ id: "c1" }] });
+  });
+
+  // The words are those of llama.cpp b13368.
+  const unreadable = { error: { code: 500, message: "The model produced output that does not match the expected peg-gemma4 format", type: "server_error" } };
+  const counted = [
+    { type: "tool_call", call: { id: "call_0", name: "", args: { __invalid_json: "" }, unreadable: unreadable.error.message } },
+    { type: "done", stop: "tool_use" },
+  ];
+  it("counts an answer the server cannot read as the model's mistake, and not as a failed call", async () => {
+    answering(line({ choices: [{ delta: { role: "assistant" } }] }), line(unreadable));
+    expect(await ask()).toEqual(counted);
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(unreadable, { status: 500 })));
+    expect(await ask()).toEqual(counted);
+  });
+  it("still fails when the server itself is in trouble", async () => {
+    answering(line({ error: { code: 500, message: "Context size has been exceeded.", type: "server_error" } }));
+    await expect(ask()).rejects.toThrow(/Context size/);
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: 503, message: "Loading model", type: "unavailable_error" } }, { status: 503 })));
+    await expect(ask()).rejects.toThrow(/503/);
+  });
+});
+
+it("a hosted service is never sent thoughts, which it may not know", async () => {
+  const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => sse(["data: [DONE]\n\n"]));
+  vi.stubGlobal("fetch", fetchMock);
+  const hosted = openAICompat({ id: "x", label: "X", baseUrl: "https://example.test/v1" });
+  await collect(hosted.chat({ model: "m", messages: [{ role: "assistant", content: "", thoughts: "Hm.", toolCalls: [{ id: "c1", name: "f", args: {} }] }] }, "k", new AbortController().signal));
+  expect(fetchMock.mock.calls[0][1].body).not.toContain("Hm.");
 });
