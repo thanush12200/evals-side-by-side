@@ -4,7 +4,7 @@ Run one test set across several language models and see which is better, what it
 and whether the gap is real. The site is at [evals.thanush.app](https://evals.thanush.app).
 
 - The front page shows how real models did, with every answer they gave. They are open models
-  of 2 to 12 GB that run on GitHub's free machine, so it takes no key and costs nothing, and
+  of 1.6 to 12.1 GB that run on GitHub's free machine, so it takes no key and costs nothing, and
   anybody can repeat it.
 - Answers stream in side by side, one column per model.
 - Every score comes with a 95% interval, and models are compared case by case, so the page
@@ -74,6 +74,7 @@ Two options keep a strict set fair:
 
 - An expected call can have `"check"`, with one check per argument, for arguments whose
   wording may differ: `{ "name": "send_message", "check": { "text": { "type": "contains", "value": "Friday" } } }`.
+  An argument that was left out is checked as the word `nothing`.
 - Mark a tool that only looks things up with `"readOnly": true` and use `"allowExtra": "reads"`.
   Looking up more than was needed is then forgiven, and an extra call that changes something
   still fails.
@@ -128,22 +129,23 @@ answers of all jobs together and saves them.
 
 Three things to know when you read the results:
 
-- These are 4-bit files. The numbers in a model are shortened to make it fit, which can cost it a
-  few right answers.
+- These are 4-bit files. Five of the six were shortened from larger ones to fit, which can cost a
+  model a few right answers. gpt-oss-20b was made in 4 bits by OpenAI.
 - Each model runs with the settings that its maker recommends. All six may think before they
   answer, because that is how they come. The two Nemotron models mostly skipped it on the short
   questions. A thought is not part of the answer and is not saved.
 - The times are those of a free machine, not of a paid service. The type of processor changes
   from run to run and decides the speed. Each answer says which one it was made on.
 
-To repeat it, fork the repository, delete `public/runs` and start the workflow "Record" by hand.
-The first full recording took 79 minutes. Every model has a machine of its own, the quickest was
-done after 20 minutes and the slowest after 78.
+To repeat it, fork the repository, switch its workflows on under "Actions", delete `public/runs`
+and start the workflow "Record" by hand. The first full recording took 79 minutes. Every model has
+a machine of its own, the quickest was done after 20 minutes and the slowest after 78.
 To try another model, add it to the list with the checksum of its file, and the next run asks it.
 Another file, another build of llama.cpp or another option counts as another model, so it is asked
 everything again.
 
-On your own machine, start `llama-server` with the options from the list on port 8080, then:
+On your own machine, delete `public/runs` too, because nothing is asked twice. Start `llama-server`
+with the options from the list on port 8080, then:
 
     npm run record:build
     node .record/record.mjs open minicpm5-2b
@@ -214,14 +216,15 @@ once, so a second run can come out differently.
 The interval reflects how many cases there are. It says how far the score could move with
 other questions of the same kind, not whether these questions match your own work.
 
-In the tool-use set the calls are checked exactly, and the wording of an answer by pattern.
-To see how often a pattern refuses a right answer, 1,160 right answers were written by
+In the tool-use set a call needs the right tool and the right arguments, and the wording of an
+answer is checked by pattern. To see how often a pattern refuses a right answer, 1,160 right answers were written by
 language models that had not seen the patterns. 24 of them (2%) were refused. Those are fixed
-since. The recording of the six open models was the next test: 37 of its 990 answers were judged
-wrong, and when those were read one by one, 3 turned out to be right. The two checks behind them
-are repaired. In the other direction, an answer that contradicts calls that were right, such as
-naming the wrong date after setting the right one, can still pass. One of the recorded answers
-does just that.
+since. The recording of the six open models was the next test. A language model read all 990
+answers and judged them again. The checks had refused 3 right ones and let 4 wrong ones pass, so
+they were repaired and the answers scored again. The models were too close to call before and after.
+
+An answer that does the right thing can still say something wrong beside it and pass. About 20 of
+the recorded ones do, such as "one short of the six you need" when 4 are in stock.
 
 The interface components under `src/components` come from the Magic UI portfolio template
 (MIT). See `LICENSE`.
