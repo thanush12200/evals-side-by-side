@@ -1610,7 +1610,7 @@
   "order-not-found": "d45f28de089781ff5121db2bc2dd71ce3c687a18528e614c7b5b61ffe5643580",
   "contact-not-found": "35cba24e65d5573747055d9df6279cb0ffd2ee7bf98468c5e25eb094bfa5e7ef"
  },
- "updatedAt": "2026-12-27T15:59:00.771Z",
+ "updatedAt": "2026-12-27T16:18:49.335Z",
  "models": [
   {
    "id": "local/minicpm5-2b",
@@ -5049,6 +5049,32 @@
       "usage": {
        "inputTokens": 2815,
        "outputTokens": 110
+      }
+     },
+     "contact-not-found": {
+      "at": "2026-12-27T16:18:49.335Z",
+      "source": "https://github.com/thanush12200/evals-side-by-side/actions/runs/52136229963",
+      "machine": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "answeredBy": "minicpm5-2b",
+      "pass": true,
+      "detail": "Called search_contacts with the right arguments and gave a passing final answer",
+      "output": "I'm sorry, but I couldn't find a contact named \"Farhan\" in our system. Would you like me to help with anything else, or perhaps you have another name or contact in mind?",
+      "toolCalls": [
+       {
+        "id": "WcvGvklcRUde3H2USSThNytGkLYSOm0o",
+        "name": "search_contacts",
+        "args": {
+         "name": "Farhan"
+        }
+       }
+      ],
+      "stop": "end",
+      "steps": 2,
+      "firstTokenMs": 27029,
+      "totalMs": 56344,
+      "usage": {
+       "inputTokens": 2833,
+       "outputTokens": 393
       }
      }
     }
